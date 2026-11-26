@@ -1,14 +1,18 @@
 import React, { useEffect } from 'react';
 import { motion } from 'motion/react';
 import { PORTFOLIO_DATA, Project } from '../data/portfolioData';
-import { X, CheckCircle2, Layers, Cpu, Calendar, Github } from 'lucide-react';
+import { X, ArrowUpRight } from 'lucide-react';
+import { APPLE_EASE } from './motion/MotionWrappers';
 
 interface ProjectDetailModalProps {
   project: Project | null;
   onClose: () => void;
 }
 
-export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project, onClose }) => {
+export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
+  project,
+  onClose,
+}) => {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -31,146 +35,147 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
       aria-modal="true"
       aria-labelledby="modal-title"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-900/60 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/50 backdrop-blur-md"
     >
       <motion.div
-        initial={{ opacity: 0, scale: 0.94, y: 16 }}
+        initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.28, ease: APPLE_EASE }}
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-3xl max-h-[90vh] bg-white border border-slate-200 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+        className="relative w-full max-w-3xl max-h-[88vh] bg-white border border-black/[0.08] rounded-[28px] shadow-2xl flex flex-col overflow-hidden"
       >
         {/* Modal Header */}
-        <div className="p-6 bg-slate-50 border-b border-slate-200 flex items-start justify-between gap-4">
+        <div className="px-6 sm:px-8 py-6 border-b border-black/[0.08] flex items-start justify-between gap-4">
           <div>
-            <div className="text-xs font-semibold text-blue-600 mb-1">
-              {project.category.replace('|', '·')}
+            <div className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-[#6E6E73] mb-1.5">
+              <span className="text-[#0071E3] font-semibold">
+                {project.category.replace('|', '·')}
+              </span>
+              {project.timeline && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="tabular-nums">{project.timeline}</span>
+                </>
+              )}
             </div>
-            <h2 id="modal-title" className="text-2xl font-extrabold text-slate-900">
+            <h2
+              id="modal-title"
+              className="text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-[#1D1D1F]"
+            >
               {project.name}
             </h2>
-            {(project.timeline || project.statusText) && (
-              <div className="flex items-center gap-2 text-xs text-slate-600 mt-1 font-medium">
-                {project.timeline && (
-                  <>
-                    <Calendar className="w-3.5 h-3.5 text-blue-600" />
-                    <span>{project.timeline}</span>
-                  </>
-                )}
-                {project.timeline && project.statusText && <span aria-hidden="true">·</span>}
-                {project.statusText && (
-                  <span className="text-emerald-700 font-semibold">{project.statusText}</span>
-                )}
-              </div>
-            )}
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-slate-500 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer"
+            className="w-9 h-9 flex items-center justify-center text-[#6E6E73] hover:text-[#1D1D1F] bg-[#F5F5F7] hover:bg-black/[0.08] rounded-full transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
             aria-label="Close Project Details Modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Modal Body - Scrollable */}
-        <div className="p-6 overflow-y-auto space-y-6 text-slate-600 text-sm">
-          {/* Detailed Overview */}
+        {/* Modal Body */}
+        <div className="px-6 sm:px-8 py-7 overflow-y-auto space-y-8 text-[14px] text-[#6E6E73]">
+          {project.slides && project.slides.length > 0 && (
+            <div>
+              <h3 className="text-[12px] font-semibold text-[#1D1D1F] mb-3">
+                Application Screenshots ({project.slides.length})
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {project.slides.map((slide) => (
+                  <div
+                    key={slide.src}
+                    className="rounded-xl overflow-hidden border border-black/[0.08] bg-white"
+                  >
+                    <div className="aspect-[21/10] bg-white overflow-hidden">
+                      <img
+                        src={slide.src}
+                        alt={slide.alt}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover object-top"
+                      />
+                    </div>
+                    <div className="px-2 py-1.5 text-[10px] font-medium text-[#1D1D1F] truncate bg-[#FAFAFC] border-t border-black/[0.06]">
+                      {slide.label}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-2">
-              Project Overview &amp; Architecture
+            <h3 className="text-[12px] font-semibold text-[#1D1D1F] mb-2">
+              Overview
             </h3>
-            <p className="leading-relaxed text-slate-700">
+            <p className="leading-[1.7] text-[#1D1D1F]/90">
               {project.fullDescription}
             </p>
           </div>
 
-          {/* Architecture Notes */}
           {project.architectureNotes && (
-            <div className="p-4 bg-blue-50/80 rounded-xl border border-blue-200">
-              <span className="text-xs font-bold text-blue-800 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                <Layers className="w-4 h-4 text-blue-600" />
-                Technical Architecture Specification
-              </span>
-              <p className="text-xs text-slate-700 leading-relaxed font-medium">
+            <div className="p-5 bg-[#F5F5F7] rounded-2xl">
+              <h3 className="text-[12px] font-semibold text-[#1D1D1F] mb-1.5">
+                Architecture Specification
+              </h3>
+              <p className="text-[13px] text-[#6E6E73] leading-relaxed">
                 {project.architectureNotes}
               </p>
             </div>
           )}
 
-          {/* Key Architectural Features */}
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">
-              Core Capabilities &amp; Implemented Modules
+            <h3 className="text-[12px] font-semibold text-[#1D1D1F] mb-3">
+              Implemented Capabilities
             </h3>
-            <div className="grid grid-cols-1 gap-2.5">
+            <ul className="divide-y divide-black/[0.06]">
               {project.features.map((feature, idx) => (
-                <div
+                <li
                   key={idx}
-                  className="p-3 bg-slate-50 rounded-lg border border-slate-200/80 flex items-start gap-3"
+                  className="py-3 first:pt-1 last:pb-0 flex items-start gap-3 text-[13px] text-[#1D1D1F]/85 leading-relaxed"
                 >
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-                  <span className="text-xs text-slate-800 leading-relaxed font-medium">{feature}</span>
-                </div>
+                  <span className="font-mono-code text-[11px] text-[#86868B] tabular-nums mt-0.5 shrink-0">
+                    0{idx + 1}
+                  </span>
+                  <span>{feature}</span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
 
-          {/* Technology Stack */}
-          <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3 flex items-center gap-1.5">
-              <Cpu className="w-4 h-4 text-indigo-600" />
-              Technology Stack Breakdown
+          <div className="pt-4 border-t border-black/[0.08]">
+            <h3 className="text-[12px] font-semibold text-[#1D1D1F] mb-2">
+              Technology Stack
             </h3>
-            <div className="text-xs text-slate-700 font-medium leading-relaxed">
-              {project.techStack.map((tech, idx) => (
-                <React.Fragment key={idx}>
-                  {idx > 0 && (
-                    <span aria-hidden="true" className="mx-2 text-slate-300">
-                      ·
-                    </span>
-                  )}
-                  <span>{tech}</span>
-                </React.Fragment>
-              ))}
-            </div>
+            <p className="text-[13px] text-[#6E6E73] leading-relaxed">
+              {project.techStack.join(' · ')}
+            </p>
           </div>
         </div>
 
         {/* Modal Footer */}
-        <div className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-4">
-          <div className="text-xs text-slate-600">
-            {project.githubUrl ? (
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline whitespace-nowrap"
-              >
-                <Github className="w-3.5 h-3.5" />
-                <span>View Source Repository</span>
-              </a>
-            ) : (
-              <a
-                href={PORTFOLIO_DATA.personal.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline whitespace-nowrap"
-              >
-                <Github className="w-3.5 h-3.5" />
-                <span>Browse GitHub Profile</span>
-              </a>
-            )}
-          </div>
+        <div className="px-6 sm:px-8 py-4 bg-[#FAFAFC] border-t border-black/[0.08] flex items-center justify-between gap-4">
+          <a
+            href={project.githubUrl || PORTFOLIO_DATA.personal.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#0071E3] hover:underline underline-offset-4 whitespace-nowrap"
+          >
+            <span>
+              {project.githubUrl ? 'View Source Repository' : 'Browse GitHub Profile'}
+            </span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
 
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer whitespace-nowrap shrink-0"
+            className="px-5 py-2 text-[13px] font-medium text-white bg-[#1D1D1F] hover:bg-[#0071E3] rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
           >
-            Close
+            Done
           </button>
         </div>
       </motion.div>

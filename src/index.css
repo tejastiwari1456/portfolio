@@ -2,70 +2,74 @@
 
 @layer base {
   :root {
-    --bg-primary: #F8FAFC;
-    --bg-secondary: #F1F5F9;
-    --bg-card: #FFFFFF;
-    --text-primary: #0F172A;
-    --text-secondary: #475569;
-    --text-muted: #64748B;
-    --border-subtle: #E2E8F0;
-    --accent-blue: #2563EB;
-    --accent-indigo: #4F46E5;
-    --accent-purple: #7C3AED;
-    --accent-emerald: #059669;
+    --canvas-light: #FFFFFF;
+    --canvas-silver: #F5F5F7;
+    --canvas-dark: #000000;
+    --canvas-graphite: #111113;
+    --ink-primary: #1D1D1F;
+    --ink-secondary: #6E6E73;
+    --ink-muted: #86868B;
+    --ink-dark-primary: #F5F5F7;
+    --ink-dark-secondary: #A1A1A6;
+    --accent-cobalt: #0071E3;
+    --accent-cobalt-hover: #0077ED;
+    --hairline-light: rgba(0, 0, 0, 0.08);
+    --hairline-dark: rgba(255, 255, 255, 0.12);
   }
 
   html {
     scroll-behavior: smooth;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background-color: var(--bg-primary);
-    color: var(--text-primary);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', system-ui, sans-serif;
+    background-color: var(--canvas-light);
+    color: var(--ink-primary);
     color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   body {
-    background-color: var(--bg-primary);
-    color: var(--text-primary);
+    background-color: var(--canvas-light);
+    color: var(--ink-primary);
     overflow-x: hidden;
     min-height: 100vh;
   }
 
-  /* Custom scrollbar */
   ::-webkit-scrollbar {
     width: 8px;
   }
   ::-webkit-scrollbar-track {
-    background: #F1F5F9;
+    background: #F5F5F7;
   }
   ::-webkit-scrollbar-thumb {
-    background: #CBD5E1;
-    border-radius: 4px;
+    background: #C7C7CC;
+    border-radius: 999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #94A3B8;
+    background: #8E8E93;
   }
 
   ::selection {
-    background-color: rgba(37, 99, 235, 0.2);
-    color: #1E3A8A;
+    background-color: rgba(0, 113, 227, 0.16);
+    color: #1D1D1F;
   }
 }
 
-/* Tabular numbers for clean numeric vertical alignment */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle light grid pattern */
-.bg-grid-pattern-light {
-  background-size: 40px 40px;
-  background-image: 
-    linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+.font-mono-code {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-.font-mono-code {
-  font-family: 'JetBrains Mono', monospace;
+/* Hide scrollbars cleanly for horizontal segmented bars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Interactive Digital Leather Wallet 3D & Texture Utilities */
@@ -121,9 +125,7 @@
     margin: 0;
     padding: 0;
     background: #ffffff !important;
-    color: #0f172a !important;
+    color: #1d1d1f !important;
     overflow: visible !important;
   }
 }
-
-

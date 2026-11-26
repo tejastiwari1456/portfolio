@@ -6,7 +6,13 @@ import {
   generateGmailWebLink,
   generateFormattedMessage,
   filterProjects,
-  normalizeScorePercentage
+  normalizeScorePercentage,
+  HERO_ROLE_TITLES,
+  getNextRoleIndex,
+  resolveActiveSection,
+  getWrappedSlideIndex,
+  formatSlideCounter,
+  resolveSwipeDirection
 } from './portfolioUtils';
 import { PORTFOLIO_DATA } from '../data/portfolioData';
 
@@ -112,3 +118,52 @@ test('normalizeScorePercentage calculates valid percentages', () => {
   assert.equal(normalizeScorePercentage('8.43'), 84);
   assert.equal(normalizeScorePercentage('10.0'), 100);
 });
+
+test('getNextRoleIndex wraps circularly across hero roles', () => {
+  assert.equal(HERO_ROLE_TITLES.length, 4);
+  assert.equal(getNextRoleIndex(0, 4), 1);
+  assert.equal(getNextRoleIndex(3, 4), 0);
+  assert.equal(getNextRoleIndex(0, 0), 0);
+});
+
+test('resolveActiveSection identifies the current section accurately', () => {
+  const bounds = [
+    { id: 'hero', top: 0, height: 800 },
+    { id: 'about', top: 800, height: 700 },
+    { id: 'skills', top: 1500, height: 900 },
+    { id: 'contact', top: 2400, height: 600 },
+  ];
+  assert.equal(resolveActiveSection(bounds, 0, 120), 'hero');
+  assert.equal(resolveActiveSection(bounds, 750, 120), 'about');
+  assert.equal(resolveActiveSection(bounds, 1500, 120), 'skills');
+  assert.equal(resolveActiveSection(bounds, 3100, 120), 'contact');
+});
+
+test('getWrappedSlideIndex and formatSlideCounter handle flagship slideshows accurately', () => {
+  assert.equal(getWrappedSlideIndex(0, 1, 8), 1);
+  assert.equal(getWrappedSlideIndex(7, 1, 8), 0);
+  assert.equal(getWrappedSlideIndex(0, -1, 8), 7);
+  assert.equal(getWrappedSlideIndex(0, -1, 4), 3);
+  assert.equal(getWrappedSlideIndex(2, 1, 0), 0);
+
+  assert.equal(formatSlideCounter(0, 8), '01 / 08');
+  assert.equal(formatSlideCounter(3, 4), '04 / 04');
+  assert.equal(formatSlideCounter(0, 0), '00 / 00');
+
+  const simlab = PORTFOLIO_DATA.featuredProjects.find(p => p.id === 'simlab-competency-hub');
+  const interview = PORTFOLIO_DATA.featuredProjects.find(p => p.id === 'ai-interview-system');
+  assert.equal(simlab?.slides?.length, 8);
+  assert.equal(interview?.slides?.length, 4);
+  assert.ok(simlab?.slides?.every(s => s.src.startsWith('/assets/aistudio/')));
+  assert.ok(interview?.slides?.every(s => s.src.startsWith('/assets/aistudio/')));
+});
+
+test('resolveSwipeDirection maps swipe offsets and velocities accurately', () => {
+  assert.equal(resolveSwipeDirection(-60, 0), 1);
+  assert.equal(resolveSwipeDirection(60, 0), -1);
+  assert.equal(resolveSwipeDirection(-15, -420), 1);
+  assert.equal(resolveSwipeDirection(15, 420), -1);
+  assert.equal(resolveSwipeDirection(12, 40), 0);
+  assert.equal(resolveSwipeDirection(-10, -20), 0);
+});
+

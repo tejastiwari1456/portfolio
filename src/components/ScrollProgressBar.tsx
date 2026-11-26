@@ -4,8 +4,8 @@ import { motion, useScroll, useSpring } from 'motion/react';
 export const ScrollProgressBar: React.FC = () => {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 30,
+    stiffness: 160,
+    damping: 32,
     restDelta: 0.001,
   });
 
@@ -19,7 +19,7 @@ export const ScrollProgressBar: React.FC = () => {
 
   return (
     <div
-      className="fixed top-0 left-0 right-0 z-[100] h-[3px] bg-slate-200/50 backdrop-blur-xs pointer-events-none"
+      className="fixed top-0 left-0 right-0 z-[100] h-[2px] bg-transparent pointer-events-none"
       role="progressbar"
       aria-label="Reading scroll progress"
       aria-valuenow={displayValue}
@@ -27,7 +27,7 @@ export const ScrollProgressBar: React.FC = () => {
       aria-valuemax={100}
     >
       <motion.div
-        className="h-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 shadow-xs shadow-blue-500/40 origin-left"
+        className="h-full bg-[#0071E3] origin-left"
         style={{ scaleX }}
       />
     </div>

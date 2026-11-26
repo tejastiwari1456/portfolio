@@ -7,12 +7,7 @@ import {
   X,
   ChevronDown,
   ChevronUp,
-  Compass,
-  FolderGit2,
-  Award,
-  Layers,
   ListFilter,
-  Network,
 } from 'lucide-react';
 import { PORTFOLIO_DATA } from '../data/portfolioData';
 import {
@@ -30,7 +25,7 @@ import {
   TechGlobeCanvas,
 } from './globe/TechGlobeCanvas';
 import { TechGlobeFallback } from './globe/TechGlobeFallback';
-import { Reveal } from './motion/MotionWrappers';
+import { APPLE_EASE, Reveal } from './motion/MotionWrappers';
 
 const CATEGORY_TABS: { id: GlobeCategoryId; label: string }[] = [
   { id: 'All', label: 'All Skills' },
@@ -134,91 +129,94 @@ export const TechUniverseSection: React.FC = () => {
     <section
       id="tech-universe"
       aria-labelledby="tech-universe-heading"
-      className="py-20 md:py-28 bg-[#F8FAFC] border-t border-slate-200/80 relative overflow-hidden"
+      className="scroll-mt-12 py-24 md:py-32 bg-[#000000] text-[#F5F5F7] relative overflow-hidden"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+        {/* Cinematic Dark Apple Pro Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-10">
           <Reveal className="max-w-2xl">
-            <div className="text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">
+            <p className="text-[13px] font-semibold text-[#2997FF] mb-3">
               Interactive 3D Constellation
-            </div>
+            </p>
             <h2
               id="tech-universe-heading"
-              className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900"
+              className="text-3xl sm:text-5xl font-bold tracking-[-0.035em] leading-[1.08] text-[#F5F5F7]"
               style={{ textWrap: 'balance' }}
             >
-              My Technical Universe
+              My Technical Universe.
             </h2>
-            <p className="mt-2.5 text-base text-slate-600 leading-relaxed">
-              A 3D sphere constructed directly from the languages, frameworks,
-              databases, and CS foundations powering my work.
+            <p className="mt-4 text-base text-[#A1A1A6] leading-relaxed">
+              Every language, framework, database, and computer science
+              foundation mapped into an interactive 3D spatial lattice.
             </p>
           </Reveal>
 
           <Reveal
             delay={0.1}
-            className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-slate-500"
+            className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[#A1A1A6]"
           >
-            <span className="tabular-nums text-slate-700 font-semibold">
-              {filteredNodes.length} of {globeNodes.length} skill nodes
+            <span className="tabular-nums text-[#F5F5F7] font-medium">
+              {filteredNodes.length} of {globeNodes.length} technologies
             </span>
-            <span aria-hidden="true">·</span>
-            <span>Drag to rotate</span>
-            <span aria-hidden="true">·</span>
-            <span>Click any skill to inspect</span>
+            <span aria-hidden="true" className="text-white/25">
+              ·
+            </span>
+            <span>Drag to orbit</span>
+            <span aria-hidden="true" className="text-white/25">
+              ·
+            </span>
+            <span>Click any node to inspect</span>
           </Reveal>
         </div>
 
-        {/* Dark Futuristic 3D Spatial Viewport */}
+        {/* Obsidian 3D Spatial Stage (solid/rgba HUD over WebGL, zero backdrop-blur) */}
         <div
           data-testid="tech-universe-stage"
           data-selected-skill={selectedSkill ? selectedSkill.id : ''}
           data-active-category={activeCategory}
-          className="relative w-full h-[540px] sm:h-[620px] lg:h-[660px] rounded-3xl overflow-hidden border border-slate-800/85 shadow-xl shadow-slate-950/20"
+          className="relative w-full h-[560px] sm:h-[640px] lg:h-[680px] rounded-[32px] overflow-hidden border border-white/[0.1]"
           style={{
             background:
-              'radial-gradient(ellipse 72% 68% at 50% 46%, #0D1430 0%, #060B1A 56%, #030610 100%)',
+              'radial-gradient(ellipse 72% 68% at 50% 46%, #0D1224 0%, #05070E 58%, #000000 100%)',
           }}
         >
-          {/* Non-obstructive top-left orientation label */}
-          <div className="pointer-events-none absolute top-4 left-4 sm:top-5 sm:left-6 z-10 flex items-center gap-2.5 text-xs text-slate-300">
-            <Compass className="w-4 h-4 text-sky-400 shrink-0" />
-            <span className="font-semibold text-slate-100">
+          {/* Minimal Top-Left Orientation Label */}
+          <div className="pointer-events-none absolute top-5 left-5 sm:top-6 sm:left-7 z-10 flex items-center gap-2.5 text-[12px] text-[#A1A1A6]">
+            <span className="font-semibold text-[#F5F5F7]">
               {activeCategory === 'All' ? 'All Disciplines' : activeCategory}
             </span>
-            <span aria-hidden="true" className="text-slate-500 hidden sm:inline">
+            <span aria-hidden="true" className="text-white/25 hidden sm:inline">
               ·
             </span>
-            <span className="text-slate-400 hidden sm:inline">
+            <span className="hidden sm:inline">
               {isDragging
-                ? 'Rotating manually'
+                ? 'Manual orbit'
                 : selectedSkill
                   ? `Focused on ${selectedSkill.name}`
                   : reducedMotion
-                    ? 'Reduced motion active'
+                    ? 'Reduced motion'
                     : autoRotate
-                      ? 'Auto-orbit active'
-                      : 'Orbit paused'}
+                      ? 'Auto-orbit'
+                      : 'Paused'}
             </span>
           </div>
 
-          {/* Top-right Skill Index quick locator */}
-          <div className="absolute top-4 right-4 sm:top-5 sm:right-6 z-20 flex items-center gap-2">
+          {/* Top-Right Skill Index Button */}
+          <div className="absolute top-4 right-4 sm:top-5 sm:right-6 z-20">
             <button
               type="button"
               onClick={() => setIndexOpen((prev) => !prev)}
               aria-expanded={indexOpen}
               aria-label="Browse all skills on globe"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:text-white border border-slate-700/90 hover:border-sky-400/70 transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
-              style={{ backgroundColor: 'rgba(8, 13, 30, 0.92)' }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] font-medium text-[#F5F5F7] hover:text-white border border-white/15 hover:border-white/30 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2997FF]"
+              style={{ backgroundColor: 'rgba(20, 20, 24, 0.92)' }}
             >
-              <ListFilter className="w-3.5 h-3.5 text-sky-400" />
+              <ListFilter className="w-3.5 h-3.5 text-[#2997FF]" />
               <span>Skill Index</span>
             </button>
           </div>
 
-          {/* 3D Skill-Constructed Sphere Canvas OR 2D Fallback */}
+          {/* 3D WebGL Sphere OR Accessible 2D Fallback */}
           {webglUnavailable ? (
             <TechGlobeFallback
               nodes={globeNodes}
@@ -242,68 +240,59 @@ export const TechUniverseSection: React.FC = () => {
             />
           )}
 
-          {/* Hover Tooltip (solid/rgba dark obsidian — no backdrop-filter over WebGL) */}
+          {/* Hover Tooltip (Solid obsidian — no backdrop-filter over WebGL) */}
           <AnimatePresence>
             {hoveredSkill &&
               hoveredSkill.node.id !== selectedSkill?.id &&
               !isDragging && (
                 <motion.div
                   key={hoveredSkill.node.id}
-                  initial={{ opacity: 0, y: 6, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 4, scale: 0.96 }}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 4 }}
                   transition={{ duration: 0.14 }}
                   role="tooltip"
-                  className="pointer-events-none absolute z-20 px-3.5 py-2.5 rounded-xl border border-indigo-500/40 shadow-lg max-w-[250px]"
+                  className="pointer-events-none absolute z-20 px-3.5 py-2.5 rounded-2xl border border-white/15 shadow-xl max-w-[250px]"
                   style={{
-                    backgroundColor: 'rgba(7, 11, 26, 0.96)',
+                    backgroundColor: 'rgba(17, 17, 20, 0.96)',
                     left: `clamp(16px, ${Math.round(hoveredSkill.screenX)}px, calc(100% - 262px))`,
                     top: `clamp(56px, ${Math.round(hoveredSkill.screenY - 74)}px, calc(100% - 140px))`,
                   }}
                 >
-                  <div className="flex items-center gap-2">
-                    <span
-                      aria-hidden="true"
-                      className="w-2 h-2 rounded-full shrink-0"
-                      style={{ backgroundColor: hoveredSkill.node.accentHex }}
-                    />
-                    <span className="text-xs font-bold text-white truncate">
-                      {hoveredSkill.node.name}
-                    </span>
+                  <div className="text-[13px] font-semibold text-[#F5F5F7] truncate">
+                    {hoveredSkill.node.name}
                   </div>
-                  <div className="mt-1 flex items-center gap-1.5 text-[11px] text-slate-300">
+                  <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#A1A1A6]">
                     <span>{hoveredSkill.node.category}</span>
-                    <span aria-hidden="true" className="text-slate-500">
-                      ·
-                    </span>
-                    <span className="text-sky-300">Click to inspect</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="text-[#2997FF]">Inspect</span>
                   </div>
                 </motion.div>
               )}
           </AnimatePresence>
 
-          {/* Accessible Quick-Select Skill Index */}
+          {/* Accessible Quick-Select Skill Directory */}
           <AnimatePresence>
             {indexOpen && (
               <motion.div
                 initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.18 }}
+                transition={{ duration: 0.2, ease: APPLE_EASE }}
                 role="region"
                 aria-label="Globe Skill Directory"
-                className="absolute top-14 right-4 sm:right-6 z-30 w-[calc(100%-2rem)] max-w-xs max-h-[340px] overflow-y-auto rounded-2xl border border-slate-700/90 shadow-2xl p-3.5"
-                style={{ backgroundColor: 'rgba(7, 11, 26, 0.97)' }}
+                className="absolute top-14 right-4 sm:right-6 z-30 w-[calc(100%-2rem)] max-w-xs max-h-[340px] overflow-y-auto rounded-2xl border border-white/15 shadow-2xl p-4"
+                style={{ backgroundColor: 'rgba(17, 17, 20, 0.97)' }}
               >
-                <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-800">
-                  <span className="text-xs font-bold text-white">
-                    Locate Skill ({filteredNodes.length})
+                <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
+                  <span className="text-[12px] font-semibold text-[#F5F5F7] tabular-nums">
+                    Locate Technology ({filteredNodes.length})
                   </span>
                   <button
                     type="button"
                     onClick={() => setIndexOpen(false)}
                     aria-label="Close skill index"
-                    className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                    className="p-1 rounded-full text-[#A1A1A6] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -316,10 +305,10 @@ export const TechUniverseSection: React.FC = () => {
                         key={node.id}
                         type="button"
                         onClick={() => handleSelectSkill(node)}
-                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors border text-left ${
+                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors border text-left cursor-pointer ${
                           active
-                            ? 'bg-blue-600 text-white border-blue-500'
-                            : 'bg-slate-900 text-slate-200 border-slate-800 hover:border-sky-500/70 hover:text-white'
+                            ? 'bg-[#0071E3] text-white border-[#0071E3]'
+                            : 'bg-white/[0.04] text-[#F5F5F7] border-white/10 hover:border-white/30'
                         }`}
                       >
                         {node.name}
@@ -331,33 +320,29 @@ export const TechUniverseSection: React.FC = () => {
             )}
           </AnimatePresence>
 
-          {/* Click-to-Inspect Skill Detail Info Panel */}
+          {/* Click-to-Inspect Skill Detail Panel */}
           <AnimatePresence>
             {selectedSkill && selectedVisual && (
               <motion.aside
                 key={selectedSkill.id}
-                initial={{ opacity: 0, y: 12, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 10, scale: 0.97 }}
-                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                transition={{ duration: 0.24, ease: APPLE_EASE }}
                 aria-label={`${selectedSkill.name} details`}
                 data-testid="globe-skill-detail-panel"
-                className="absolute top-14 left-4 right-4 sm:left-6 sm:right-auto sm:w-[348px] z-30 rounded-2xl border border-indigo-500/35 shadow-2xl p-5 text-slate-100"
-                style={{ backgroundColor: 'rgba(7, 11, 26, 0.96)' }}
+                className="absolute top-14 left-4 right-4 sm:left-6 sm:right-auto sm:w-[348px] z-30 rounded-2xl border border-white/15 shadow-2xl p-5 text-[#F5F5F7]"
+                style={{ backgroundColor: 'rgba(17, 17, 20, 0.96)' }}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2 text-[11px] font-semibold">
-                      <span
-                        aria-hidden="true"
-                        className="w-2 h-2 rounded-full shrink-0"
-                        style={{ backgroundColor: selectedVisual.accentHex }}
-                      />
-                      <span style={{ color: selectedVisual.badgeText }}>
-                        {selectedSkill.category}
-                      </span>
+                    <div
+                      className="text-[11px] font-semibold"
+                      style={{ color: selectedVisual.badgeText }}
+                    >
+                      {selectedSkill.category}
                     </div>
-                    <h3 className="mt-1 text-lg font-bold text-white leading-snug">
+                    <h3 className="mt-1 text-xl font-semibold tracking-[-0.02em] text-white leading-snug">
                       {selectedSkill.name}
                     </h3>
                   </div>
@@ -366,45 +351,38 @@ export const TechUniverseSection: React.FC = () => {
                     type="button"
                     onClick={() => handleSelectSkill(null)}
                     aria-label="Close skill details"
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                    className="p-1.5 rounded-full text-[#A1A1A6] hover:text-white hover:bg-white/10 transition-colors shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2997FF]"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
 
-                <p className="mt-2.5 text-xs text-slate-300 leading-relaxed">
+                <p className="mt-2.5 text-[12px] text-[#A1A1A6] leading-relaxed">
                   {selectedSkill.categoryDescription}
                 </p>
 
-                <div className="mt-4 space-y-2.5 pt-3.5 border-t border-slate-800/90 text-xs">
+                <div className="mt-4 space-y-2.5 pt-3.5 border-t border-white/10 text-[12px]">
                   {selectedSkill.level && (
-                    <div className="flex items-start gap-2">
-                      <Award className="w-3.5 h-3.5 text-sky-400 shrink-0 mt-0.5" />
-                      <div>
-                        <span className="text-slate-400">Highlight: </span>
-                        <span className="font-semibold text-slate-100">
-                          {selectedSkill.level}
-                        </span>
-                      </div>
+                    <div>
+                      <span className="text-[#86868B]">Highlight: </span>
+                      <span className="font-medium text-[#F5F5F7]">
+                        {selectedSkill.level}
+                      </span>
                     </div>
                   )}
 
                   {selectedSkill.inProjects.length > 0 && (
-                    <div className="flex items-start gap-2">
-                      <FolderGit2 className="w-3.5 h-3.5 text-sky-400 shrink-0 mt-0.5" />
-                      <div>
-                        <span className="text-slate-400">Applied in: </span>
-                        <span className="font-semibold text-slate-100">
-                          {selectedSkill.inProjects.join(' · ')}
-                        </span>
-                      </div>
+                    <div>
+                      <span className="text-[#86868B]">Applied in: </span>
+                      <span className="font-medium text-[#F5F5F7]">
+                        {selectedSkill.inProjects.join(' · ')}
+                      </span>
                     </div>
                   )}
 
-                  <div className="flex items-center gap-2">
-                    <Layers className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-                    <span className="text-slate-400">Sphere coordinates:</span>
-                    <span className="font-mono-code tabular-nums text-[11px] text-slate-200">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#86868B]">Coordinates</span>
+                    <span className="font-mono-code tabular-nums text-[11px] text-[#D2D2D7]">
                       {formatSphericalCoords(
                         selectedSkill.latDeg,
                         selectedSkill.lonDeg
@@ -413,10 +391,9 @@ export const TechUniverseSection: React.FC = () => {
                   </div>
 
                   {connectedNeighbors.length > 0 && (
-                    <div className="pt-1.5">
-                      <div className="flex items-center gap-1.5 text-[11px] text-slate-400 mb-2">
-                        <Network className="w-3.5 h-3.5 text-violet-400 shrink-0" />
-                        <span>Linked nodes in sphere:</span>
+                    <div className="pt-2">
+                      <div className="text-[11px] text-[#86868B] mb-2">
+                        Connected nodes
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {connectedNeighbors.map((peer) => (
@@ -424,7 +401,7 @@ export const TechUniverseSection: React.FC = () => {
                             key={peer.id}
                             type="button"
                             onClick={() => handleSelectSkill(peer)}
-                            className="px-2 py-1 rounded-md text-[11px] font-medium text-sky-200 bg-slate-900 hover:bg-slate-800 border border-slate-700/80 hover:border-sky-400/70 transition-colors"
+                            className="px-2.5 py-1 rounded-full text-[11px] font-medium text-[#F5F5F7] bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 transition-colors cursor-pointer"
                           >
                             {peer.shortLabel}
                           </button>
@@ -434,39 +411,37 @@ export const TechUniverseSection: React.FC = () => {
                   )}
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-slate-800/90 flex items-center justify-between gap-3">
+                <div className="mt-5 pt-3.5 border-t border-white/10 flex items-center justify-between gap-3">
                   <button
                     type="button"
                     onClick={() => handleSelectSkill(null)}
-                    className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 whitespace-nowrap"
+                    className="px-4 py-1.5 rounded-full text-[12px] font-medium text-white bg-[#0071E3] hover:bg-[#0077ED] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     Back to Globe
                   </button>
-                  <span className="text-[11px] text-slate-400">
-                    Press Esc to close
-                  </span>
+                  <span className="text-[11px] text-[#86868B]">Esc to close</span>
                 </div>
               </motion.aside>
             )}
           </AnimatePresence>
 
           {/* Unified Collapsible Bottom Control Dock (Zero central viewport occlusion) */}
-          <div className="absolute bottom-3.5 sm:bottom-5 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-[1020px] flex flex-col items-center pointer-events-none">
+          <div className="absolute bottom-4 sm:bottom-5 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-[980px] flex flex-col items-center pointer-events-none">
             <button
               type="button"
               onClick={() => setDockExpanded((prev) => !prev)}
               aria-expanded={dockExpanded}
-              className="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-t-xl border border-b-0 border-slate-700/80 text-[11px] font-semibold text-slate-300 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 whitespace-nowrap"
-              style={{ backgroundColor: 'rgba(7, 11, 26, 0.94)' }}
+              className="pointer-events-auto inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-xl border border-b-0 border-white/15 text-[11px] font-medium text-[#A1A1A6] hover:text-white transition-colors whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2997FF]"
+              style={{ backgroundColor: 'rgba(17, 17, 20, 0.94)' }}
             >
               {dockExpanded ? (
                 <>
-                  <ChevronDown className="w-3.5 h-3.5 text-sky-400" />
+                  <ChevronDown className="w-3.5 h-3.5" />
                   <span>Hide Controls</span>
                 </>
               ) : (
                 <>
-                  <ChevronUp className="w-3.5 h-3.5 text-sky-400" />
+                  <ChevronUp className="w-3.5 h-3.5" />
                   <span>Show Controls</span>
                 </>
               )}
@@ -475,25 +450,21 @@ export const TechUniverseSection: React.FC = () => {
             <AnimatePresence initial={false}>
               {dockExpanded && (
                 <motion.div
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 12 }}
-                  transition={{ duration: 0.18 }}
-                  className="pointer-events-auto w-full rounded-2xl border border-slate-700/85 shadow-2xl px-3 py-2 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2"
-                  style={{ backgroundColor: 'rgba(7, 11, 26, 0.94)' }}
+                  exit={{ opacity: 0, y: 10 }}
+                  transition={{ duration: 0.18, ease: APPLE_EASE }}
+                  className="pointer-events-auto w-full rounded-2xl border border-white/15 shadow-2xl px-3 py-2 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2"
+                  style={{ backgroundColor: 'rgba(17, 17, 20, 0.94)' }}
                 >
                   {/* Category Filter Controls */}
                   <div
                     role="group"
                     aria-label="Filter globe skills by category"
-                    className="flex items-center gap-1.5 overflow-x-auto pb-0.5 lg:pb-0 no-scrollbar"
+                    className="flex items-center gap-1 overflow-x-auto pb-0.5 lg:pb-0 no-scrollbar"
                   >
                     {CATEGORY_TABS.map((tab) => {
                       const isActive = activeCategory === tab.id;
-                      const dotColor =
-                        tab.id === 'All'
-                          ? '#38BDF8'
-                          : GLOBE_CATEGORY_VISUALS[tab.id].accentHex;
                       return (
                         <button
                           key={tab.id}
@@ -509,27 +480,20 @@ export const TechUniverseSection: React.FC = () => {
                             }
                           }}
                           aria-pressed={isActive}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
+                          className={`px-3 py-1.5 rounded-full text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2997FF] ${
                             isActive
-                              ? 'bg-blue-600 text-white'
-                              : 'bg-slate-900/90 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-800'
+                              ? 'bg-[#0071E3] text-white'
+                              : 'text-[#A1A1A6] hover:text-white hover:bg-white/[0.08]'
                           }`}
                         >
-                          <span
-                            aria-hidden="true"
-                            className="w-1.5 h-1.5 rounded-full shrink-0"
-                            style={{
-                              backgroundColor: isActive ? '#FFFFFF' : dotColor,
-                            }}
-                          />
-                          <span>{tab.label}</span>
+                          {tab.label}
                         </button>
                       );
                     })}
                   </div>
 
                   {/* Playback & Reset Controls */}
-                  <div className="flex items-center justify-end gap-1.5 shrink-0 lg:border-l lg:border-slate-800 lg:pl-2.5">
+                  <div className="flex items-center justify-end gap-1.5 shrink-0 lg:border-l lg:border-white/10 lg:pl-2.5">
                     {!reducedMotion && !webglUnavailable && (
                       <button
                         type="button"
@@ -539,16 +503,16 @@ export const TechUniverseSection: React.FC = () => {
                             ? 'Pause globe rotation'
                             : 'Resume globe rotation'
                         }
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium text-[#F5F5F7] hover:bg-white/[0.1] border border-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2997FF]"
                       >
                         {autoRotate ? (
                           <>
-                            <Pause className="w-3.5 h-3.5 text-sky-400" />
+                            <Pause className="w-3 h-3" />
                             <span>Pause</span>
                           </>
                         ) : (
                           <>
-                            <Play className="w-3.5 h-3.5 text-sky-400" />
+                            <Play className="w-3 h-3" />
                             <span>Rotate</span>
                           </>
                         )}
@@ -559,9 +523,9 @@ export const TechUniverseSection: React.FC = () => {
                       type="button"
                       onClick={handleResetView}
                       aria-label="Reset globe view"
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium text-[#F5F5F7] hover:bg-white/[0.1] border border-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2997FF]"
                     >
-                      <RotateCcw className="w-3.5 h-3.5 text-sky-400" />
+                      <RotateCcw className="w-3 h-3" />
                       <span>Reset</span>
                     </button>
                   </div>

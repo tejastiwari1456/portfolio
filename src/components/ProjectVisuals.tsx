@@ -1,356 +1,597 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import {
-  Database,
-  Bot,
-  MessageSquare,
-  KeyRound,
-  CheckCircle2,
-  Sliders,
-  Send,
-  Sparkles,
+  motion,
+  AnimatePresence,
+  useReducedMotion,
+  type PanInfo,
+} from 'motion/react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+  Maximize2,
+  X,
 } from 'lucide-react';
+import { ProjectSlide } from '../data/portfolioData';
+import {
+  getWrappedSlideIndex,
+  formatSlideCounter,
+  resolveSwipeDirection,
+} from '../utils/portfolioUtils';
+import {
+  APPLE_EASE,
+  APPLE_SPRING,
+  APPLE_SLIDE_SPRING,
+  APPLE_CONTROL_SPRING,
+} from './motion/MotionWrappers';
+
+interface ProjectSlideshowProps {
+  projectName: string;
+  slides: ProjectSlide[];
+  aspectClass?: string;
+}
 
 /**
- * Interactive Simulation Visual for SimLab Competency Hub
- * Real ray refraction physics and Ohm's law in a colorful scientific palette
+ * Uniform Apple-inspired centered screenshot showcase for Flagship Systems.
+ * Uses simultaneous Framer Motion spring transitions, drag-to-swipe gestures,
+ * shared layoutId thumbnail rings, and responsive lightbox controls.
  */
-export const SimLabVisual: React.FC = () => {
-  const [focalLength] = useState(60); // f in mm/units
-  const [objectDistance, setObjectDistance] = useState(120); // d_o in units
-  const [activeLabTab, setActiveLabTab] = useState<'optics' | 'electronics'>('optics');
-  const [voltage, setVoltage] = useState(5); // V
-  const resistance = 10; // R in Ohms
+export const ProjectSlideshow: React.FC<ProjectSlideshowProps> = ({
+  projectName,
+  slides,
+  aspectClass = 'aspect-[21/10]',
+}) => {
+  const prefersReduced = useReducedMotion();
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPausedByHover, setIsPausedByHover] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const didDragRef = useRef(false);
 
-  // Lens equation: 1/f = 1/do + 1/di => di = (f * do) / (do - f)
-  const isAtFocus = Math.abs(objectDistance - focalLength) < 1;
-  const imageDistance = isAtFocus ? 300 : (focalLength * objectDistance) / (objectDistance - focalLength);
-  const magnification = isAtFocus ? 0 : -imageDistance / objectDistance;
+  const total = slides.length;
+  const activeSlide = slides[activeIndex] ?? slides[0];
+  const layoutScopeId = projectName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
-  // Electronics current: I = V / R
-  const current = (voltage / resistance).toFixed(2);
-
-  return (
-    <div className="w-full bg-white rounded-xl border border-slate-200 shadow-md flex flex-col select-none overflow-hidden">
-      {/* Simulation Toolbar */}
-      <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs gap-2">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveLabTab('optics')}
-            className={`px-2.5 py-1 rounded font-semibold transition-colors cursor-pointer ${
-              activeLabTab === 'optics'
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-            }`}
-          >
-            Optics: Convex Lens Bench
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveLabTab('electronics')}
-            className={`px-2.5 py-1 rounded font-semibold transition-colors cursor-pointer ${
-              activeLabTab === 'electronics'
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-            }`}
-          >
-            Electronics: Ohm&apos;s Law
-          </button>
-        </div>
-        <span className="text-[11px] font-mono-code font-semibold text-blue-600 hidden sm:inline">
-          RBAC + Gemini Viva Voce
-        </span>
-      </div>
-
-      {activeLabTab === 'optics' ? (
-        <div className="p-4 flex flex-col gap-3">
-          {/* SVG Optical Bench Diagram */}
-          <div className="relative w-full h-36 bg-slate-900 rounded-lg border border-slate-800 overflow-hidden flex items-center justify-center shadow-inner">
-            <svg viewBox="0 0 400 140" className="w-full h-full">
-              {/* Principal Axis */}
-              <line x1="10" y1="70" x2="390" y2="70" stroke="#475569" strokeWidth="1" strokeDasharray="3 3" />
-
-              {/* Lens at center x=200 */}
-              <ellipse cx="200" cy="70" rx="6" ry="50" fill="none" stroke="#38BDF8" strokeWidth="2.5" />
-              <line x1="200" y1="15" x2="200" y2="125" stroke="#38BDF8" strokeWidth="1" strokeDasharray="2 2" />
-
-              {/* Focal points F1 (x=200-60=140) and F2 (x=200+60=260) */}
-              <circle cx="140" cy="70" r="3" fill="#38BDF8" />
-              <text x="136" y="85" fill="#94A3B8" fontSize="8" fontFamily="monospace">F</text>
-              <circle cx="260" cy="70" r="3" fill="#38BDF8" />
-              <text x="258" y="85" fill="#94A3B8" fontSize="8" fontFamily="monospace">F&apos;</text>
-
-              {/* Object Arrow at x = 200 - objectDistance */}
-              {(() => {
-                const objX = Math.max(20, 200 - objectDistance);
-                const objHeight = 35;
-                const objTop = 70 - objHeight;
-
-                // Image calculation in SVG coordinate space
-                const imgX = 200 + Math.min(180, Math.max(-180, imageDistance));
-                const imgHeight = Math.min(60, Math.max(-60, objHeight * magnification));
-                const imgTop = 70 - imgHeight;
-
-                return (
-                  <g>
-                    {/* Object */}
-                    <line x1={objX} y1="70" x2={objX} y2={objTop} stroke="#10B981" strokeWidth="2.5" />
-                    <polygon points={`${objX},${objTop} ${objX - 3},${objTop + 6} ${objX + 3},${objTop + 6}`} fill="#10B981" />
-                    <text x={objX - 10} y="85" fill="#10B981" fontSize="8" fontFamily="monospace" fontWeight="bold">Obj</text>
-
-                    {/* Ray 1: Parallel to axis, then through F2 */}
-                    <line x1={objX} y1={objTop} x2="200" y2={objTop} stroke="#F59E0B" strokeWidth="1.5" strokeOpacity="0.9" />
-                    <line x1="200" y1={objTop} x2={imgX} y2={imgTop} stroke="#F59E0B" strokeWidth="1.5" strokeOpacity="0.9" />
-
-                    {/* Ray 2: Through optical center (200, 70) */}
-                    <line x1={objX} y1={objTop} x2={imgX} y2={imgTop} stroke="#60A5FA" strokeWidth="1.5" strokeOpacity="0.9" />
-
-                    {/* Formed Image Arrow */}
-                    {isFinite(imageDistance) && (
-                      <g>
-                        <line x1={imgX} y1="70" x2={imgX} y2={imgTop} stroke="#F43F5E" strokeWidth="2.5" strokeDasharray={imageDistance < 0 ? "2 2" : "none"} />
-                        <text x={imgX - 8} y="85" fill="#F43F5E" fontSize="8" fontFamily="monospace" fontWeight="bold">Img</text>
-                      </g>
-                    )}
-                  </g>
-                );
-              })()}
-            </svg>
-
-            <div className="absolute top-2 right-2 text-[10px] font-mono-code bg-slate-800/90 border border-slate-700 px-2 py-0.5 rounded text-cyan-300 font-semibold">
-              Real-Time Physics Engine
-            </div>
-          </div>
-
-          {/* Interactive Controls & Real-Time Readout */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 p-3 rounded-lg border border-slate-200">
-            <div>
-              <div className="flex justify-between text-slate-700 mb-1 font-semibold">
-                <span>Object Distance (u):</span>
-                <span className="font-mono-code text-blue-600">-{objectDistance} cm</span>
-              </div>
-              <input
-                type="range"
-                min="70"
-                max="170"
-                value={objectDistance}
-                onChange={(e) => setObjectDistance(Number(e.target.value))}
-                className="w-full accent-blue-600 cursor-pointer"
-                aria-label="Adjust Object Distance"
-              />
-              <span className="text-[10px] text-slate-500">Drag slider to calculate ray refraction</span>
-            </div>
-
-            <div className="font-mono-code space-y-1 text-[11px] text-slate-700 border-t sm:border-t-0 sm:border-l border-slate-200 sm:pl-3 pt-2 sm:pt-0 font-medium">
-              <div className="flex justify-between">
-                <span>Focal Length (f):</span>
-                <span className="text-blue-600 font-bold">+{focalLength} cm</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Image Distance (v):</span>
-                <span className="text-rose-600 font-bold">
-                  {isAtFocus ? 'Infinity' : `+${imageDistance.toFixed(1)} cm`}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span>Magnification (m):</span>
-                <span className="text-emerald-700 font-bold">
-                  {isAtFocus ? 'Undefined' : `${magnification.toFixed(2)}x`}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="p-4 flex flex-col gap-3">
-          {/* Electronics Ohm's Law Simulator */}
-          <div className="p-4 bg-slate-50 rounded-lg border border-slate-200 flex flex-col justify-center items-center gap-3">
-            <div className="flex items-center justify-around w-full max-w-sm text-center">
-              <div className="p-3 bg-white rounded-lg border border-blue-200 shadow-2xs">
-                <span className="text-[10px] text-slate-500 block uppercase font-bold">Voltage (V)</span>
-                <span className="text-xl font-extrabold font-mono-code text-blue-600">{voltage}V</span>
-              </div>
-              <span className="text-lg font-mono-code text-slate-400 font-bold">/</span>
-              <div className="p-3 bg-white rounded-lg border border-amber-200 shadow-2xs">
-                <span className="text-[10px] text-slate-500 block uppercase font-bold">Resistance (R)</span>
-                <span className="text-xl font-extrabold font-mono-code text-amber-600">{resistance}Ω</span>
-              </div>
-              <span className="text-lg font-mono-code text-slate-400 font-bold">=</span>
-              <div className="p-3 bg-white rounded-lg border border-emerald-200 shadow-2xs">
-                <span className="text-[10px] text-slate-500 block uppercase font-bold">Current (I)</span>
-                <span className="text-xl font-extrabold font-mono-code text-emerald-600">{current}A</span>
-              </div>
-            </div>
-
-            <div className="w-full max-w-xs mt-2">
-              <div className="flex justify-between text-xs text-slate-700 font-semibold mb-1">
-                <span>Adjust DC Power Supply:</span>
-                <span className="font-mono-code text-blue-600">{voltage} Volts</span>
-              </div>
-              <input
-                type="range"
-                min="1"
-                max="24"
-                value={voltage}
-                onChange={(e) => setVoltage(Number(e.target.value))}
-                className="w-full accent-blue-600 cursor-pointer"
-                aria-label="Adjust Voltage"
-              />
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+  const stepSlide = useCallback(
+    (delta: number) => {
+      if (total <= 1) return;
+      setDirection(delta >= 0 ? 1 : -1);
+      setActiveIndex((prev) => getWrappedSlideIndex(prev, delta, total));
+    },
+    [total]
   );
-};
 
-/**
- * Interactive Visual for AI Interview System
- * Toggle between Chat Interview & Automated Evaluation and Admin Access-Code & Prompt Dashboard
- */
-export const AIInterviewVisual: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'interview' | 'admin'>('interview');
-  const [accessCode, setAccessCode] = useState('INT-8472-TS');
-  const [difficulty, setDifficulty] = useState<'Intermediate' | 'Senior'>('Intermediate');
+  const jumpToSlide = useCallback(
+    (targetIndex: number) => {
+      if (targetIndex === activeIndex || targetIndex < 0 || targetIndex >= total) {
+        return;
+      }
+      setDirection(targetIndex > activeIndex ? 1 : -1);
+      setActiveIndex(targetIndex);
+    },
+    [activeIndex, total]
+  );
 
-  const regenerateCode = () => {
-    const num = Math.floor(1000 + Math.random() * 9000);
-    setAccessCode(`INT-${num}-TS`);
+  const handleDragStart = useCallback(() => {
+    didDragRef.current = true;
+  }, []);
+
+  const handleDragEnd = useCallback(
+    (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+      const swipeDelta = resolveSwipeDirection(info.offset.x, info.velocity.x);
+      if (swipeDelta !== 0) {
+        stepSlide(swipeDelta);
+      }
+      window.setTimeout(() => {
+        didDragRef.current = false;
+      }, 180);
+    },
+    [stepSlide]
+  );
+
+  // Gentle auto-advance (automatically paused on hover, focus, lightbox, manual pause, or reduced motion)
+  useEffect(() => {
+    if (
+      prefersReduced ||
+      !isPlaying ||
+      isPausedByHover ||
+      lightboxOpen ||
+      total <= 1
+    ) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setDirection(1);
+      setActiveIndex((prev) => getWrappedSlideIndex(prev, 1, total));
+    }, 5200);
+    return () => window.clearInterval(timer);
+  }, [prefersReduced, isPlaying, isPausedByHover, lightboxOpen, total]);
+
+  // Lightbox keyboard navigation & body scroll lock
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLightboxOpen(false);
+      } else if (e.key === 'ArrowRight') {
+        stepSlide(1);
+      } else if (e.key === 'ArrowLeft') {
+        stepSlide(-1);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [lightboxOpen, stepSlide]);
+
+  if (!activeSlide) return null;
+
+  // Simultaneous spring slide variants (compositor-only x, scale, opacity)
+  const enterTransition = prefersReduced
+    ? { duration: 0.01 }
+    : {
+        x: APPLE_SLIDE_SPRING,
+        scale: APPLE_SPRING,
+        opacity: { duration: 0.24, ease: APPLE_EASE },
+      };
+
+  const exitTransition = prefersReduced
+    ? { duration: 0.01 }
+    : {
+        duration: 0.28,
+        ease: APPLE_EASE,
+      };
+
+  const slideVariants = {
+    enter: (dir: number) =>
+      prefersReduced
+        ? { opacity: 0 }
+        : {
+            x: dir > 0 ? '26%' : '-26%',
+            opacity: 0,
+            scale: 0.985,
+          },
+    center: {
+      x: '0%',
+      opacity: 1,
+      scale: 1,
+      zIndex: 1,
+      transition: enterTransition,
+    },
+    exit: (dir: number) =>
+      prefersReduced
+        ? { opacity: 0, transition: exitTransition }
+        : {
+            x: dir > 0 ? '-18%' : '18%',
+            opacity: 0,
+            scale: 0.985,
+            zIndex: 0,
+            pointerEvents: 'none' as const,
+            transition: exitTransition,
+          },
+  };
+
+  const lightboxSlideVariants = {
+    enter: (dir: number) =>
+      prefersReduced
+        ? { opacity: 0 }
+        : {
+            x: dir > 0 ? 56 : -56,
+            opacity: 0,
+            scale: 0.98,
+          },
+    center: {
+      x: 0,
+      opacity: 1,
+      scale: 1,
+      zIndex: 1,
+      transition: enterTransition,
+    },
+    exit: (dir: number) =>
+      prefersReduced
+        ? { opacity: 0, transition: exitTransition }
+        : {
+            x: dir > 0 ? -42 : 42,
+            opacity: 0,
+            scale: 0.98,
+            zIndex: 0,
+            pointerEvents: 'none' as const,
+            transition: exitTransition,
+          },
   };
 
   return (
-    <div className="w-full bg-white rounded-xl border border-slate-200 shadow-md flex flex-col select-none overflow-hidden">
-      {/* Toolbar */}
-      <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs gap-2">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveTab('interview')}
-            className={`px-2.5 py-1 rounded font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
-              activeTab === 'interview'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-            }`}
-          >
-            <MessageSquare className="w-3 h-3" />
-            <span>AI Interview Flow</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('admin')}
-            className={`px-2.5 py-1 rounded font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
-              activeTab === 'admin'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-            }`}
-          >
-            <Sliders className="w-3 h-3" />
-            <span>Admin Console</span>
-          </button>
-        </div>
-        <span className="text-[11px] font-mono-code font-semibold text-indigo-600 hidden sm:inline">
-          Supabase + OpenAI
-        </span>
-      </div>
-
-      {activeTab === 'interview' ? (
-        <div className="p-4 space-y-3">
-          {/* Simulated Technical Chat */}
-          <div className="bg-slate-900 rounded-lg p-3.5 space-y-2.5 text-xs border border-slate-800">
-            <div className="flex items-start gap-2.5">
-              <div className="w-6 h-6 rounded-md bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center shrink-0 mt-0.5">
-                <Bot className="w-3.5 h-3.5 text-indigo-300" />
-              </div>
-              <div className="bg-slate-800/90 text-slate-200 px-3 py-2 rounded-lg rounded-tl-none text-[11px] leading-relaxed">
-                Explain how JWT stateless verification works alongside database-backed session revocation.
-              </div>
-            </div>
-
-            <div className="flex items-start gap-2.5 justify-end">
-              <div className="bg-blue-600 text-white px-3 py-2 rounded-lg rounded-tr-none text-[11px] leading-relaxed max-w-[85%]">
-                Short-lived JWT access tokens carry signed claims, while refresh session IDs in PostgreSQL support instant revocation on logout or breach.
-              </div>
+    <>
+      <div
+        role="region"
+        aria-roledescription="carousel"
+        aria-label={`${projectName} real application screenshots`}
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            stepSlide(1);
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            stepSlide(-1);
+          }
+        }}
+        onMouseEnter={() => setIsPausedByHover(true)}
+        onMouseLeave={() => setIsPausedByHover(false)}
+        onFocus={() => setIsPausedByHover(true)}
+        onBlur={() => setIsPausedByHover(false)}
+        className="w-full max-w-[940px] mx-auto flex flex-col items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] rounded-[24px]"
+      >
+        {/* Seamless Glass Header Strip */}
+        <div className="w-full flex items-center justify-between gap-3 px-1 pb-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="text-[11px] font-mono-code tabular-nums text-[#0071E3] font-semibold shrink-0">
+              {formatSlideCounter(activeIndex, total)}
+            </span>
+            <span aria-hidden="true" className="text-black/20">
+              ·
+            </span>
+            <div className="min-w-0 overflow-hidden">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={activeSlide.title}
+                  initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 3 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -3 }}
+                  transition={
+                    prefersReduced
+                      ? { duration: 0.01 }
+                      : { duration: 0.14, ease: APPLE_EASE }
+                  }
+                  className="block text-[13px] font-semibold tracking-[-0.01em] text-[#1D1D1F] truncate"
+                >
+                  {activeSlide.title}
+                </motion.span>
+              </AnimatePresence>
             </div>
           </div>
 
-          {/* Automated AI Evaluation Metrics */}
-          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 grid grid-cols-3 gap-2 text-center">
-            <div className="p-2 bg-white rounded-md border border-slate-200/80">
-              <span className="text-[10px] text-slate-500 font-semibold block">Technical Accuracy</span>
-              <span className="text-sm font-extrabold font-mono-code text-emerald-600">9.2 / 10</span>
-            </div>
-            <div className="p-2 bg-white rounded-md border border-slate-200/80">
-              <span className="text-[10px] text-slate-500 font-semibold block">Transcript Sync</span>
-              <span className="text-xs font-bold text-indigo-600 flex items-center justify-center gap-1 mt-0.5">
-                <Database className="w-3 h-3" />
-                PostgreSQL
-              </span>
-            </div>
-            <div className="p-2 bg-white rounded-md border border-slate-200/80">
-              <span className="text-[10px] text-slate-500 font-semibold block">Status</span>
-              <span className="text-xs font-bold text-emerald-700 flex items-center justify-center gap-1 mt-0.5">
-                <CheckCircle2 className="w-3 h-3" />
-                Evaluated
-              </span>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="p-4 space-y-3">
-          {/* Admin Dashboard Access Code & Prompt Config */}
-          <div className="p-3.5 bg-slate-50 rounded-lg border border-slate-200 space-y-3 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="font-bold text-slate-800 flex items-center gap-1.5">
-                <KeyRound className="w-3.5 h-3.5 text-indigo-600" />
-                Candidate Access Code
-              </span>
-              <button
+          <div className="flex items-center gap-1.5 shrink-0">
+            {total > 1 && !prefersReduced && (
+              <motion.button
                 type="button"
-                onClick={regenerateCode}
-                className="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition-colors cursor-pointer flex items-center gap-1"
+                whileTap={{ scale: 0.96 }}
+                transition={APPLE_CONTROL_SPRING}
+                onClick={() => setIsPlaying((prev) => !prev)}
+                aria-label={isPlaying ? 'Pause slideshow' : 'Play slideshow'}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium text-[#6E6E73] hover:text-[#1D1D1F] bg-black/[0.04] hover:bg-black/[0.08] transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
               >
-                <Sparkles className="w-3 h-3" />
-                Generate Code
-              </button>
-            </div>
+                {isPlaying ? (
+                  <>
+                    <Pause className="w-3 h-3" />
+                    <span className="hidden sm:inline">Pause</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-3 h-3" />
+                    <span className="hidden sm:inline">Play</span>
+                  </>
+                )}
+              </motion.button>
+            )}
 
-            <div className="flex items-center justify-between px-3 py-2 bg-white border border-slate-200 rounded-md font-mono-code">
-              <span className="font-bold text-slate-900 tracking-wider">{accessCode}</span>
-              <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                Active · Single Candidate
-              </span>
-            </div>
+            <motion.button
+              type="button"
+              whileTap={prefersReduced ? undefined : { scale: 0.96 }}
+              transition={APPLE_CONTROL_SPRING}
+              onClick={() => setLightboxOpen(true)}
+              aria-label={`Inspect ${activeSlide.title} fullscreen`}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium text-[#6E6E73] hover:text-[#1D1D1F] bg-black/[0.04] hover:bg-black/[0.08] transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+            >
+              <Maximize2 className="w-3 h-3" />
+              <span className="hidden sm:inline">Expand</span>
+            </motion.button>
+          </div>
+        </div>
 
-            <div className="flex items-center justify-between pt-1">
-              <span className="text-[11px] font-semibold text-slate-600">Evaluation Prompt Profile:</span>
-              <div className="flex items-center gap-1">
-                {(['Intermediate', 'Senior'] as const).map((lvl) => (
-                  <button
-                    key={lvl}
+        {/* Centered Frosted Bezel + Crisp Simultaneous Spring Viewport */}
+        <div className="w-full p-2 sm:p-2.5 rounded-[24px] bg-[#F5F5F7]/85 border border-black/[0.07] shadow-[0_18px_48px_-20px_rgba(15,23,42,0.16),inset_0_1px_0_rgba(255,255,255,0.9)]">
+          <div
+            className={`relative w-full ${aspectClass} rounded-[16px] bg-white border border-black/[0.06] overflow-hidden select-none group/stage`}
+          >
+            <AnimatePresence initial={false} custom={direction}>
+              <motion.button
+                key={activeSlide.src}
+                type="button"
+                custom={direction}
+                variants={slideVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                drag={!prefersReduced && total > 1 ? 'x' : false}
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.18}
+                dragTransition={{ bounceStiffness: 420, bounceDamping: 36 }}
+                onDragStart={handleDragStart}
+                onDragEnd={handleDragEnd}
+                onClick={() => {
+                  if (!didDragRef.current) {
+                    setLightboxOpen(true);
+                  }
+                }}
+                aria-label={`Open ${activeSlide.title} in fullscreen view`}
+                className="absolute inset-0 w-full h-full flex items-center justify-center bg-white cursor-zoom-in active:cursor-grabbing focus:outline-none will-change-transform"
+              >
+                <img
+                  src={activeSlide.src}
+                  alt={activeSlide.alt}
+                  loading="lazy"
+                  decoding="async"
+                  draggable={false}
+                  className="w-full h-full object-contain pointer-events-none"
+                />
+              </motion.button>
+            </AnimatePresence>
+
+            {/* Tactile Frosted Apple Circular Arrows */}
+            {total > 1 && (
+              <>
+                <motion.button
+                  type="button"
+                  whileHover={prefersReduced ? undefined : { scale: 1.06 }}
+                  whileTap={prefersReduced ? undefined : { scale: 0.93 }}
+                  transition={APPLE_CONTROL_SPRING}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    stepSlide(-1);
+                  }}
+                  aria-label={`Previous ${projectName} screenshot`}
+                  className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/85 hover:bg-white backdrop-blur-md text-[#1D1D1F] border border-black/[0.1] shadow-[0_4px_14px_rgba(0,0,0,0.12)] flex items-center justify-center transition-opacity opacity-90 sm:opacity-80 sm:group-hover/stage:opacity-100 focus:opacity-100 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+                >
+                  <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+                </motion.button>
+
+                <motion.button
+                  type="button"
+                  whileHover={prefersReduced ? undefined : { scale: 1.06 }}
+                  whileTap={prefersReduced ? undefined : { scale: 0.93 }}
+                  transition={APPLE_CONTROL_SPRING}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    stepSlide(1);
+                  }}
+                  aria-label={`Next ${projectName} screenshot`}
+                  className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/85 hover:bg-white backdrop-blur-md text-[#1D1D1F] border border-black/[0.1] shadow-[0_4px_14px_rgba(0,0,0,0.12)] flex items-center justify-center transition-opacity opacity-90 sm:opacity-80 sm:group-hover/stage:opacity-100 focus:opacity-100 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+                >
+                  <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                </motion.button>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Centered Fluid Active Caption */}
+        <div className="mt-4 min-h-[2.75rem] flex items-center justify-center max-w-2xl px-2">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.p
+              key={activeSlide.caption}
+              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 3 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -3 }}
+              transition={
+                prefersReduced
+                  ? { duration: 0.01 }
+                  : { duration: 0.14, ease: APPLE_EASE }
+              }
+              className="text-center text-[13px] text-[#6E6E73] leading-relaxed"
+            >
+              {activeSlide.caption}
+            </motion.p>
+          </AnimatePresence>
+        </div>
+
+        {/* Centered Interactive Thumbnail Filmstrip with Gliding Spring Ring */}
+        {total > 1 && (
+          <div className="w-full mt-3 overflow-x-auto no-scrollbar py-1.5">
+            <div
+              role="tablist"
+              aria-label={`Choose ${projectName} screenshot`}
+              className="flex items-center justify-start sm:justify-center gap-2 min-w-max mx-auto px-1"
+            >
+              {slides.map((slide, idx) => {
+                const isActive = idx === activeIndex;
+                return (
+                  <motion.button
+                    key={slide.src}
                     type="button"
-                    onClick={() => setDifficulty(lvl)}
-                    className={`px-2 py-0.5 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
-                      difficulty === lvl
-                        ? 'bg-slate-900 text-white'
-                        : 'bg-white text-slate-600 border border-slate-200'
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-label={`View screenshot ${idx + 1}: ${slide.title}`}
+                    whileHover={prefersReduced ? undefined : { y: -1.5 }}
+                    whileTap={prefersReduced ? undefined : { scale: 0.97 }}
+                    transition={APPLE_CONTROL_SPRING}
+                    onClick={() => jumpToSlide(idx)}
+                    className={`relative shrink-0 w-24 sm:w-[104px] rounded-xl text-left transition-opacity cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] ${
+                      isActive ? 'opacity-100' : 'opacity-65 hover:opacity-100'
                     }`}
                   >
-                    {lvl}
-                  </button>
-                ))}
-              </div>
-            </div>
+                    <div className="rounded-xl overflow-hidden border border-black/[0.08] bg-white">
+                      <div className="aspect-[21/10] w-full bg-white overflow-hidden">
+                        <img
+                          src={slide.src}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          draggable={false}
+                          className="w-full h-full object-cover object-top"
+                        />
+                      </div>
+                      <div
+                        className={`px-2 py-1 text-[10px] font-medium truncate transition-colors ${
+                          isActive
+                            ? 'bg-[#1D1D1F] text-white'
+                            : 'bg-[#F5F5F7]/95 text-[#6E6E73]'
+                        }`}
+                      >
+                        {slide.label}
+                      </div>
+                    </div>
 
-            <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500 font-mono-code">
-              <span>Edge Host: Cloudflare</span>
-              <span className="text-indigo-600 font-semibold flex items-center gap-1">
-                <Send className="w-3 h-3" />
-                Prompt Ready
-              </span>
+                    {isActive && (
+                      <motion.span
+                        layoutId={`thumb-ring-${layoutScopeId}`}
+                        transition={prefersReduced ? { duration: 0.01 } : APPLE_SLIDE_SPRING}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -inset-[2px] rounded-[14px] ring-2 ring-[#0071E3] shadow-sm"
+                      />
+                    )}
+                  </motion.button>
+                );
+              })}
             </div>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+
+      {/* Fullscreen Apple Inspection Lightbox (portaled to body to escape card backdrop-filter containing blocks) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {lightboxOpen && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.22, ease: APPLE_EASE }}
+                role="dialog"
+                aria-modal="true"
+                aria-label={`${projectName} — ${activeSlide.title}`}
+                onClick={() => setLightboxOpen(false)}
+                className="fixed inset-0 z-[80] bg-black/88 backdrop-blur-md flex flex-col justify-between p-4 sm:p-8"
+              >
+            {/* Lightbox Top Bar */}
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="max-w-6xl mx-auto w-full flex items-center justify-between gap-4 text-white"
+            >
+              <div className="min-w-0">
+                <div className="flex items-center gap-2.5 text-[12px] text-[#A1A1A6]">
+                  <span className="font-mono-code tabular-nums text-[#2997FF] font-semibold">
+                    {formatSlideCounter(activeIndex, total)}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>{projectName}</span>
+                </div>
+                <h3 className="text-base sm:text-lg font-semibold tracking-[-0.02em] text-white truncate">
+                  {activeSlide.title}
+                </h3>
+              </div>
+
+              <motion.button
+                type="button"
+                whileHover={prefersReduced ? undefined : { scale: 1.06 }}
+                whileTap={prefersReduced ? undefined : { scale: 0.94 }}
+                transition={APPLE_CONTROL_SPRING}
+                onClick={() => setLightboxOpen(false)}
+                aria-label="Close fullscreen preview"
+                className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2997FF]"
+              >
+                <X className="w-5 h-5" />
+              </motion.button>
+            </div>
+
+            {/* Lightbox Image Stage */}
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative flex-1 my-4 sm:my-6 max-w-6xl mx-auto w-full min-h-0 overflow-hidden"
+            >
+              <AnimatePresence initial={false} custom={direction}>
+                <motion.div
+                  key={activeSlide.src}
+                  custom={direction}
+                  variants={lightboxSlideVariants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  drag={!prefersReduced && total > 1 ? 'x' : false}
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.18}
+                  dragTransition={{ bounceStiffness: 420, bounceDamping: 36 }}
+                  onDragEnd={handleDragEnd}
+                  className="absolute inset-0 px-2 sm:px-16 flex items-center justify-center select-none cursor-grab active:cursor-grabbing will-change-transform"
+                >
+                  <img
+                    draggable={false}
+                    src={activeSlide.src}
+                    alt={activeSlide.alt}
+                    className="max-w-full max-h-[72vh] rounded-2xl border border-white/15 shadow-2xl bg-white object-contain pointer-events-none"
+                  />
+                </motion.div>
+              </AnimatePresence>
+
+              {total > 1 && (
+                <>
+                  <motion.button
+                    type="button"
+                    whileHover={prefersReduced ? undefined : { scale: 1.07 }}
+                    whileTap={prefersReduced ? undefined : { scale: 0.93 }}
+                    transition={APPLE_CONTROL_SPRING}
+                    onClick={() => stepSlide(-1)}
+                    aria-label="Previous screenshot"
+                    className="absolute left-2 sm:left-0 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-[#1D1D1F]/88 hover:bg-[#1D1D1F] text-white border border-white/25 shadow-xl flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2997FF]"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </motion.button>
+                  <motion.button
+                    type="button"
+                    whileHover={prefersReduced ? undefined : { scale: 1.07 }}
+                    whileTap={prefersReduced ? undefined : { scale: 0.93 }}
+                    transition={APPLE_CONTROL_SPRING}
+                    onClick={() => stepSlide(1)}
+                    aria-label="Next screenshot"
+                    className="absolute right-2 sm:right-0 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-[#1D1D1F]/88 hover:bg-[#1D1D1F] text-white border border-white/25 shadow-xl flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2997FF]"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </motion.button>
+                </>
+              )}
+            </div>
+
+            {/* Lightbox Bottom Caption & Dot Nav */}
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="max-w-3xl mx-auto w-full text-center space-y-3"
+            >
+              <p className="text-[13px] text-[#D2D2D7] leading-relaxed">
+                {activeSlide.caption}
+              </p>
+              {total > 1 && (
+                <div className="flex items-center justify-center gap-2">
+                  {slides.map((slide, idx) => (
+                    <button
+                      key={slide.src}
+                      type="button"
+                      onClick={() => jumpToSlide(idx)}
+                      aria-label={`Jump to screenshot ${idx + 1}: ${slide.label}`}
+                      className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                        idx === activeIndex
+                          ? 'w-7 bg-[#2997FF]'
+                          : 'w-2 bg-white/30 hover:bg-white/60'
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
+    </>
   );
 };

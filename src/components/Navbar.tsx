@@ -1,173 +1,183 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { PORTFOLIO_DATA } from '../data/portfolioData';
-import { Menu, X, ArrowUpRight, FileText } from 'lucide-react';
+import { resolveActiveSection } from '../utils/portfolioUtils';
+import { Menu, X } from 'lucide-react';
+import { APPLE_EASE } from './motion/MotionWrappers';
 
 interface NavbarProps {
   onOpenResume: () => void;
 }
+
+const DESKTOP_NAV_LINKS = [
+  { label: 'About', href: '#about', id: 'about' },
+  { label: 'Skills', href: '#skills', id: 'skills' },
+  { label: 'Projects', href: '#projects', id: 'projects' },
+  { label: 'Achievements', href: '#achievements', id: 'achievements' },
+  { label: 'Contact', href: '#contact', id: 'contact' },
+];
+
+const MOBILE_NAV_LINKS = [
+  { label: 'About', href: '#about' },
+  { label: 'Skills', href: '#skills' },
+  { label: '3D Universe', href: '#tech-universe' },
+  { label: 'Projects', href: '#projects' },
+  { label: 'Achievements', href: '#achievements' },
+  { label: 'Education', href: '#education' },
+  { label: 'Contact', href: '#contact' },
+];
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
 
-  const navLinks = [
-    { label: 'About', href: '#about' },
-    { label: 'Skills', href: '#skills' },
-    { label: 'Projects', href: '#projects' },
-    { label: 'Achievements', href: '#achievements' },
-    { label: 'Education', href: '#education' },
-    { label: 'Contact', href: '#contact' },
-  ];
-
   useEffect(() => {
+    const trackedIds = [
+      'hero',
+      'about',
+      'skills',
+      'tech-universe',
+      'projects',
+      'achievements',
+      'education',
+      'contact',
+    ];
+
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      setIsScrolled(window.scrollY > 16);
 
-      const sections = ['hero', 'about', 'skills', 'projects', 'achievements', 'education', 'contact'];
-      const scrollPosition = window.scrollY + 120;
+      const bounds = trackedIds
+        .map((id) => {
+          const el = document.getElementById(id);
+          if (!el) return null;
+          return { id, top: el.offsetTop, height: el.offsetHeight };
+        })
+        .filter((item): item is { id: string; top: number; height: number } => item !== null);
 
-      for (const sectionId of sections) {
-        const el = document.getElementById(sectionId);
-        if (el) {
-          const top = el.offsetTop;
-          const height = el.offsetHeight;
-          if (scrollPosition >= top && scrollPosition < top + height) {
-            setActiveSection(sectionId);
-            break;
-          }
-        }
+      const resolved = resolveActiveSection(bounds, window.scrollY, 140);
+      if (resolved === 'tech-universe') {
+        setActiveSection('skills');
+      } else if (resolved === 'education') {
+        setActiveSection('achievements');
+      } else {
+        setActiveSection(resolved);
       }
     };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
         isScrolled
-          ? 'bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm py-3'
-          : 'bg-white/60 backdrop-blur-xs py-4 border-b border-slate-200/50'
+          ? 'bg-white/85 backdrop-blur-xl border-b border-black/[0.08]'
+          : 'bg-white/70 backdrop-blur-md border-b border-transparent'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top Bar Contract: Zone 1 (Wordmark) - Zone 2 (4-5 Nav Links) - Zone 3 (1 Action CTA) */}
-        <div className="flex items-center justify-between gap-8">
-          {/* Zone 1: Brand wordmark & monogram */}
-          <a
-            href="#hero"
-            className="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-lg"
-            aria-label="Tejas Tiwari - Home"
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 h-[52px] flex items-center justify-between gap-8">
+        {/* Zone 1: Single-element Brand Wordmark */}
+        <a
+          href="#hero"
+          className="text-[15px] font-semibold tracking-[-0.02em] text-[#1D1D1F] hover:opacity-75 transition-opacity whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] rounded"
+          aria-label="Tejas Tiwari - Home"
+        >
+          {PORTFOLIO_DATA.personal.name}
+        </a>
+
+        {/* Zone 2: 5 Clean Single-Line Navigation Links */}
+        <nav
+          aria-label="Main Navigation"
+          className="hidden md:flex items-center gap-8 text-[13px] font-medium text-[#6E6E73]"
+        >
+          {DESKTOP_NAV_LINKS.map((link) => {
+            const isActive = activeSection === link.id;
+            return (
+              <a
+                key={link.id}
+                href={link.href}
+                className={`relative py-1 transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] rounded ${
+                  isActive ? 'text-[#1D1D1F]' : 'hover:text-[#1D1D1F]'
+                }`}
+              >
+                {link.label}
+                {isActive && (
+                  <motion.span
+                    layoutId="apple-nav-indicator"
+                    transition={{ duration: 0.3, ease: APPLE_EASE }}
+                    className="absolute left-0 right-0 -bottom-[2px] h-[1.5px] bg-[#1D1D1F] rounded-full"
+                  />
+                )}
+              </a>
+            );
+          })}
+        </nav>
+
+        {/* Zone 3: Single Primary Action */}
+        <div className="hidden md:flex items-center shrink-0">
+          <button
+            type="button"
+            onClick={onOpenResume}
+            className="px-4 py-1.5 text-[12px] font-medium text-white bg-[#1D1D1F] hover:bg-[#0071E3] rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0071E3]"
+            aria-label="View Resume"
           >
-            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 shadow-sm shadow-blue-500/20 flex items-center justify-center font-bold text-sm tracking-wider text-white transition-transform group-hover:scale-105">
-              TT
-            </div>
-            <span className="text-base font-bold tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors whitespace-nowrap shrink-0">
-              {PORTFOLIO_DATA.personal.name}
-            </span>
-          </a>
+            Resume
+          </button>
+        </div>
 
-          {/* Zone 2: Navigation Links */}
-          <nav
-            aria-label="Main Navigation"
-            className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600"
+        {/* Mobile Menu Trigger */}
+        <div className="flex md:hidden items-center shrink-0">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="w-10 h-10 -mr-2 flex items-center justify-center text-[#1D1D1F] rounded-full hover:bg-black/[0.04] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] cursor-pointer"
+            aria-label={mobileMenuOpen ? 'Close Menu' : 'Open Menu'}
+            aria-expanded={mobileMenuOpen}
           >
-            {navLinks.map((link) => {
-              const isActive = activeSection === link.href.substring(1);
-              return (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  className={`transition-colors whitespace-nowrap shrink-0 relative py-1 focus:outline-none focus-visible:text-blue-600 focus-visible:ring-1 focus-visible:ring-blue-600 rounded ${
-                    isActive ? 'text-blue-600 font-semibold' : 'hover:text-slate-900'
-                  }`}
-                >
-                  {link.label}
-                  {isActive && (
-                    <span className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full" />
-                  )}
-                </a>
-              );
-            })}
-          </nav>
-
-          {/* Zone 3: 1 Primary Action */}
-          <div className="hidden sm:flex items-center gap-3 shrink-0">
-            <button
-              onClick={onOpenResume}
-              className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/80 border border-slate-200/80 rounded-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 whitespace-nowrap shrink-0"
-              aria-label="View Resume Details"
-            >
-              <FileText className="w-3.5 h-3.5 text-blue-600" />
-              <span>Resume</span>
-            </button>
-            <a
-              href="#contact"
-              className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 rounded-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 whitespace-nowrap shrink-0 shadow-sm shadow-blue-500/20"
-            >
-              <span>Get in Touch</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-          </div>
-
-          {/* Mobile hamburger button */}
-          <div className="flex md:hidden items-center gap-2">
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-              aria-label={mobileMenuOpen ? 'Close Menu' : 'Open Menu'}
-              aria-expanded={mobileMenuOpen}
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile Menu Overlay with AnimatePresence */}
+      {/* Mobile Navigation Drawer */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0, y: -10 }}
-            animate={{ opacity: 1, height: 'auto', y: 0 }}
-            exit={{ opacity: 0, height: 0, y: -10 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="md:hidden bg-white/98 backdrop-blur-md border-b border-slate-200 px-6 py-6 mt-3 space-y-4 shadow-xl overflow-hidden"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.28, ease: APPLE_EASE }}
+            className="md:hidden bg-white/98 backdrop-blur-xl border-b border-black/[0.08] overflow-hidden"
           >
-            <nav className="flex flex-col space-y-3">
-              {navLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="text-base font-medium text-slate-600 hover:text-blue-600 py-1 transition-colors"
+            <div className="px-6 py-6 space-y-5">
+              <nav aria-label="Mobile Navigation" className="flex flex-col space-y-1">
+                {MOBILE_NAV_LINKS.map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="py-2.5 text-lg font-medium tracking-[-0.02em] text-[#1D1D1F] hover:text-[#0071E3] border-b border-black/[0.05] last:border-b-0 transition-colors"
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </nav>
+
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onOpenResume();
+                  }}
+                  className="w-full py-3 px-5 text-sm font-medium text-white bg-[#1D1D1F] hover:bg-[#0071E3] rounded-full transition-colors cursor-pointer"
                 >
-                  {link.label}
-                </a>
-              ))}
-            </nav>
-            <div className="pt-4 border-t border-slate-100 flex flex-col gap-2">
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenResume();
-                }}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 border border-slate-200 rounded-lg"
-              >
-                <FileText className="w-4 h-4 text-blue-600" />
-                View Resume
-              </button>
-              <a
-                href="#contact"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg"
-              >
-                Get in Touch
-                <ArrowUpRight className="w-4 h-4" />
-              </a>
+                  View Resume
+                </button>
+              </div>
             </div>
           </motion.div>
         )}

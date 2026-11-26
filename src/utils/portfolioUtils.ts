@@ -213,3 +213,103 @@ export function normalizeScorePercentage(scoreStr: string): number {
   }
   return 0;
 }
+
+/**
+ * Curated engineering role identities for the Hero typographic transition.
+ */
+export const HERO_ROLE_TITLES: readonly string[] = [
+  'Full-Stack Software Developer',
+  'Java & Algorithms Engineer',
+  'AI-Integrated Systems Builder',
+  'Backend & PostgreSQL Architect',
+];
+
+/**
+ * Cycles cleanly to the next role index in a circular list.
+ */
+export function getNextRoleIndex(currentIndex: number, total: number): number {
+  if (total <= 0) return 0;
+  return ((currentIndex % total) + total + 1) % total;
+}
+
+export interface SectionBounds {
+  id: string;
+  top: number;
+  height: number;
+}
+
+/**
+ * Determines which section is currently active given scroll position and offsets.
+ */
+export function resolveActiveSection(
+  sections: SectionBounds[],
+  scrollY: number,
+  offset: number = 140
+): string {
+  if (sections.length === 0) return 'hero';
+  const cursor = scrollY + offset;
+
+  for (const section of sections) {
+    if (cursor >= section.top && cursor < section.top + section.height) {
+      return section.id;
+    }
+  }
+
+  const last = sections[sections.length - 1];
+  if (cursor >= last.top) {
+    return last.id;
+  }
+  return sections[0].id;
+}
+
+/**
+ * Safely steps a slideshow index forward or backward with clean wrap-around.
+ */
+export function getWrappedSlideIndex(
+  currentIndex: number,
+  delta: number,
+  total: number
+): number {
+  if (total <= 0) return 0;
+  return (((currentIndex + delta) % total) + total) % total;
+}
+
+/**
+ * Formats a zero-based slide index and count into a tabular "01 / 08" string.
+ */
+export function formatSlideCounter(index: number, total: number): string {
+  if (total <= 0) return '00 / 00';
+  const clamped = Math.min(Math.max(0, index), total - 1);
+  const currentStr = String(clamped + 1).padStart(2, '0');
+  const totalStr = String(total).padStart(2, '0');
+  return `${currentStr} / ${totalStr}`;
+}
+
+/**
+ * Resolves horizontal swipe drag offset & velocity into a slide delta (-1, 0, or 1).
+ * Swiping left advances forward (+1); swiping right steps backward (-1).
+ */
+export function resolveSwipeDirection(
+  offsetX: number,
+  velocityX: number,
+  distanceThreshold: number = 48,
+  velocityThreshold: number = 350
+): -1 | 0 | 1 {
+  const swipePower = Math.abs(offsetX) * Math.abs(velocityX);
+  if (
+    offsetX <= -distanceThreshold ||
+    velocityX <= -velocityThreshold ||
+    (offsetX < -20 && swipePower > 9000)
+  ) {
+    return 1;
+  }
+  if (
+    offsetX >= distanceThreshold ||
+    velocityX >= velocityThreshold ||
+    (offsetX > 20 && swipePower > 9000)
+  ) {
+    return -1;
+  }
+  return 0;
+}
+

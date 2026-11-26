@@ -1,3 +1,11 @@
+export interface ProjectSlide {
+  src: string;
+  alt: string;
+  label: string;
+  title: string;
+  caption: string;
+}
+
 export interface Project {
   id: string;
   name: string;
@@ -14,6 +22,7 @@ export interface Project {
   highlights?: string[];
   role?: string;
   architectureNotes?: string;
+  slides?: ProjectSlide[];
 }
 
 export interface SkillCategory {
@@ -277,7 +286,65 @@ export const PORTFOLIO_DATA: PortfolioData = {
         "Gemini AI-powered Viva Voce automated evaluation"
       ],
       architectureNotes:
-        "React + TypeScript + Tailwind client communicating with Node.js/Express REST APIs, guarded by JWT + bcrypt + RBAC middleware and backed by PostgreSQL with session revocation and audit trails, plus Gemini API assessment workflows."
+        "React + TypeScript + Tailwind client communicating with Node.js/Express REST APIs, guarded by JWT + bcrypt + RBAC middleware and backed by PostgreSQL with session revocation and audit trails, plus Gemini API assessment workflows.",
+      slides: [
+        {
+          src: "/assets/aistudio/Screenshot_2026-11-26_010924_408a97a6.png",
+          alt: "SimLab Competency Hub landing page showing role switcher for Student, Teacher, and Admin",
+          label: "Overview",
+          title: "Platform Overview & Role Entry",
+          caption: "Syllabus-aligned virtual laboratory landing experience with instant Student, Teacher, and Admin portal entry."
+        },
+        {
+          src: "/assets/aistudio/Screenshot_2026-11-26_011056_41e2fa4d.png",
+          alt: "SimLab Precision Optical Bench simulation with ray diagram, projection screen view, and AI Lab Mentor",
+          label: "Optical Bench",
+          title: "Precision Optical Bench Simulation",
+          caption: "Live u–v conjugate lens bench featuring real-time ray tracing, projection sharpness telemetry, and AI Lab Mentor support."
+        },
+        {
+          src: "/assets/aistudio/Screenshot_2026-11-26_011014_5c82efac.png",
+          alt: "SimLab Student Laboratory Workspace dashboard with mastery index, enrolled cohorts, and AI Viva average",
+          label: "Student Hub",
+          title: "Student Laboratory Workspace",
+          caption: "Personalized overall competency index, enrolled class cohorts, assigned faculty mentors, and adaptive AI Viva history."
+        },
+        {
+          src: "/assets/aistudio/Screenshot_2026-11-26_011028_827f12c0.png",
+          alt: "SimLab Student Competency Radar chart and five-dimension mastery breakdown",
+          label: "Competency Radar",
+          title: "5-Dimension Competency Breakdown",
+          caption: "Empirical radar chart comparing student scores against cohort averages alongside verified practical lab submissions."
+        },
+        {
+          src: "/assets/aistudio/Screenshot_2026-11-26_011122_bdc15c2f.png",
+          alt: "SimLab Faculty Executive Hub showing active teaching cohort spotlight and recent student AI Viva activities",
+          label: "Faculty Hub",
+          title: "Faculty Executive Hub",
+          caption: "Real-time stream of practical lab submissions, AI Viva evaluations, cohort radar spotlight, and faculty review queues."
+        },
+        {
+          src: "/assets/aistudio/Screenshot_2026-11-26_011224_ed4aa9fb.png",
+          alt: "SimLab Faculty Competency Analytics with class-wise comparison bar chart and improvement trends",
+          label: "Analytics",
+          title: "Class-Wise Competency Analytics",
+          caption: "Side-by-side cohort competency comparisons, chronological improvement trends, and per-experiment performance analysis."
+        },
+        {
+          src: "/assets/aistudio/Screenshot_2026-11-26_010958_0dc80747.png",
+          alt: "SimLab three dedicated portals screen detailing Student, Teacher, and Admin capabilities",
+          label: "RBAC Portals",
+          title: "Three Dedicated RBAC Portals",
+          caption: "Role-preconfigured workspaces tailored for Students, Teachers, and Institutional Administrators with audit trails."
+        },
+        {
+          src: "/assets/aistudio/Screenshot_2026-11-26_010942_50f648b3.png",
+          alt: "SimLab Five Dimensions of Practical Mastery and Live Cohort Synchronization breakdown",
+          label: "Mastery Engine",
+          title: "Competency Engine & Cohort Sync",
+          caption: "Weighted 70% practical / 30% Viva mastery decomposition paired with automatic roster and assignment synchronization."
+        }
+      ]
     },
     {
       id: "ai-interview-system",
@@ -312,7 +379,37 @@ export const PORTFOLIO_DATA: PortfolioData = {
         "Admin dashboard with prompt config & access-code generator"
       ],
       architectureNotes:
-        "TypeScript & Node.js orchestration integrating OpenAI evaluation pipelines with Supabase + PostgreSQL transcript persistence, edge-hosted on Cloudflare with an admin control plane for dynamic prompts and candidate access codes."
+        "TypeScript & Node.js orchestration integrating OpenAI evaluation pipelines with Supabase + PostgreSQL transcript persistence, edge-hosted on Cloudflare with an admin control plane for dynamic prompts and candidate access codes.",
+      slides: [
+        {
+          src: "/assets/aistudio/Screenshot_2026-11-26_085446_7402c785.png",
+          alt: "Interview OS landing page with Open Hiring Console and Join with an invite code actions",
+          label: "Overview",
+          title: "Interview OS — Platform Overview",
+          caption: "Structured technical hiring platform for preparing role-calibrated interviews, private invite codes, and automated evaluations."
+        },
+        {
+          src: "/assets/aistudio/Screenshot_2026-11-26_085503_5fa53b87.png",
+          alt: "Interview OS workspace selector featuring Hiring Console for teams and Join Your Interview for candidates",
+          label: "Workspaces",
+          title: "Hiring Console & Candidate Join Portal",
+          caption: "Dual-entry workspace separating recruiter pipeline management from streamlined candidate access via invite link or 6-character code."
+        },
+        {
+          src: "/assets/aistudio/Screenshot_2026-11-26_085526_75be6749.png",
+          alt: "Interview OS Hiring Console Create Interview form with candidate details, prompt track, and duration selector",
+          label: "Create Interview",
+          title: "Interview Setup & Candidate Configuration",
+          caption: "Create timed technical sessions by configuring candidate metadata, target role track (SDE 1, Backend, Frontend), and focus topics."
+        },
+        {
+          src: "/assets/aistudio/Screenshot_2026-11-26_085544_7a62c62f.png",
+          alt: "Interview OS Prompt Library and Prompt Editor showing active interview tracks",
+          label: "Prompt Library",
+          title: "Prompt Library & Role Track Editor",
+          caption: "Centralized prompt management console to customize role tracks, job-level mappings, and opening technical interview questions."
+        }
+      ]
     }
   ],
 

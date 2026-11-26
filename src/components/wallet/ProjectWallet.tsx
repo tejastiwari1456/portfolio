@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowUpRight,
-  CheckCircle2,
   Hand,
   MousePointer2,
   Wallet,
@@ -279,16 +278,16 @@ export const ProjectWallet: React.FC<ProjectWalletProps> = ({ projects }) => {
             {/* RIGHT PANEL: Synchronized Hover / Focus / Tap Card Preview */}
             <div className="lg:col-span-5">
               <div
-                className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-lg shadow-slate-200/50"
+                className="bg-[#F5F5F7] rounded-[28px] p-6 sm:p-8"
                 data-testid="wallet-preview-panel"
                 aria-live="polite"
               >
-                <div className="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100 text-xs text-slate-500">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+                <div className="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-black/[0.08] text-[12px] text-[#6E6E73]">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-[#1D1D1F]">
                     {isTouchDevice ? (
-                      <Hand className="w-3.5 h-3.5 text-blue-600" />
+                      <Hand className="w-3.5 h-3.5 text-[#0071E3]" />
                     ) : (
-                      <MousePointer2 className="w-3.5 h-3.5 text-blue-600" />
+                      <MousePointer2 className="w-3.5 h-3.5 text-[#0071E3]" />
                     )}
                     <span>
                       {activeLiftIndex !== null
@@ -296,7 +295,7 @@ export const ProjectWallet: React.FC<ProjectWalletProps> = ({ projects }) => {
                         : 'Selected Card Preview'}
                     </span>
                   </span>
-                  <span className="font-mono-code text-[11px] text-slate-500 tabular-nums">
+                  <span className="font-mono-code text-[11px] text-[#6E6E73] tabular-nums">
                     0{previewIndexForDisplay + 1} / 0{projects.length}
                   </span>
                 </div>
@@ -312,18 +311,18 @@ export const ProjectWallet: React.FC<ProjectWalletProps> = ({ projects }) => {
                   >
                     {/* Header: Visual Emblem + Category + Prominent Title */}
                     <div className="flex items-start gap-3.5">
-                      <div className="p-0.5 rounded-xl bg-stone-900 shadow-xs shrink-0">
+                      <div className="p-0.5 rounded-xl bg-[#1D1D1F] shrink-0">
                         <WalletCardVisualEmblem
                           projectId={previewProject.id}
                           size="md"
                         />
                       </div>
                       <div className="min-w-0">
-                        <div className="text-xs text-slate-500 mb-0.5">
+                        <div className="text-[12px] text-[#6E6E73] mb-0.5">
                           {previewProject.category.replace('|', '·')}
                         </div>
                         <h4
-                          className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight"
+                          className="text-xl sm:text-2xl font-bold text-[#1D1D1F] tracking-[-0.025em]"
                           data-testid="wallet-preview-title"
                         >
                           {previewProject.name}
@@ -332,13 +331,13 @@ export const ProjectWallet: React.FC<ProjectWalletProps> = ({ projects }) => {
                     </div>
 
                     {/* Short Description */}
-                    <p className="text-sm text-slate-600 leading-relaxed">
+                    <p className="text-[14px] text-[#6E6E73] leading-relaxed">
                       {previewProject.shortDescription}
                     </p>
 
                     {/* Major Functionalities & Features */}
                     <div>
-                      <div className="text-xs font-bold text-slate-900 mb-2.5">
+                      <div className="text-[12px] font-semibold text-[#1D1D1F] mb-2.5">
                         Key Highlights
                       </div>
                       <ul className="space-y-2">
@@ -346,9 +345,11 @@ export const ProjectWallet: React.FC<ProjectWalletProps> = ({ projects }) => {
                           (item, idx) => (
                             <li
                               key={idx}
-                              className="flex items-start gap-2 text-xs text-slate-700 leading-relaxed"
+                              className="flex items-start gap-2.5 text-[13px] text-[#1D1D1F]/85 leading-relaxed"
                             >
-                              <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                              <span className="font-mono-code text-[11px] text-[#86868B] mt-0.5 shrink-0">
+                                0{idx + 1}
+                              </span>
                               <span>{item}</span>
                             </li>
                           )
@@ -356,37 +357,30 @@ export const ProjectWallet: React.FC<ProjectWalletProps> = ({ projects }) => {
                       </ul>
                     </div>
 
-                    {/* Technology Stack Badges */}
-                    <div className="pt-3 border-t border-slate-100">
-                      <div className="text-xs font-bold text-slate-900 mb-2">
+                    {/* Unboxed Technology Stack */}
+                    <div className="pt-4 border-t border-black/[0.08]">
+                      <div className="text-[12px] font-semibold text-[#1D1D1F] mb-1">
                         Technology Stack
                       </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {previewProject.techStack.map((tech) => (
-                          <span
-                            key={tech}
-                            className="px-2.5 py-1 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200/90 rounded-lg"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
+                      <p className="text-[12px] text-[#6E6E73] leading-relaxed">
+                        {previewProject.techStack.join(' · ')}
+                      </p>
                     </div>
 
                     {/* Clear Clickable Action to Unfold the Wallet */}
-                    <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <div className="pt-4 border-t border-black/[0.08] flex items-center justify-between gap-3">
                       <button
                         type="button"
                         onClick={handleOpenPreviewedProject}
                         aria-label={`Unfold wallet to inspect ${previewProject.name}`}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-stone-900 hover:bg-blue-600 rounded-xl transition-colors shadow-sm cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-medium text-white bg-[#1D1D1F] hover:bg-[#0071E3] rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
                       >
                         <span>Unfold Wallet</span>
                         <ArrowUpRight className="w-3.5 h-3.5" />
                       </button>
 
-                      <span className="text-[11px] text-slate-500 text-right">
-                        Opens full overview &amp; live demo
+                      <span className="text-[11px] text-[#6E6E73] text-right">
+                        Full overview &amp; live demo
                       </span>
                     </div>
                   </motion.div>

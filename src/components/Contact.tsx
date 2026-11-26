@@ -12,26 +12,19 @@ import {
 } from '../utils/portfolioUtils';
 import {
   Mail,
-  Github,
-  Linkedin,
-  Send,
   Copy,
   Check,
-  FileText,
   ArrowUpRight,
-  MessageSquare,
   AlertCircle,
-  Sparkles,
   ExternalLink,
   Settings,
   Key,
-  HelpCircle,
   CheckCircle2,
   RefreshCw,
   X,
-  Phone,
   Download,
-  Code2,
+  FileText,
+  Send,
 } from 'lucide-react';
 import { APPLE_EASE, Reveal } from './motion/MotionWrappers';
 
@@ -60,16 +53,20 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
     description: string;
   } | null>(null);
 
-  // Direct email delivery access key (Web3Forms / custom webhook)
   const [accessKey, setAccessKey] = useState<string>('');
   const [tempKeyInput, setTempKeyInput] = useState<string>('');
   const [isSetupModalOpen, setIsSetupModalOpen] = useState(false);
   const [keySavedToast, setKeySavedToast] = useState(false);
 
   useEffect(() => {
-    // Check localStorage or Vite environment variable for a Web3Forms access key
-    const envKey = (import.meta as unknown as { env?: { VITE_WEB3FORMS_ACCESS_KEY?: string } }).env?.VITE_WEB3FORMS_ACCESS_KEY || '';
-    const storedKey = localStorage.getItem('portfolio_contact_key') || envKey || '';
+    const envKey =
+      (
+        import.meta as unknown as {
+          env?: { VITE_WEB3FORMS_ACCESS_KEY?: string };
+        }
+      ).env?.VITE_WEB3FORMS_ACCESS_KEY || '';
+    const storedKey =
+      localStorage.getItem('portfolio_contact_key') || envKey || '';
     setAccessKey(storedKey);
     setTempKeyInput(storedKey);
   }, []);
@@ -120,7 +117,6 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
     }, 1200);
   };
 
-  // Primary Submission Handler
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const validation = validateContactForm(formData);
@@ -130,33 +126,34 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
       return;
     }
 
-    // If a direct delivery access key is configured, submit silently via Web3Forms API
     if (accessKey) {
       setIsSubmitting(true);
       setSubmissionFeedback(null);
 
-      const result = await submitDirectMessage(personal.contactEmail, formData, accessKey);
+      const result = await submitDirectMessage(
+        personal.contactEmail,
+        formData,
+        accessKey
+      );
       setIsSubmitting(false);
 
       if (result.success) {
         setSubmissionFeedback({
           type: 'success',
-          title: 'Message Delivered Directly to Tejas!',
-          description: `Your message has been sent directly to ${personal.contactEmail}. Tejas will respond to you at ${formData.email}.`,
+          title: 'Message Delivered Directly to Tejas',
+          description: `Your message has been sent directly to ${personal.contactEmail}. Tejas will reply to ${formData.email}.`,
         });
         setFormData({ name: '', email: '', subject: '', message: '' });
       } else {
         setSubmissionFeedback({
           type: 'error',
           title: 'Direct delivery encountered an issue',
-          description: `${result.message} You can also send directly using the Gmail or default email options below.`,
+          description: `${result.message} You can also send using the Gmail or default email options below.`,
         });
       }
       return;
     }
 
-    // If no direct API key is configured yet, launch Gmail Web compose (instant in-browser compose)
-    // and provide feedback with quick options
     handleOpenGmail();
   };
 
@@ -178,8 +175,8 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
 
     setSubmissionFeedback({
       type: 'info',
-      title: 'Gmail Web Compose Opened in New Tab',
-      description: `Your message draft to ${personal.contactEmail} is ready in Gmail. Simply click "Send" in your Gmail tab to deliver your email!`,
+      title: 'Gmail Web Compose Opened',
+      description: `Your message draft to ${personal.contactEmail} is ready in Gmail. Click "Send" in your Gmail tab to deliver it.`,
     });
   };
 
@@ -196,277 +193,244 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
     setSubmissionFeedback({
       type: 'info',
       title: 'Default Mail App Opened',
-      description: `Your message draft to ${personal.contactEmail} has been opened in your system's default email app.`,
+      description: `Your message draft to ${personal.contactEmail} has been opened in your default email client.`,
     });
   };
 
   return (
     <section
       id="contact"
-      className="py-20 md:py-32 bg-white border-t border-slate-200/80 relative overflow-hidden"
+      className="py-24 md:py-36 bg-[#F5F5F7] border-t border-black/[0.06] relative"
     >
-      {/* Background ambient lighting */}
-      <div className="absolute top-1/3 -left-32 w-[500px] h-[400px] bg-blue-100/40 blur-[130px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-10 right-0 w-[450px] h-[350px] bg-indigo-100/40 blur-[140px] rounded-full pointer-events-none" />
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+        {/* Monumental Closing Headline */}
+        <Reveal className="max-w-3xl mb-16">
+          <p className="text-[13px] font-semibold text-[#0071E3] mb-3">
+            06. Contact
+          </p>
+          <h2
+            className="text-4xl sm:text-5xl lg:text-[58px] font-bold tracking-[-0.04em] leading-[1.06] text-[#1D1D1F]"
+            style={{ textWrap: 'balance' }}
+          >
+            Let&apos;s build something meaningful together.
+          </h2>
+          <p className="mt-5 text-base sm:text-lg text-[#6E6E73] leading-relaxed max-w-2xl">
+            Actively seeking software engineering and full-stack internship
+            opportunities. Whether you have an open role, a project to discuss,
+            or simply want to connect — I&apos;d love to hear from you.
+          </p>
+        </Reveal>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Left Column: Direct Outreach & Socials */}
-          <div className="lg:col-span-5 space-y-8">
-            <Reveal>
-              <div className="text-xs font-semibold uppercase tracking-wider text-blue-600 mb-2 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>06. Get In Touch</span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+          {/* Left Column: Direct Contact Details & Social Directory */}
+          <div className="lg:col-span-5 space-y-10">
+            <Reveal delay={0.08} className="divide-y divide-black/[0.08] border-y border-black/[0.08]">
+              {/* Email Row */}
+              <div className="py-5 flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <span className="block text-[12px] text-[#6E6E73]">Email</span>
+                  <a
+                    href={`mailto:${personal.contactEmail}`}
+                    className="mt-0.5 block text-[15px] font-mono-code font-medium text-[#1D1D1F] hover:text-[#0071E3] transition-colors truncate"
+                  >
+                    {personal.contactEmail}
+                  </a>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[12px] font-medium text-[#1D1D1F] bg-white hover:bg-black/[0.05] border border-black/[0.08] rounded-full transition-colors shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+                  aria-label="Copy email address"
+                >
+                  {copiedEmail ? (
+                    <Check className="w-3.5 h-3.5 text-[#0071E3]" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5 text-[#6E6E73]" />
+                  )}
+                  <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
+                </button>
               </div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-                Let&apos;s Work Together
-              </h2>
-              <p className="mt-4 text-base text-slate-600 leading-relaxed">
-                I am actively looking for software engineering internship opportunities. Whether you have an open position, want to discuss a project, or simply want to connect, I would love to hear from you.
-              </p>
-            </Reveal>
 
-            {/* Email & Phone Contact Card */}
-            <Reveal delay={0.15} scale={0.94}>
-              <div className="p-6 rounded-3xl bg-slate-50/90 border border-slate-200 shadow-sm hover:shadow-md transition-all duration-300 space-y-4">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 block">
-                  Direct Inquiries
+              {/* Phone Row */}
+              <div className="py-5 flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <span className="block text-[12px] text-[#6E6E73]">Phone</span>
+                  <a
+                    href={`tel:${personal.phone.replace(/\s+/g, '')}`}
+                    className="mt-0.5 block text-[15px] font-mono-code font-medium text-[#1D1D1F] hover:text-[#0071E3] transition-colors tabular-nums"
+                  >
+                    {personal.phone}
+                  </a>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyPhone}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[12px] font-medium text-[#1D1D1F] bg-white hover:bg-black/[0.05] border border-black/[0.08] rounded-full transition-colors shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+                  aria-label="Copy phone number"
+                >
+                  {copiedPhone ? (
+                    <Check className="w-3.5 h-3.5 text-[#0071E3]" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5 text-[#6E6E73]" />
+                  )}
+                  <span>{copiedPhone ? 'Copied' : 'Copy'}</span>
+                </button>
+              </div>
+
+              {/* Location & Availability */}
+              <div className="py-5">
+                <span className="block text-[12px] text-[#6E6E73]">
+                  Availability
                 </span>
-
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-xl bg-blue-50 text-blue-600">
-                      <Mail className="w-4 h-4" />
-                    </div>
-                    <span className="text-sm font-mono-code text-slate-900 font-medium select-all">
-                      {personal.contactEmail}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleCopyEmail}
-                      className="p-2 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 cursor-pointer"
-                      title="Copy email address"
-                    >
-                      {copiedEmail ? (
-                        <Check className="w-4 h-4 text-emerald-600" />
-                      ) : (
-                        <Copy className="w-4 h-4" />
-                      )}
-                      <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
-                    </button>
-
-                    <a
-                      href={`mailto:${personal.contactEmail}`}
-                      className="p-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-all flex items-center gap-1.5 shadow-2xs hover:shadow-xs hover:-translate-y-0.5 active:translate-y-0"
-                      title="Open default email client"
-                    >
-                      <ArrowUpRight className="w-4 h-4" />
-                      <span>Send</span>
-                    </a>
-                  </div>
-                </div>
-
-                {/* Direct Phone Row */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600">
-                      <Phone className="w-4 h-4" />
-                    </div>
-                    <a
-                      href={`tel:${personal.phone.replace(/\s+/g, '')}`}
-                      className="text-sm font-mono-code text-slate-900 font-medium hover:text-blue-600 transition-colors"
-                    >
-                      {personal.phone}
-                    </a>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleCopyPhone}
-                      className="p-2 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 cursor-pointer"
-                      title="Copy phone number"
-                    >
-                      {copiedPhone ? (
-                        <Check className="w-4 h-4 text-emerald-600" />
-                      ) : (
-                        <Copy className="w-4 h-4" />
-                      )}
-                      <span>{copiedPhone ? 'Copied' : 'Copy'}</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Profiles & Resume with Smooth Hover */}
-                <div className="pt-4 border-t border-slate-200 flex flex-wrap gap-2.5">
-                  <a
-                    href={personal.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white hover:bg-slate-100/80 border border-slate-200 rounded-xl transition-all shadow-2xs hover:-translate-y-0.5"
-                  >
-                    <Github className="w-4 h-4 text-slate-900" />
-                    <span>GitHub</span>
-                    <ArrowUpRight className="w-3 h-3 text-slate-400" />
-                  </a>
-
-                  <a
-                    href={personal.linkedinUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white hover:bg-slate-100/80 border border-slate-200 rounded-xl transition-all shadow-2xs hover:-translate-y-0.5"
-                  >
-                    <Linkedin className="w-4 h-4 text-blue-600" />
-                    <span>LinkedIn</span>
-                    <ArrowUpRight className="w-3 h-3 text-slate-400" />
-                  </a>
-
-                  <a
-                    href={personal.leetcodeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white hover:bg-slate-100/80 border border-slate-200 rounded-xl transition-all shadow-2xs hover:-translate-y-0.5"
-                  >
-                    <Code2 className="w-4 h-4 text-amber-600" />
-                    <span>LeetCode</span>
-                    <ArrowUpRight className="w-3 h-3 text-slate-400" />
-                  </a>
-
-                  <a
-                    href={personal.hackerrankUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white hover:bg-slate-100/80 border border-slate-200 rounded-xl transition-all shadow-2xs hover:-translate-y-0.5"
-                  >
-                    <span className="font-bold text-emerald-600">HR</span>
-                    <span>HackerRank</span>
-                    <ArrowUpRight className="w-3 h-3 text-slate-400" />
-                  </a>
-
-                  <button
-                    type="button"
-                    onClick={onOpenResume}
-                    className="flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white hover:bg-slate-100/80 border border-slate-200 rounded-xl transition-all shadow-2xs hover:-translate-y-0.5 cursor-pointer"
-                  >
-                    <FileText className="w-4 h-4 text-indigo-600" />
-                    <span>View Resume</span>
-                  </button>
-
-                  <a
-                    href={personal.resumeUrl}
-                    download={personal.resumeFileName}
-                    className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl transition-all shadow-2xs hover:-translate-y-0.5"
-                  >
-                    <Download className="w-4 h-4 text-blue-600" />
-                    <span>Download PDF</span>
-                  </a>
-                </div>
+                <p className="mt-1 text-[14px] text-[#1D1D1F] leading-relaxed">
+                  Available for immediate remote or on-site SDE, Java backend,
+                  and full-stack internships · {personal.location}
+                </p>
               </div>
             </Reveal>
 
-            {/* Availability Notice */}
-            <Reveal delay={0.25} scale={0.96}>
-              <div className="p-5 rounded-2xl bg-blue-50/70 border border-blue-200/80 text-xs text-slate-600 leading-relaxed shadow-2xs">
-                <span className="font-semibold text-blue-900 block mb-1">
-                  Internship Timeline &amp; Availability
-                </span>
-                Available for immediate joining on remote or on-site engineering roles across software engineering, Java backend, and full-stack development.
+            {/* Social Profiles & Resume Actions */}
+            <Reveal delay={0.14} className="space-y-5">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-[14px] font-medium text-[#1D1D1F]">
+                <a
+                  href={personal.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-[#0071E3] transition-colors"
+                >
+                  <span>GitHub</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#86868B]" />
+                </a>
+                <a
+                  href={personal.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-[#0071E3] transition-colors"
+                >
+                  <span>LinkedIn</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#86868B]" />
+                </a>
+                <a
+                  href={personal.leetcodeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-[#0071E3] transition-colors"
+                >
+                  <span>LeetCode</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#86868B]" />
+                </a>
+                <a
+                  href={personal.hackerrankUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-[#0071E3] transition-colors"
+                >
+                  <span>HackerRank</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#86868B]" />
+                </a>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={onOpenResume}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-medium text-[#1D1D1F] bg-white hover:bg-black/[0.04] border border-black/[0.1] rounded-full transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>View Resume</span>
+                </button>
+
+                <a
+                  href={personal.resumeUrl}
+                  download={personal.resumeFileName}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-medium text-white bg-[#1D1D1F] hover:bg-[#0071E3] rounded-full transition-colors whitespace-nowrap"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download PDF</span>
+                </a>
               </div>
             </Reveal>
           </div>
 
-          {/* Right Column: Contact Message Form */}
+          {/* Right Column: Clean Apple Contact Form Sheet */}
           <div className="lg:col-span-7">
-            <Reveal delay={0.2} scale={0.94}>
-              <div className="p-6 sm:p-10 rounded-3xl bg-white border border-slate-200/90 shadow-xl shadow-slate-200/50 hover:shadow-2xl transition-shadow duration-500">
-                {/* Header with Title and Connection Status */}
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-                  <div className="flex items-center gap-2.5">
-                    <div className="p-2 rounded-xl bg-blue-50 text-blue-600">
-                      <MessageSquare className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h3 className="text-xl font-bold text-slate-900">
-                        Send a Direct Message
-                      </h3>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        Delivers directly to{' '}
-                        <span className="font-medium text-slate-700">
-                          {personal.contactEmail}
-                        </span>
-                      </p>
-                    </div>
+            <Reveal delay={0.12}>
+              <div className="p-7 sm:p-10 rounded-[32px] bg-white border border-black/[0.06] shadow-[0_24px_60px_-30px_rgba(0,0,0,0.08)]">
+                <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-7 border-b border-black/[0.06]">
+                  <div>
+                    <h3 className="text-xl font-semibold tracking-[-0.02em] text-[#1D1D1F]">
+                      Send a Direct Message
+                    </h3>
+                    <p className="text-[13px] text-[#6E6E73] mt-0.5">
+                      Delivers directly to {personal.contactEmail}
+                    </p>
                   </div>
 
-                  {/* Delivery Configuration Pill / Modal Button */}
                   <button
                     type="button"
                     onClick={() => setIsSetupModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] font-medium text-[#6E6E73] hover:text-[#1D1D1F] bg-[#F5F5F7] hover:bg-black/[0.07] transition-colors cursor-pointer whitespace-nowrap"
                     title="Configure email delivery settings"
                   >
-                    <span
-                      className={`w-2 h-2 rounded-full ${
-                        accessKey ? 'bg-emerald-500 animate-pulse' : 'bg-blue-500'
-                      }`}
-                    />
-                    <span>{accessKey ? 'Direct Inbox Connected' : 'Connect Email Options'}</span>
-                    <Settings className="w-3.5 h-3.5 text-slate-400 ml-0.5" />
+                    <Settings className="w-3.5 h-3.5" />
+                    <span>
+                      {accessKey ? 'Direct Delivery Active' : 'Delivery Options'}
+                    </span>
                   </button>
                 </div>
 
-                {/* Submission Feedback Banner */}
+                {/* Submission Feedback Notice */}
                 <AnimatePresence>
                   {submissionFeedback && (
                     <motion.div
-                      initial={{ opacity: 0, y: -8, scale: 0.98 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -8, scale: 0.98 }}
-                      className={`mb-6 p-4 rounded-2xl border text-xs space-y-2 relative ${
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.2, ease: APPLE_EASE }}
+                      className={`mb-6 p-4 rounded-2xl border text-[13px] space-y-1.5 relative ${
                         submissionFeedback.type === 'success'
-                          ? 'bg-emerald-50 border-emerald-200 text-slate-800'
+                          ? 'bg-[#F2FBF5] border-[#30D158]/30 text-[#1D1D1F]'
                           : submissionFeedback.type === 'error'
-                          ? 'bg-red-50 border-red-200 text-red-900'
-                          : 'bg-blue-50 border-blue-200 text-slate-800'
+                            ? 'bg-[#FFF5F5] border-[#FF3B30]/30 text-[#1D1D1F]'
+                            : 'bg-[#F5F9FF] border-[#0071E3]/25 text-[#1D1D1F]'
                       }`}
                     >
                       <button
+                        type="button"
                         onClick={() => setSubmissionFeedback(null)}
-                        className="absolute top-3 right-3 text-slate-400 hover:text-slate-600"
-                        title="Dismiss notice"
+                        className="absolute top-3.5 right-3.5 text-[#86868B] hover:text-[#1D1D1F] cursor-pointer"
+                        aria-label="Dismiss notice"
                       >
-                        <X className="w-3.5 h-3.5" />
+                        <X className="w-4 h-4" />
                       </button>
 
-                      <div className="flex items-center gap-2 font-semibold text-sm">
+                      <div className="flex items-center gap-2 font-semibold pr-6">
                         {submissionFeedback.type === 'success' && (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <CheckCircle2 className="w-4 h-4 text-[#28A745] shrink-0" />
                         )}
                         {submissionFeedback.type === 'info' && (
-                          <Mail className="w-4 h-4 text-blue-600 shrink-0" />
+                          <Mail className="w-4 h-4 text-[#0071E3] shrink-0" />
                         )}
                         {submissionFeedback.type === 'error' && (
-                          <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+                          <AlertCircle className="w-4 h-4 text-[#FF3B30] shrink-0" />
                         )}
                         <span>{submissionFeedback.title}</span>
                       </div>
-                      <p className="leading-relaxed">{submissionFeedback.description}</p>
+                      <p className="text-[#6E6E73] leading-relaxed">
+                        {submissionFeedback.description}
+                      </p>
                     </motion.div>
                   )}
                 </AnimatePresence>
 
                 <form onSubmit={handleSubmit} noValidate className="space-y-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    {/* Name field */}
                     <div>
                       <label
                         htmlFor="contact-name"
-                        className="block text-xs font-semibold text-slate-800 mb-1.5"
+                        className="block text-[12px] font-medium text-[#1D1D1F] mb-1.5"
                       >
-                        Your Name <span className="text-blue-600">*</span>
+                        Your Name
                       </label>
                       <input
                         id="contact-name"
@@ -474,11 +438,11 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                         name="name"
                         value={formData.name}
                         onChange={handleChange}
-                        placeholder="e.g. Alex Rivera"
-                        className={`w-full px-4 py-2.5 text-xs bg-slate-50 text-slate-900 placeholder-slate-400 border rounded-xl focus:bg-white focus:outline-none transition-all ${
+                        placeholder="Alex Rivera"
+                        className={`w-full px-4 py-3 text-[14px] bg-[#F5F5F7] text-[#1D1D1F] placeholder-[#86868B] border rounded-2xl focus:bg-white focus:outline-none transition-all ${
                           errors.name
-                            ? 'border-red-500 focus:ring-1 focus:ring-red-500'
-                            : 'border-slate-200 focus:border-blue-600 focus:ring-1 focus:ring-blue-600'
+                            ? 'border-[#FF3B30] focus:ring-2 focus:ring-[#FF3B30]/15'
+                            : 'border-transparent focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/15'
                         }`}
                         aria-invalid={Boolean(errors.name)}
                         aria-describedby={errors.name ? 'name-error' : undefined}
@@ -486,21 +450,20 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                       {errors.name && (
                         <p
                           id="name-error"
-                          className="mt-1 text-[11px] text-red-600 flex items-center gap-1"
+                          className="mt-1.5 text-[12px] text-[#D70015] flex items-center gap-1"
                         >
-                          <AlertCircle className="w-3 h-3" />
-                          {errors.name}
+                          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                          <span>{errors.name}</span>
                         </p>
                       )}
                     </div>
 
-                    {/* Email field */}
                     <div>
                       <label
                         htmlFor="contact-email"
-                        className="block text-xs font-semibold text-slate-800 mb-1.5"
+                        className="block text-[12px] font-medium text-[#1D1D1F] mb-1.5"
                       >
-                        Your Email <span className="text-blue-600">*</span>
+                        Your Email
                       </label>
                       <input
                         id="contact-email"
@@ -508,11 +471,11 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                         name="email"
                         value={formData.email}
                         onChange={handleChange}
-                        placeholder="e.g. alex@company.com"
-                        className={`w-full px-4 py-2.5 text-xs bg-slate-50 text-slate-900 placeholder-slate-400 border rounded-xl focus:bg-white focus:outline-none transition-all ${
+                        placeholder="alex@company.com"
+                        className={`w-full px-4 py-3 text-[14px] bg-[#F5F5F7] text-[#1D1D1F] placeholder-[#86868B] border rounded-2xl focus:bg-white focus:outline-none transition-all ${
                           errors.email
-                            ? 'border-red-500 focus:ring-1 focus:ring-red-500'
-                            : 'border-slate-200 focus:border-blue-600 focus:ring-1 focus:ring-blue-600'
+                            ? 'border-[#FF3B30] focus:ring-2 focus:ring-[#FF3B30]/15'
+                            : 'border-transparent focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/15'
                         }`}
                         aria-invalid={Boolean(errors.email)}
                         aria-describedby={
@@ -522,22 +485,21 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                       {errors.email && (
                         <p
                           id="email-error"
-                          className="mt-1 text-[11px] text-red-600 flex items-center gap-1"
+                          className="mt-1.5 text-[12px] text-[#D70015] flex items-center gap-1"
                         >
-                          <AlertCircle className="w-3 h-3" />
-                          {errors.email}
+                          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                          <span>{errors.email}</span>
                         </p>
                       )}
                     </div>
                   </div>
 
-                  {/* Subject field */}
                   <div>
                     <label
                       htmlFor="contact-subject"
-                      className="block text-xs font-semibold text-slate-800 mb-1.5"
+                      className="block text-[12px] font-medium text-[#1D1D1F] mb-1.5"
                     >
-                      Subject <span className="text-blue-600">*</span>
+                      Subject
                     </label>
                     <input
                       id="contact-subject"
@@ -545,11 +507,11 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                       name="subject"
                       value={formData.subject}
                       onChange={handleChange}
-                      placeholder="e.g. Software Engineering Internship Opportunity"
-                      className={`w-full px-4 py-2.5 text-xs bg-slate-50 text-slate-900 placeholder-slate-400 border rounded-xl focus:bg-white focus:outline-none transition-all ${
+                      placeholder="Software Engineering Internship Opportunity"
+                      className={`w-full px-4 py-3 text-[14px] bg-[#F5F5F7] text-[#1D1D1F] placeholder-[#86868B] border rounded-2xl focus:bg-white focus:outline-none transition-all ${
                         errors.subject
-                          ? 'border-red-500 focus:ring-1 focus:ring-red-500'
-                          : 'border-slate-200 focus:border-blue-600 focus:ring-1 focus:ring-blue-600'
+                          ? 'border-[#FF3B30] focus:ring-2 focus:ring-[#FF3B30]/15'
+                          : 'border-transparent focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/15'
                       }`}
                       aria-invalid={Boolean(errors.subject)}
                       aria-describedby={
@@ -559,21 +521,20 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                     {errors.subject && (
                       <p
                         id="subject-error"
-                        className="mt-1 text-[11px] text-red-600 flex items-center gap-1"
+                        className="mt-1.5 text-[12px] text-[#D70015] flex items-center gap-1"
                       >
-                        <AlertCircle className="w-3 h-3" />
-                        {errors.subject}
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                        <span>{errors.subject}</span>
                       </p>
                     )}
                   </div>
 
-                  {/* Message field */}
                   <div>
                     <label
                       htmlFor="contact-message"
-                      className="block text-xs font-semibold text-slate-800 mb-1.5"
+                      className="block text-[12px] font-medium text-[#1D1D1F] mb-1.5"
                     >
-                      Message <span className="text-blue-600">*</span>
+                      Message
                     </label>
                     <textarea
                       id="contact-message"
@@ -581,11 +542,11 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                       rows={5}
                       value={formData.message}
                       onChange={handleChange}
-                      placeholder="Tell me about the project, role, or what you'd like to collaborate on..."
-                      className={`w-full px-4 py-2.5 text-xs bg-slate-50 text-slate-900 placeholder-slate-400 border rounded-xl focus:bg-white focus:outline-none transition-all resize-none ${
+                      placeholder="Tell me about the role, project, or collaboration..."
+                      className={`w-full px-4 py-3 text-[14px] bg-[#F5F5F7] text-[#1D1D1F] placeholder-[#86868B] border rounded-2xl focus:bg-white focus:outline-none transition-all resize-none ${
                         errors.message
-                          ? 'border-red-500 focus:ring-1 focus:ring-red-500'
-                          : 'border-slate-200 focus:border-blue-600 focus:ring-1 focus:ring-blue-600'
+                          ? 'border-[#FF3B30] focus:ring-2 focus:ring-[#FF3B30]/15'
+                          : 'border-transparent focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/15'
                       }`}
                       aria-invalid={Boolean(errors.message)}
                       aria-describedby={
@@ -595,31 +556,31 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                     {errors.message && (
                       <p
                         id="message-error"
-                        className="mt-1 text-[11px] text-red-600 flex items-center gap-1"
+                        className="mt-1.5 text-[12px] text-[#D70015] flex items-center gap-1"
                       >
-                        <AlertCircle className="w-3 h-3" />
-                        {errors.message}
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                        <span>{errors.message}</span>
                       </p>
                     )}
                   </div>
 
-                  {/* Primary Submit Button & Info */}
+                  {/* Primary Action Row */}
                   <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[12px] text-[#6E6E73]">
                       {accessKey
-                        ? 'Direct inbox delivery enabled. Message will land in tejastiwari724@gmail.com instantly.'
-                        : 'Clicking Send connects directly via Gmail Web Compose, with mailto & copy fallback.'}
+                        ? `Direct delivery active to ${personal.contactEmail}.`
+                        : 'Opens Gmail Web Compose with mailto and copy fallback.'}
                     </p>
 
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-70 rounded-xl transition-all shadow-md shadow-blue-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 shrink-0 cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3 text-[14px] font-medium text-white bg-[#0071E3] hover:bg-[#0077ED] disabled:opacity-65 rounded-full transition-colors shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0071E3]"
                     >
                       {isSubmitting ? (
                         <>
-                          <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                          <span>Sending to Inbox...</span>
+                          <RefreshCw className="w-4 h-4 animate-spin" />
+                          <span>Sending...</span>
                         </>
                       ) : (
                         <>
@@ -630,44 +591,38 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                     </button>
                   </div>
 
-                  {/* Quick Alternate Dispatch Bar */}
-                  <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="text-[11px] font-medium text-slate-400">
-                      Quick Sending Channels:
-                    </span>
-                    <div className="flex flex-wrap items-center gap-2">
+                  {/* Secondary Dispatch Options */}
+                  <div className="pt-5 border-t border-black/[0.06] flex flex-wrap items-center justify-between gap-3 text-[12px]">
+                    <span className="text-[#86868B]">Alternate channels</span>
+                    <div className="flex flex-wrap items-center gap-4 font-medium text-[#1D1D1F]">
                       <button
                         type="button"
                         onClick={handleOpenGmail}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition-colors"
-                        title="Open in Gmail Web browser compose"
+                        className="inline-flex items-center gap-1 hover:text-[#0071E3] transition-colors cursor-pointer"
                       >
-                        <ExternalLink className="w-3 h-3 text-red-500" />
-                        <span>Send via Gmail Web</span>
+                        <span>Gmail Web</span>
+                        <ExternalLink className="w-3 h-3 text-[#86868B]" />
                       </button>
 
                       <button
                         type="button"
                         onClick={handleOpenMailto}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition-colors"
-                        title="Open in your default desktop or mobile mail app"
+                        className="inline-flex items-center gap-1 hover:text-[#0071E3] transition-colors cursor-pointer"
                       >
-                        <Mail className="w-3 h-3 text-blue-500" />
-                        <span>Default Mail App</span>
+                        <span>Mail App</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={handleCopyDraft}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition-colors"
-                        title="Copy formatted email message to clipboard"
+                        className="inline-flex items-center gap-1 hover:text-[#0071E3] transition-colors cursor-pointer"
                       >
                         {copiedDraft ? (
-                          <Check className="w-3 h-3 text-emerald-600" />
+                          <Check className="w-3.5 h-3.5 text-[#0071E3]" />
                         ) : (
-                          <Copy className="w-3 h-3 text-slate-500" />
+                          <Copy className="w-3.5 h-3.5 text-[#86868B]" />
                         )}
-                        <span>{copiedDraft ? 'Copied Draft!' : 'Copy Draft'}</span>
+                        <span>{copiedDraft ? 'Copied Draft' : 'Copy Draft'}</span>
                       </button>
                     </div>
                   </div>
@@ -678,91 +633,82 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
         </div>
       </div>
 
-      {/* Direct Email Setup Modal */}
+      {/* Direct Email Delivery Configuration Modal */}
       <AnimatePresence>
         {isSetupModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto bg-slate-900/40 backdrop-blur-xs">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Configure Direct Email Delivery"
+            onClick={() => setIsSetupModalOpen(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto bg-black/50 backdrop-blur-md"
+          >
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              initial={{ opacity: 0, scale: 0.96, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              transition={{ duration: 0.25, ease: APPLE_EASE }}
-              className="w-full max-w-lg bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 relative"
+              exit={{ opacity: 0, scale: 0.96, y: 10 }}
+              transition={{ duration: 0.24, ease: APPLE_EASE }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg bg-white rounded-[28px] p-7 sm:p-8 shadow-2xl border border-black/[0.08] relative"
             >
               <button
                 type="button"
                 onClick={() => setIsSetupModalOpen(false)}
-                className="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+                className="absolute top-6 right-6 w-8 h-8 flex items-center justify-center rounded-full text-[#6E6E73] hover:text-[#1D1D1F] bg-[#F5F5F7] hover:bg-black/[0.08] transition-colors cursor-pointer"
                 aria-label="Close setup modal"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
 
-              <div className="flex items-center gap-3 mb-4">
-                <div className="p-2.5 rounded-2xl bg-blue-50 text-blue-600">
-                  <Key className="w-5 h-5" />
+              <div className="flex items-center gap-3 mb-5 pr-8">
+                <div className="w-10 h-10 rounded-full bg-[#F5F5F7] text-[#1D1D1F] flex items-center justify-center shrink-0">
+                  <Key className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-lg font-bold text-slate-900">
-                    How To Connect Direct Email Delivery
+                  <h4 className="text-lg font-semibold tracking-[-0.02em] text-[#1D1D1F]">
+                    Direct Email Delivery
                   </h4>
-                  <p className="text-xs text-slate-500">
-                    Deliver messages straight to{' '}
-                    <span className="font-mono-code font-semibold text-slate-700">
-                      {personal.contactEmail}
-                    </span>
+                  <p className="text-[12px] text-[#6E6E73]">
+                    Deliver messages directly to {personal.contactEmail}
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-4 text-xs text-slate-600">
-                <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80 leading-relaxed space-y-2">
-                  <p className="font-semibold text-blue-900 flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-blue-600" />
-                    How It Works
-                  </p>
-                  <p>
-                    Currently, clicking <strong>Send Message</strong> opens <strong>Gmail Web Compose</strong> or your default mail app with the recipient, subject, and message prefilled.
-                  </p>
-                  <p>
-                    If you want visitors to click <strong>Send Message</strong> and have the email delivered directly to your inbox <em>silently in the background without opening any email client</em>, you can connect a 100% free Web3Forms access key below.
-                  </p>
-                </div>
+              <div className="space-y-4 text-[13px] text-[#6E6E73] leading-relaxed">
+                <p>
+                  By default, submitting the form opens Gmail Web Compose with
+                  your message prefilled. To deliver form submissions silently
+                  in the background, connect a free Web3Forms access key below.
+                </p>
 
-                <div className="space-y-2">
-                  <span className="font-semibold text-slate-900 block">
-                    3-Step Setup for Direct Silent Delivery (1 Minute, Free):
-                  </span>
-                  <ol className="list-decimal list-inside space-y-1.5 text-slate-600 pl-1 leading-relaxed">
-                    <li>
-                      Visit{' '}
-                      <a
-                        href="https://web3forms.com/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-blue-600 hover:underline font-medium inline-flex items-center gap-0.5"
-                      >
-                        web3forms.com
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    </li>
-                    <li>
-                      Enter your email address:{' '}
-                      <code className="bg-slate-100 px-1 py-0.5 rounded text-slate-800 font-mono-code">
-                        {personal.contactEmail}
-                      </code>
-                    </li>
-                    <li>
-                      Check your email for your free <strong>Access Key</strong>, and paste it below:
-                    </li>
-                  </ol>
-                </div>
+                <ol className="list-decimal list-inside space-y-1.5 text-[12px]">
+                  <li>
+                    Visit{' '}
+                    <a
+                      href="https://web3forms.com/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#0071E3] hover:underline font-medium"
+                    >
+                      web3forms.com
+                    </a>{' '}
+                    and enter{' '}
+                    <code className="font-mono-code text-[#1D1D1F]">
+                      {personal.contactEmail}
+                    </code>
+                    .
+                  </li>
+                  <li>
+                    Paste the Access Key received in your inbox into the field
+                    below.
+                  </li>
+                </ol>
 
-                <form onSubmit={handleSaveAccessKey} className="space-y-3 pt-2">
+                <form onSubmit={handleSaveAccessKey} className="space-y-4 pt-2">
                   <div>
                     <label
                       htmlFor="web3forms-key"
-                      className="block font-semibold text-slate-800 mb-1"
+                      className="block text-[12px] font-medium text-[#1D1D1F] mb-1.5"
                     >
                       Web3Forms Access Key
                     </label>
@@ -771,24 +717,24 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                       type="text"
                       value={tempKeyInput}
                       onChange={(e) => setTempKeyInput(e.target.value)}
-                      placeholder="e.g. 12345678-abcd-1234-efgh-1234567890ab"
-                      className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono-code text-slate-900 focus:bg-white focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 transition-all"
+                      placeholder="12345678-abcd-1234-efgh-1234567890ab"
+                      className="w-full px-4 py-2.5 bg-[#F5F5F7] border border-transparent rounded-2xl text-[13px] font-mono-code text-[#1D1D1F] focus:bg-white focus:border-[#0071E3] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/15 transition-all"
                     />
                   </div>
 
-                  <div className="flex items-center justify-between pt-1">
-                    <span className="text-[11px] text-slate-400">
-                      Key is stored securely in your browser session.
+                  <div className="flex items-center justify-between gap-4 pt-1">
+                    <span className="text-[11px] text-[#86868B]">
+                      Stored locally in your browser session.
                     </span>
 
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#1D1D1F] hover:bg-[#0071E3] text-white font-medium text-[12px] transition-colors cursor-pointer"
                     >
                       {keySavedToast ? (
                         <>
                           <Check className="w-3.5 h-3.5" />
-                          <span>Saved!</span>
+                          <span>Saved</span>
                         </>
                       ) : (
                         <span>Save Key</span>
