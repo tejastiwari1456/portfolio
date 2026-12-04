@@ -47,7 +47,7 @@ export const Reveal: React.FC<RevealProps> = ({
   yOffset = 24,
   scale = 1,
   className = '',
-  viewportMargin = '-60px',
+  viewportMargin = '-12px',
 }) => {
   const prefersReduced = useReducedMotion();
 

@@ -373,7 +373,7 @@ export const ProjectWallet: React.FC<ProjectWalletProps> = ({ projects }) => {
                         type="button"
                         onClick={handleOpenPreviewedProject}
                         aria-label={`Unfold wallet to inspect ${previewProject.name}`}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-medium text-white bg-[#1D1D1F] hover:bg-[#0071E3] rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-medium text-white bg-[#1E293B] hover:bg-[#0F172A] rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E293B]"
                       >
                         <span>Unfold Wallet</span>
                         <ArrowUpRight className="w-3.5 h-3.5" />

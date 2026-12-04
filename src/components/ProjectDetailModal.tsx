@@ -173,7 +173,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 text-[13px] font-medium text-white bg-[#1D1D1F] hover:bg-[#0071E3] rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+            className="px-5 py-2 text-[13px] font-medium text-white bg-[#1E293B] hover:bg-[#0F172A] rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E293B]"
           >
             Done
           </button>

@@ -307,7 +307,7 @@ export const TechUniverseSection: React.FC = () => {
                         onClick={() => handleSelectSkill(node)}
                         className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors border text-left cursor-pointer ${
                           active
-                            ? 'bg-[#0071E3] text-white border-[#0071E3]'
+                            ? 'bg-[#2B4C7E] text-white border-[#2B4C7E]'
                             : 'bg-white/[0.04] text-[#F5F5F7] border-white/10 hover:border-white/30'
                         }`}
                       >
@@ -415,7 +415,7 @@ export const TechUniverseSection: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleSelectSkill(null)}
-                    className="px-4 py-1.5 rounded-full text-[12px] font-medium text-white bg-[#0071E3] hover:bg-[#0077ED] transition-colors cursor-pointer whitespace-nowrap"
+                    className="px-4 py-1.5 rounded-full text-[12px] font-medium text-white bg-[#2B4C7E] hover:bg-[#1E3A8A] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     Back to Globe
                   </button>
@@ -482,7 +482,7 @@ export const TechUniverseSection: React.FC = () => {
                           aria-pressed={isActive}
                           className={`px-3 py-1.5 rounded-full text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2997FF] ${
                             isActive
-                              ? 'bg-[#0071E3] text-white'
+                              ? 'bg-[#2B4C7E] text-white'
                               : 'text-[#A1A1A6] hover:text-white hover:bg-white/[0.08]'
                           }`}
                         >

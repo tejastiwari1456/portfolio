@@ -11,14 +11,14 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="bg-white border-t border-black/[0.08] text-[12px] text-[#6E6E73] py-12">
+    <footer className="bg-[#000000] border-t border-white/10 text-[12px] text-[#86868B] py-12">
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-8 border-b border-black/[0.08]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-8 border-b border-white/10">
           {/* Wordmark & Quiet Statement */}
           <div>
             <a
               href="#hero"
-              className="text-[15px] font-semibold tracking-[-0.02em] text-[#1D1D1F] hover:opacity-75 transition-opacity"
+              className="text-[15px] font-semibold tracking-[-0.02em] text-white hover:text-[#D2D2D7] transition-colors"
             >
               {personal.name}
             </a>
@@ -30,24 +30,24 @@ export const Footer: React.FC = () => {
           {/* Section Links */}
           <nav
             aria-label="Footer Navigation"
-            className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] font-medium text-[#6E6E73]"
+            className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] font-medium text-[#A1A1A6]"
           >
-            <a href="#about" className="hover:text-[#1D1D1F] transition-colors">
+            <a href="#about" className="hover:text-white transition-colors">
               About
             </a>
-            <a href="#skills" className="hover:text-[#1D1D1F] transition-colors">
+            <a href="#skills" className="hover:text-white transition-colors">
               Skills
             </a>
-            <a href="#projects" className="hover:text-[#1D1D1F] transition-colors">
+            <a href="#projects" className="hover:text-white transition-colors">
               Projects
             </a>
-            <a href="#achievements" className="hover:text-[#1D1D1F] transition-colors">
+            <a href="#achievements" className="hover:text-white transition-colors">
               Achievements
             </a>
-            <a href="#education" className="hover:text-[#1D1D1F] transition-colors">
+            <a href="#education" className="hover:text-white transition-colors">
               Education
             </a>
-            <a href="#contact" className="hover:text-[#1D1D1F] transition-colors">
+            <a href="#contact" className="hover:text-white transition-colors">
               Contact
             </a>
           </nav>
@@ -56,7 +56,7 @@ export const Footer: React.FC = () => {
           <button
             type="button"
             onClick={scrollToTop}
-            className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#1D1D1F] hover:text-[#0071E3] transition-colors self-start md:self-auto cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 text-[12px] font-medium text-white hover:text-[#D2D2D7] transition-colors self-start md:self-auto cursor-pointer whitespace-nowrap"
             aria-label="Scroll back to top of page"
           >
             <span>Back to top</span>
@@ -71,12 +71,12 @@ export const Footer: React.FC = () => {
             Engineering (AI &amp; ML) · PSIT Kanpur.
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[#6E6E73]">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[#A1A1A6]">
             <a
               href={personal.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#1D1D1F] transition-colors"
+              className="hover:text-white transition-colors"
             >
               GitHub
             </a>
@@ -84,7 +84,7 @@ export const Footer: React.FC = () => {
               href={personal.linkedinUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#1D1D1F] transition-colors"
+              className="hover:text-white transition-colors"
             >
               LinkedIn
             </a>
@@ -92,7 +92,7 @@ export const Footer: React.FC = () => {
               href={personal.leetcodeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#1D1D1F] transition-colors"
+              className="hover:text-white transition-colors"
             >
               LeetCode
             </a>
@@ -100,7 +100,7 @@ export const Footer: React.FC = () => {
               href={personal.hackerrankUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#1D1D1F] transition-colors"
+              className="hover:text-white transition-colors"
             >
               HackerRank
             </a>

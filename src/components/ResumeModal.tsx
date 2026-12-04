@@ -106,7 +106,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
             <a
               href={personal.resumeUrl}
               download={personal.resumeFileName}
-              className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium text-white bg-[#0071E3] hover:bg-[#0077ED] rounded-full transition-colors"
+              className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium text-white bg-[#1E293B] hover:bg-[#0F172A] rounded-full transition-colors"
               title="Download Official PDF Resume"
             >
               <Download className="w-3.5 h-3.5" />

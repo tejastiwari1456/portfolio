@@ -27,6 +27,7 @@ import {
   Send,
 } from 'lucide-react';
 import { APPLE_EASE, Reveal } from './motion/MotionWrappers';
+import { SectionDomainMotion } from './SectionDomainMotion';
 
 interface ContactProps {
   onOpenResume: () => void;
@@ -200,9 +201,10 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
   return (
     <section
       id="contact"
-      className="py-24 md:py-36 bg-[#F5F5F7] border-t border-black/[0.06] relative"
+      className="py-24 md:py-36 bg-[#F5F5F7] border-t border-black/[0.06] relative overflow-hidden"
     >
-      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+      <SectionDomainMotion variant="socket-handshake" />
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 relative z-10">
         {/* Monumental Closing Headline */}
         <Reveal className="max-w-3xl mb-16">
           <p className="text-[13px] font-semibold text-[#0071E3] mb-3">
@@ -228,7 +230,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
               {/* Email Row */}
               <div className="py-5 flex items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <span className="block text-[12px] text-[#6E6E73]">Email</span>
+                  <span className="block text-[12px] font-semibold text-[#6E6E73]">Email</span>
                   <a
                     href={`mailto:${personal.contactEmail}`}
                     className="mt-0.5 block text-[15px] font-mono-code font-medium text-[#1D1D1F] hover:text-[#0071E3] transition-colors truncate"
@@ -239,7 +241,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[12px] font-medium text-[#1D1D1F] bg-white hover:bg-black/[0.05] border border-black/[0.08] rounded-full transition-colors shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[12px] font-medium text-[#1D1D1F] bg-white hover:bg-[#EBEBF0] border border-black/[0.08] rounded-full transition-colors shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F]"
                   aria-label="Copy email address"
                 >
                   {copiedEmail ? (
@@ -254,7 +256,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
               {/* Phone Row */}
               <div className="py-5 flex items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <span className="block text-[12px] text-[#6E6E73]">Phone</span>
+                  <span className="block text-[12px] font-semibold text-[#6E6E73]">Phone</span>
                   <a
                     href={`tel:${personal.phone.replace(/\s+/g, '')}`}
                     className="mt-0.5 block text-[15px] font-mono-code font-medium text-[#1D1D1F] hover:text-[#0071E3] transition-colors tabular-nums"
@@ -265,7 +267,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                 <button
                   type="button"
                   onClick={handleCopyPhone}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[12px] font-medium text-[#1D1D1F] bg-white hover:bg-black/[0.05] border border-black/[0.08] rounded-full transition-colors shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[12px] font-medium text-[#1D1D1F] bg-white hover:bg-[#EBEBF0] border border-black/[0.08] rounded-full transition-colors shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F]"
                   aria-label="Copy phone number"
                 >
                   {copiedPhone ? (
@@ -279,7 +281,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
 
               {/* Location & Availability */}
               <div className="py-5">
-                <span className="block text-[12px] text-[#6E6E73]">
+                <span className="block text-[12px] font-semibold text-[#6E6E73]">
                   Availability
                 </span>
                 <p className="mt-1 text-[14px] text-[#1D1D1F] leading-relaxed">
@@ -334,16 +336,16 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                 <button
                   type="button"
                   onClick={onOpenResume}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-medium text-[#1D1D1F] bg-white hover:bg-black/[0.04] border border-black/[0.1] rounded-full transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-medium text-[#1D1D1F] bg-white hover:bg-[#EBEBF0] border border-black/[0.1] rounded-full transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <FileText className="w-3.5 h-3.5" />
+                  <FileText className="w-3.5 h-3.5 text-[#6E6E73]" />
                   <span>View Resume</span>
                 </button>
 
                 <a
                   href={personal.resumeUrl}
                   download={personal.resumeFileName}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-medium text-white bg-[#1D1D1F] hover:bg-[#0071E3] rounded-full transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-medium text-white bg-[#1D1D1F] hover:bg-black rounded-full shadow-xs transition-colors whitespace-nowrap"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Download PDF</span>
@@ -355,7 +357,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
           {/* Right Column: Clean Apple Contact Form Sheet */}
           <div className="lg:col-span-7">
             <Reveal delay={0.12}>
-              <div className="p-7 sm:p-10 rounded-[32px] bg-white border border-black/[0.06] shadow-[0_24px_60px_-30px_rgba(0,0,0,0.08)]">
+              <div className="p-7 sm:p-10 rounded-[32px] bg-white border border-black/[0.06] shadow-[0_20px_50px_-28px_rgba(0,0,0,0.12)]">
                 <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-7 border-b border-black/[0.06]">
                   <div>
                     <h3 className="text-xl font-semibold tracking-[-0.02em] text-[#1D1D1F]">
@@ -442,7 +444,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                         className={`w-full px-4 py-3 text-[14px] bg-[#F5F5F7] text-[#1D1D1F] placeholder-[#86868B] border rounded-2xl focus:bg-white focus:outline-none transition-all ${
                           errors.name
                             ? 'border-[#FF3B30] focus:ring-2 focus:ring-[#FF3B30]/15'
-                            : 'border-transparent focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/15'
+                            : 'border-black/[0.06] focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/15'
                         }`}
                         aria-invalid={Boolean(errors.name)}
                         aria-describedby={errors.name ? 'name-error' : undefined}
@@ -475,7 +477,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                         className={`w-full px-4 py-3 text-[14px] bg-[#F5F5F7] text-[#1D1D1F] placeholder-[#86868B] border rounded-2xl focus:bg-white focus:outline-none transition-all ${
                           errors.email
                             ? 'border-[#FF3B30] focus:ring-2 focus:ring-[#FF3B30]/15'
-                            : 'border-transparent focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/15'
+                            : 'border-black/[0.06] focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/15'
                         }`}
                         aria-invalid={Boolean(errors.email)}
                         aria-describedby={
@@ -511,7 +513,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                       className={`w-full px-4 py-3 text-[14px] bg-[#F5F5F7] text-[#1D1D1F] placeholder-[#86868B] border rounded-2xl focus:bg-white focus:outline-none transition-all ${
                         errors.subject
                           ? 'border-[#FF3B30] focus:ring-2 focus:ring-[#FF3B30]/15'
-                          : 'border-transparent focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/15'
+                          : 'border-black/[0.06] focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/15'
                       }`}
                       aria-invalid={Boolean(errors.subject)}
                       aria-describedby={
@@ -546,7 +548,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                       className={`w-full px-4 py-3 text-[14px] bg-[#F5F5F7] text-[#1D1D1F] placeholder-[#86868B] border rounded-2xl focus:bg-white focus:outline-none transition-all resize-none ${
                         errors.message
                           ? 'border-[#FF3B30] focus:ring-2 focus:ring-[#FF3B30]/15'
-                          : 'border-transparent focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/15'
+                          : 'border-black/[0.06] focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/15'
                       }`}
                       aria-invalid={Boolean(errors.message)}
                       aria-describedby={
@@ -575,7 +577,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3 text-[14px] font-medium text-white bg-[#0071E3] hover:bg-[#0077ED] disabled:opacity-65 rounded-full transition-colors shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0071E3]"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3 text-[14px] font-medium text-white bg-[#1D1D1F] hover:bg-black disabled:opacity-65 rounded-full shadow-xs transition-colors shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1D1D1F]"
                     >
                       {isSubmitting ? (
                         <>
@@ -729,7 +731,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
 
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#1D1D1F] hover:bg-[#0071E3] text-white font-medium text-[12px] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#1D1D1F] hover:bg-black text-white font-medium text-[12px] transition-colors cursor-pointer"
                     >
                       {keySavedToast ? (
                         <>

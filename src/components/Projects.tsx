@@ -6,6 +6,7 @@ import { ProjectDetailModal } from './ProjectDetailModal';
 import { ProjectWallet } from './wallet/ProjectWallet';
 import { ArrowUpRight, ArrowRight } from 'lucide-react';
 import { APPLE_EASE, Reveal } from './motion/MotionWrappers';
+import { SectionDomainMotion } from './SectionDomainMotion';
 
 interface FeaturedShowcaseProps {
   project: Project;
@@ -29,27 +30,33 @@ const FeaturedProductShowcase: React.FC<FeaturedShowcaseProps> = ({
   const scale = useTransform(scrollYProgress, [0, 1], [0.97, 1]);
   const opacity = useTransform(scrollYProgress, [0, 0.45, 1], [0.5, 0.92, 1]);
 
+  const accentNum = 'text-[#6E6E73]';
+  const accentTag = 'bg-[#F5F5F7] border-black/[0.06] text-[#1D1D1F]';
+  const cardBorder =
+    'border-black/[0.06] shadow-[0_20px_56px_-28px_rgba(0,0,0,0.12),0_2px_8px_rgba(0,0,0,0.03)]';
+
   return (
     <motion.article
       ref={cardRef}
       style={prefersReduced ? undefined : { scale, opacity }}
       transition={{ duration: 0.8, ease: APPLE_EASE }}
-      className="rounded-[32px] p-6 sm:p-10 lg:p-14 bg-white/78 backdrop-blur-xl text-[#1D1D1F] border border-black/[0.07] shadow-[0_24px_64px_-24px_rgba(15,23,42,0.09),0_2px_10px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.92)] relative overflow-hidden"
+      className={`rounded-[32px] p-6 sm:p-10 lg:p-14 bg-white text-[#1D1D1F] border relative overflow-hidden ${cardBorder}`}
     >
+
       {/* Top Product Editorial Header */}
-      <div className="max-w-[940px] mx-auto flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-9 pb-8 border-b border-black/[0.06]">
+      <div className="max-w-[940px] mx-auto flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-9 pb-8 border-b border-[#0F172A]/[0.07] relative z-10">
         <div className="max-w-2xl">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] font-medium text-[#6E6E73] mb-3">
-            <span className="font-mono-code tabular-nums text-[#0071E3] font-semibold">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] font-medium text-[#475569] mb-3">
+            <span className={`font-mono-code tabular-nums font-semibold ${accentNum}`}>
               0{index + 1}
             </span>
-            <span aria-hidden="true" className="text-black/20">
+            <span aria-hidden="true" className="text-slate-300">
               ·
             </span>
             <span>{project.category.split('|')[0].trim()}</span>
             {project.timeline && (
               <>
-                <span aria-hidden="true" className="text-black/20">
+                <span aria-hidden="true" className="text-slate-300">
                   ·
                 </span>
                 <span className="tabular-nums">{project.timeline}</span>
@@ -58,13 +65,13 @@ const FeaturedProductShowcase: React.FC<FeaturedShowcaseProps> = ({
           </div>
 
           <h3
-            className="text-3xl sm:text-5xl font-bold tracking-[-0.035em] leading-[1.06] text-[#1D1D1F]"
+            className="text-3xl sm:text-5xl font-bold tracking-[-0.035em] leading-[1.06] text-[#0F172A]"
             style={{ textWrap: 'balance' }}
           >
             {project.name}
           </h3>
 
-          <p className="mt-4 text-base sm:text-[17px] leading-[1.6] text-[#6E6E73]">
+          <p className="mt-4 text-base sm:text-[17px] leading-[1.6] text-[#475569]">
             {project.shortDescription}
           </p>
         </div>
@@ -75,7 +82,7 @@ const FeaturedProductShowcase: React.FC<FeaturedShowcaseProps> = ({
             type="button"
             onClick={() => onSelect(project)}
             aria-label={`View full details for ${project.name}`}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[13px] font-medium bg-[#1D1D1F] hover:bg-[#0071E3] text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[13px] font-medium text-white bg-[#1E293B] hover:bg-[#0F172A] shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E293B]"
           >
             <span>Explore Architecture</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -110,13 +117,13 @@ const FeaturedProductShowcase: React.FC<FeaturedShowcaseProps> = ({
 
       {/* Key Engineering Highlights (3-Column Hairline Spec Strip) */}
       {project.highlights && project.highlights.length > 0 && (
-        <div className="max-w-[940px] mx-auto mt-10 pt-8 border-t border-black/[0.07] grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="max-w-[940px] mx-auto mt-10 pt-8 border-t border-[#0F172A]/[0.07] grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10">
           {project.highlights.map((highlight, hIdx) => (
             <div key={hIdx} className="space-y-1">
-              <span className="text-[11px] font-mono-code tabular-nums text-[#86868B]">
+              <span className={`text-[11px] font-mono-code font-semibold tabular-nums ${accentNum}`}>
                 0{hIdx + 1}
               </span>
-              <p className="text-[14px] font-medium leading-snug text-[#1D1D1F]">
+              <p className="text-[14px] font-medium leading-snug text-[#0F172A]">
                 {highlight}
               </p>
             </div>
@@ -125,15 +132,15 @@ const FeaturedProductShowcase: React.FC<FeaturedShowcaseProps> = ({
       )}
 
       {/* Seamless Tech Stack Tags & Metadata Row */}
-      <div className="max-w-[940px] mx-auto mt-7 pt-6 border-t border-black/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="max-w-[940px] mx-auto mt-7 pt-6 border-t border-[#0F172A]/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[12px] font-semibold text-[#1D1D1F] mr-1.5">
+          <span className="text-[12px] font-semibold text-[#0F172A] mr-1.5">
             Tech Stack
           </span>
           {project.techStack.map((tech) => (
             <span
               key={tech}
-              className="px-2.5 py-1 rounded-lg bg-[#F5F5F7]/90 border border-black/[0.06] text-[12px] font-medium text-[#1D1D1F]/80 whitespace-nowrap"
+              className={`px-2.5 py-1 rounded-lg border text-[12px] font-medium whitespace-nowrap ${accentTag}`}
             >
               {tech}
             </span>
@@ -141,7 +148,7 @@ const FeaturedProductShowcase: React.FC<FeaturedShowcaseProps> = ({
         </div>
 
         {project.statusText && (
-          <span className="font-mono-code text-[11px] text-[#86868B] shrink-0">
+          <span className="font-mono-code text-[11px] text-[#64748B] shrink-0">
             {project.statusText}
           </span>
         )}
@@ -157,17 +164,9 @@ export const Projects: React.FC = () => {
   return (
     <section
       id="projects"
-      className="py-24 md:py-36 bg-gradient-to-b from-white via-[#F5F5F7]/75 to-white relative overflow-hidden"
+      className="py-24 md:py-36 bg-[#F5F5F7] border-t border-black/[0.06] relative overflow-hidden"
     >
-      {/* Subtle Apple studio atmospheric depth behind frosted showcase cards */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-24 h-[760px]"
-        style={{
-          background:
-            'radial-gradient(60% 50% at 50% 35%, rgba(0, 113, 227, 0.045) 0%, rgba(226, 232, 240, 0.35) 55%, rgba(255, 255, 255, 0) 100%)',
-        }}
-      />
+      <SectionDomainMotion variant="microservice-mesh" />
 
       <div className="max-w-6xl mx-auto px-5 sm:px-8 relative z-10">
         {/* Editorial Chapter Header */}

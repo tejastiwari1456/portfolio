@@ -313,3 +313,119 @@ export function resolveSwipeDirection(
   return 0;
 }
 
+export interface EngineeringSequenceStep {
+  id: string;
+  stage: string;
+  snippet: string;
+  stackLabel: string;
+}
+
+/**
+ * Curated real engineering workflow steps displayed inside the Hero dossier.
+ */
+export const HERO_ENGINEERING_SEQUENCES: readonly EngineeringSequenceStep[] = [
+  {
+    id: 'frontend',
+    stage: 'Frontend Architecture',
+    snippet: 'render(<SimulationCanvas mode="optics" typed />)',
+    stackLabel: 'React.js · TypeScript · Tailwind CSS',
+  },
+  {
+    id: 'backend',
+    stage: 'Auth & REST Security',
+    snippet: 'verifyJWT(token, { rbac: "instructor" })',
+    stackLabel: 'Node.js · Express.js · bcrypt · RBAC',
+  },
+  {
+    id: 'database',
+    stage: 'Database & SQL',
+    snippet: 'SELECT id, score FROM viva_sessions LIMIT 20;',
+    stackLabel: 'PostgreSQL · MySQL · Supabase',
+  },
+  {
+    id: 'ai',
+    stage: 'AI Evaluation Pipeline',
+    snippet: 'await evaluateTranscript(answer, rubric)',
+    stackLabel: 'Gemini API · OpenAI API · Automated Grading',
+  },
+];
+
+export interface PaperFoldTransform {
+  rotateXDeg: number;
+  creaseShadowOpacity: number;
+  unfoldPercent: number;
+}
+
+/**
+ * Maps a normalized scroll/interaction progress [0..1] into deterministic 3D paper-fold angles.
+ */
+export function computePaperFoldState(progress: number): PaperFoldTransform {
+  const clamped = Math.min(1, Math.max(0, Number.isFinite(progress) ? progress : 0));
+  const rotateXDeg = Number(((-22) * (1 - clamped)).toFixed(2));
+  const creaseShadowOpacity = Number((0.18 * (1 - clamped)).toFixed(3));
+  const unfoldPercent = Math.round(clamped * 100);
+
+  return {
+    rotateXDeg,
+    creaseShadowOpacity,
+    unfoldPercent,
+  };
+}
+
+export type DomainBackdropVariant =
+  | 'neural-attention'
+  | 'ast-complexity'
+  | 'microservice-mesh'
+  | 'gradient-descent'
+  | 'transformer-tokens'
+  | 'socket-handshake';
+
+export interface DomainBackdropMeta {
+  variant: DomainBackdropVariant;
+  domain: 'AI / ML' | 'Software Engineering' | 'AI & Systems';
+  conceptTitle: string;
+}
+
+export const DOMAIN_BACKDROP_CONCEPTS: readonly DomainBackdropMeta[] = [
+  {
+    variant: 'neural-attention',
+    domain: 'AI / ML',
+    conceptTitle: 'Neural Network & Self-Attention Matrix',
+  },
+  {
+    variant: 'ast-complexity',
+    domain: 'Software Engineering',
+    conceptTitle: 'Binary AST & Algorithmic Complexity Orbitals',
+  },
+  {
+    variant: 'microservice-mesh',
+    domain: 'AI & Systems',
+    conceptTitle: 'Distributed Microservice & Inference Pipeline',
+  },
+  {
+    variant: 'gradient-descent',
+    domain: 'AI / ML',
+    conceptTitle: 'Gradient Descent Loss Landscape Contours',
+  },
+  {
+    variant: 'transformer-tokens',
+    domain: 'AI / ML',
+    conceptTitle: 'Transformer Token Stream & Attention Arcs',
+  },
+  {
+    variant: 'socket-handshake',
+    domain: 'Software Engineering',
+    conceptTitle: 'Encrypted TLS Handshake & Packet Stream',
+  },
+];
+
+export function getDomainBackdropConcept(
+  variant: DomainBackdropVariant
+): DomainBackdropMeta {
+  return (
+    DOMAIN_BACKDROP_CONCEPTS.find((c) => c.variant === variant) ??
+    DOMAIN_BACKDROP_CONCEPTS[0]
+  );
+}
+
+

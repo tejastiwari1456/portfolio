@@ -12,7 +12,11 @@ import {
   resolveActiveSection,
   getWrappedSlideIndex,
   formatSlideCounter,
-  resolveSwipeDirection
+  resolveSwipeDirection,
+  HERO_ENGINEERING_SEQUENCES,
+  computePaperFoldState,
+  DOMAIN_BACKDROP_CONCEPTS,
+  getDomainBackdropConcept,
 } from './portfolioUtils';
 import { PORTFOLIO_DATA } from '../data/portfolioData';
 
@@ -166,4 +170,69 @@ test('resolveSwipeDirection maps swipe offsets and velocities accurately', () =>
   assert.equal(resolveSwipeDirection(12, 40), 0);
   assert.equal(resolveSwipeDirection(-10, -20), 0);
 });
+
+test('portfolioData includes updated resume PDF and newly added AI/ML certificates', () => {
+  assert.equal(PORTFOLIO_DATA.personal.resumeUrl, '/assets/aistudio/tejas_resume_15ab8ba6.pdf');
+  assert.equal(PORTFOLIO_DATA.certifications.length, 7);
+
+  const awsCert = PORTFOLIO_DATA.certifications.find(c => c.id === 'aws-academy-ml-foundations');
+  const courseraCert = PORTFOLIO_DATA.certifications.find(c => c.id === 'coursera-supervised-ml');
+  const oracleAiCert = PORTFOLIO_DATA.certifications.find(c => c.id === 'oracle-oci-ai-foundations');
+
+  assert.ok(awsCert);
+  assert.equal(awsCert.verificationUrl, 'https://www.credly.com/go/ai267r7b');
+  assert.equal(
+    awsCert.assetUrl,
+    '/assets/aistudio/AWS_Academy_Graduate___Machine_Learning_Foundations___Training_Badge_Badge20261126-21-wftepu_308c6811.pdf'
+  );
+
+  assert.ok(courseraCert);
+  assert.equal(courseraCert.verificationUrl, 'https://coursera.org/verify/JN0W1X76Q2H2');
+  assert.equal(courseraCert.assetUrl, '/assets/aistudio/Supervised_Machine_Learning_3e30f01e.pdf');
+
+  assert.ok(oracleAiCert);
+  assert.equal(oracleAiCert.credentialId, '102724677OCI26AICFA');
+  assert.equal(
+    oracleAiCert.verificationUrl,
+    'https://catalog-education.oracle.com/ords/certview/sharebadge_m?id=BCAD53626DBF0B1050E0B97AB957B7E2E77BEDE21D84F204A635B5632FF99C09'
+  );
+  assert.equal(oracleAiCert.assetUrl, '/assets/aistudio/ociai_certificate_02cb0f84.jpeg');
+  assert.equal(oracleAiCert.assetType, 'image');
+});
+
+test('HERO_ENGINEERING_SEQUENCES and computePaperFoldState behave deterministically', () => {
+  assert.equal(HERO_ENGINEERING_SEQUENCES.length, 4);
+  assert.ok(HERO_ENGINEERING_SEQUENCES.every((step) => step.stage && step.snippet && step.stackLabel));
+
+  const folded = computePaperFoldState(0);
+  assert.equal(folded.rotateXDeg, -22);
+  assert.equal(folded.creaseShadowOpacity, 0.18);
+  assert.equal(folded.unfoldPercent, 0);
+
+  const half = computePaperFoldState(0.5);
+  assert.equal(half.rotateXDeg, -11);
+  assert.equal(half.unfoldPercent, 50);
+
+  const unfolded = computePaperFoldState(1);
+  assert.equal(unfolded.rotateXDeg, 0);
+  assert.equal(unfolded.creaseShadowOpacity, 0);
+  assert.equal(unfolded.unfoldPercent, 100);
+
+  const clampedHigh = computePaperFoldState(2.4);
+  assert.equal(clampedHigh.unfoldPercent, 100);
+  const clampedNaN = computePaperFoldState(Number.NaN);
+  assert.equal(clampedNaN.unfoldPercent, 0);
+});
+
+test('DOMAIN_BACKDROP_CONCEPTS defines distinct SWE, ML, and AI backdrop concepts per section', () => {
+  assert.equal(DOMAIN_BACKDROP_CONCEPTS.length, 6);
+  const variants = new Set(DOMAIN_BACKDROP_CONCEPTS.map((c) => c.variant));
+  assert.equal(variants.size, 6);
+
+  const neural = getDomainBackdropConcept('neural-attention');
+  assert.equal(neural.domain, 'AI / ML');
+  const handshake = getDomainBackdropConcept('socket-handshake');
+  assert.equal(handshake.domain, 'Software Engineering');
+});
+
 

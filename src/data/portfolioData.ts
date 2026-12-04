@@ -41,9 +41,18 @@ export interface Certification {
   title: string;
   issuer: string;
   year: string;
-  category: 'Problem Solving' | 'Backend & Full-Stack' | 'Databases & SQL' | 'Programming';
+  issuedDate?: string;
+  credentialId?: string;
+  category:
+    | 'AI & Machine Learning'
+    | 'Problem Solving'
+    | 'Backend & Full-Stack'
+    | 'Databases & SQL'
+    | 'Programming';
   verificationUrl?: string;
   credentialLabel?: string;
+  assetUrl?: string;
+  assetType?: 'pdf' | 'image';
   skillsAcquired: string[];
 }
 
@@ -145,7 +154,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
     leetcodeRating: "1514",
     leetcodePeakRating: "1538",
     jeePercentile: "96.7%ile",
-    resumeUrl: "/assets/aistudio/Tejas_Tiwari_SDE_Resume_71905e87.pdf",
+    resumeUrl: "/assets/aistudio/tejas_resume_15ab8ba6.pdf",
     resumeFileName: "Tejas_Tiwari_SDE_Resume.pdf",
     profilePicture: "/assets/aistudio/Tejas_b16d8a21.jpeg"
   },
@@ -572,6 +581,61 @@ export const PORTFOLIO_DATA: PortfolioData = {
   ],
 
   certifications: [
+    {
+      id: "aws-academy-ml-foundations",
+      title: "AWS Academy Graduate - Machine Learning Foundations - Training Badge",
+      issuer: "AWS Academy",
+      year: "2026",
+      issuedDate: "Oct 4, 2026",
+      category: "AI & Machine Learning",
+      verificationUrl: "https://www.credly.com/go/ai267r7b",
+      credentialLabel: "credly.com/go/ai267r7b",
+      assetUrl: "/assets/aistudio/AWS_Academy_Graduate___Machine_Learning_Foundations___Training_Badge_Badge20261126-21-wftepu_308c6811.pdf",
+      assetType: "pdf",
+      skillsAcquired: [
+        "Machine Learning Foundations",
+        "Model Training & Evaluation",
+        "Feature Engineering",
+        "AWS Cloud ML Workflows (20 Hours)"
+      ]
+    },
+    {
+      id: "coursera-supervised-ml",
+      title: "Supervised Machine Learning: Regression and Classification",
+      issuer: "DeepLearning.AI & Stanford Online",
+      year: "2026",
+      issuedDate: "Sep 23, 2026",
+      category: "AI & Machine Learning",
+      verificationUrl: "https://coursera.org/verify/JN0W1X76Q2H2",
+      credentialLabel: "coursera.org/verify/JN0W1X76Q2H2",
+      assetUrl: "/assets/aistudio/Supervised_Machine_Learning_3e30f01e.pdf",
+      assetType: "pdf",
+      skillsAcquired: [
+        "Linear & Logistic Regression",
+        "Gradient Descent Optimization",
+        "Regularization & Cost Functions",
+        "Supervised Learning (Andrew Ng)"
+      ]
+    },
+    {
+      id: "oracle-oci-ai-foundations",
+      title: "Oracle Cloud Infrastructure Certified AI Foundations Associate",
+      issuer: "Oracle University",
+      year: "2026",
+      issuedDate: "Aug 1, 2026",
+      credentialId: "102724677OCI26AICFA",
+      category: "AI & Machine Learning",
+      verificationUrl: "https://catalog-education.oracle.com/ords/certview/sharebadge_m?id=BCAD53626DBF0B1050E0B97AB957B7E2E77BEDE21D84F204A635B5632FF99C09",
+      credentialLabel: "catalog-education.oracle.com/ords/certview",
+      assetUrl: "/assets/aistudio/ociai_certificate_02cb0f84.jpeg",
+      assetType: "image",
+      skillsAcquired: [
+        "OCI AI & Machine Learning Services",
+        "Generative AI & LLM Foundations",
+        "Deep Learning & Neural Networks",
+        "Cloud AI Architecture"
+      ]
+    },
     {
       id: "hackerrank-problem-solving",
       title: "HackerRank Problem Solving Certificate",
