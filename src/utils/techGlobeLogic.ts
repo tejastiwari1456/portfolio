@@ -65,8 +65,8 @@ export interface NodeDepthMetrics {
 }
 
 /**
- * Cohesive blue / cyan / violet futuristic palette harmonized across the
- * seven factual skill disciplines from PORTFOLIO_DATA.
+ * Cohesive lime / chartreuse palette harmonized with the site's #C6F432 accent
+ * across the seven factual skill disciplines from PORTFOLIO_DATA.
  */
 export const GLOBE_CATEGORY_VISUALS: Record<
   Exclude<GlobeCategoryId, 'All'>,
@@ -75,65 +75,65 @@ export const GLOBE_CATEGORY_VISUALS: Record<
   Languages: {
     id: 'Languages',
     shortLabel: 'Languages',
-    accentHex: '#3B82F6',
-    glowHex: '#60A5FA',
-    badgeBg: 'rgba(59, 130, 246, 0.16)',
-    badgeText: '#93C5FD',
-    badgeBorder: 'rgba(59, 130, 246, 0.42)',
+    accentHex: '#C6F432',
+    glowHex: '#D9FA6B',
+    badgeBg: 'rgba(198, 244, 50, 0.14)',
+    badgeText: '#D9FA6B',
+    badgeBorder: 'rgba(198, 244, 50, 0.4)',
   },
   'Frontend Development': {
     id: 'Frontend Development',
     shortLabel: 'Frontend',
-    accentHex: '#06B6D4',
-    glowHex: '#22D3EE',
-    badgeBg: 'rgba(6, 182, 212, 0.16)',
-    badgeText: '#67E8F9',
-    badgeBorder: 'rgba(6, 182, 212, 0.42)',
+    accentHex: '#B7EE2A',
+    glowHex: '#D5F96A',
+    badgeBg: 'rgba(183, 238, 42, 0.14)',
+    badgeText: '#D5F96A',
+    badgeBorder: 'rgba(183, 238, 42, 0.4)',
   },
   'Backend Development': {
     id: 'Backend Development',
     shortLabel: 'Backend',
-    accentHex: '#6366F1',
-    glowHex: '#818CF8',
-    badgeBg: 'rgba(99, 102, 241, 0.16)',
-    badgeText: '#A5B4FC',
-    badgeBorder: 'rgba(99, 102, 241, 0.42)',
+    accentHex: '#A3E635',
+    glowHex: '#C6F432',
+    badgeBg: 'rgba(163, 230, 53, 0.14)',
+    badgeText: '#C6F432',
+    badgeBorder: 'rgba(163, 230, 53, 0.4)',
   },
   Databases: {
     id: 'Databases',
     shortLabel: 'Databases',
-    accentHex: '#38BDF8',
-    glowHex: '#7DD3FC',
-    badgeBg: 'rgba(56, 189, 248, 0.16)',
-    badgeText: '#BAE6FD',
-    badgeBorder: 'rgba(56, 189, 248, 0.42)',
+    accentHex: '#D2F74C',
+    glowHex: '#E6FB8F',
+    badgeBg: 'rgba(210, 247, 76, 0.14)',
+    badgeText: '#E6FB8F',
+    badgeBorder: 'rgba(210, 247, 76, 0.4)',
   },
   'AI Integration & APIs': {
     id: 'AI Integration & APIs',
     shortLabel: 'AI & APIs',
-    accentHex: '#8B5CF6',
-    glowHex: '#A78BFA',
-    badgeBg: 'rgba(139, 92, 246, 0.16)',
-    badgeText: '#DDD6FE',
-    badgeBorder: 'rgba(139, 92, 246, 0.42)',
+    accentHex: '#C6F432',
+    glowHex: '#E2FC86',
+    badgeBg: 'rgba(198, 244, 50, 0.16)',
+    badgeText: '#E2FC86',
+    badgeBorder: 'rgba(198, 244, 50, 0.44)',
   },
   'Core CS Concepts': {
     id: 'Core CS Concepts',
     shortLabel: 'Core CS',
-    accentHex: '#2DD4BF',
-    glowHex: '#5EEAD4',
-    badgeBg: 'rgba(45, 212, 191, 0.15)',
-    badgeText: '#99F6E4',
-    badgeBorder: 'rgba(45, 212, 191, 0.4)',
+    accentHex: '#BEEF3A',
+    glowHex: '#DCFA82',
+    badgeBg: 'rgba(190, 239, 58, 0.13)',
+    badgeText: '#DCFA82',
+    badgeBorder: 'rgba(190, 239, 58, 0.38)',
   },
   'Tools & Platforms': {
     id: 'Tools & Platforms',
     shortLabel: 'Tools',
-    accentHex: '#A855F7',
-    glowHex: '#C084FC',
-    badgeBg: 'rgba(168, 85, 247, 0.16)',
-    badgeText: '#E9D5FF',
-    badgeBorder: 'rgba(168, 85, 247, 0.42)',
+    accentHex: '#AEE62E',
+    glowHex: '#D2F86A',
+    badgeBg: 'rgba(174, 230, 46, 0.14)',
+    badgeText: '#D2F86A',
+    badgeBorder: 'rgba(174, 230, 46, 0.38)',
   },
 };
 
@@ -318,7 +318,7 @@ export function buildSphericalMeshConnections(
       toId: b.id,
       kind,
       category: a.category,
-      accentHex: kind === 'discipline' ? a.accentHex : '#60A5FA',
+      accentHex: kind === 'discipline' ? a.accentHex : '#84CC16',
     });
   };
 

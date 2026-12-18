@@ -59,26 +59,26 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
       aria-modal="true"
       aria-labelledby="resume-title"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/50 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-md"
     >
       <motion.div
         initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-4xl max-h-[92vh] bg-white border border-black/[0.08] rounded-[28px] shadow-2xl flex flex-col overflow-hidden"
+        className="relative w-full max-w-4xl max-h-[92vh] bg-white dark:bg-[#121215] border border-black/[0.08] dark:border-white/[0.1] rounded-3xl shadow-2xl flex flex-col overflow-hidden"
       >
         {/* Modal Toolbar */}
-        <div className="px-5 sm:px-7 py-4 bg-[#FAFAFC] border-b border-black/[0.08] flex flex-wrap items-center justify-between gap-3">
+        <div className="px-5 sm:px-7 py-4 bg-[#F7F7F5] dark:bg-[#18181C] border-b border-black/[0.08] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1 p-1 bg-black/[0.05] rounded-full">
+            <div className="flex items-center gap-1 p-1 bg-black/[0.06] dark:bg-white/[0.07] rounded-full">
               <button
                 type="button"
                 onClick={() => setViewMode('web')}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors cursor-pointer ${
                   viewMode === 'web'
-                    ? 'bg-white text-[#1D1D1F] shadow-xs'
-                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                    ? 'bg-[#C6F432] text-[#0A0A0B]'
+                    : 'text-[#0A0A0B]/70 dark:text-[#F4F4F5]/70 hover:text-[#0A0A0B] dark:hover:text-[#F4F4F5]'
                 }`}
               >
                 <FileText className="w-3.5 h-3.5" />
@@ -87,17 +87,17 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
               <button
                 type="button"
                 onClick={() => setViewMode('pdf')}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors cursor-pointer ${
                   viewMode === 'pdf'
-                    ? 'bg-white text-[#1D1D1F] shadow-xs'
-                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                    ? 'bg-[#C6F432] text-[#0A0A0B]'
+                    : 'text-[#0A0A0B]/70 dark:text-[#F4F4F5]/70 hover:text-[#0A0A0B] dark:hover:text-[#F4F4F5]'
                 }`}
               >
                 <Eye className="w-3.5 h-3.5" />
                 <span>Attached PDF</span>
               </button>
             </div>
-            <span className="text-xs text-[#6E6E73] hidden md:inline">
+            <span className="font-mono-code text-[11px] text-[#0A0A0B]/65 dark:text-[#F4F4F5]/65 hidden md:inline">
               {personal.name} · SDE Resume
             </span>
           </div>
@@ -106,7 +106,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
             <a
               href={personal.resumeUrl}
               download={personal.resumeFileName}
-              className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium text-white bg-[#1E293B] hover:bg-[#0F172A] rounded-full transition-colors"
+              className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-[#0A0A0B] bg-[#C6F432] hover:bg-[#d5f85f] rounded-full transition-colors"
               title="Download Official PDF Resume"
             >
               <Download className="w-3.5 h-3.5" />
@@ -116,7 +116,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
             <button
               type="button"
               onClick={handlePrint}
-              className="hidden sm:flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium text-[#1D1D1F] bg-white hover:bg-black/[0.05] border border-black/[0.1] rounded-full transition-colors cursor-pointer"
+              className="hidden sm:flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium text-[#0A0A0B] dark:text-[#F4F4F5] bg-white dark:bg-[#0A0A0B] hover:bg-black/[0.05] dark:hover:bg-white/[0.08] border border-black/[0.1] dark:border-white/[0.12] rounded-full transition-colors cursor-pointer"
               title="Print or Save as PDF"
             >
               <Printer className="w-3.5 h-3.5" />
@@ -126,7 +126,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 flex items-center justify-center text-[#6E6E73] hover:text-[#1D1D1F] bg-[#F5F5F7] hover:bg-black/[0.08] rounded-full transition-colors cursor-pointer"
+              className="w-8 h-8 flex items-center justify-center text-[#0A0A0B]/70 dark:text-[#F4F4F5]/70 hover:text-[#0A0A0B] dark:hover:text-[#F4F4F5] bg-white dark:bg-[#0A0A0B] hover:bg-black/[0.08] dark:hover:bg-white/[0.1] border border-black/[0.08] dark:border-white/[0.1] rounded-full transition-colors cursor-pointer"
               aria-label="Close Resume Modal"
             >
               <X className="w-4 h-4" />
@@ -136,19 +136,19 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
 
         {/* Modal Content Body */}
         {viewMode === 'pdf' ? (
-          <div className="flex-1 bg-slate-100 flex flex-col min-h-[65vh]">
+          <div className="flex-1 bg-[#EFEFED] dark:bg-[#0A0A0B] flex flex-col min-h-[65vh]">
             <iframe
               src={personal.resumeUrl}
               title="Tejas Tiwari SDE Resume PDF"
               className="w-full flex-1 border-0 min-h-[65vh]"
             />
-            <div className="px-4 py-2.5 bg-white border-t border-slate-200 flex items-center justify-between text-xs text-slate-600">
-              <span>File: {personal.resumeFileName}</span>
+            <div className="px-4 py-2.5 bg-white dark:bg-[#121215] border-t border-black/[0.08] dark:border-white/[0.08] flex items-center justify-between text-xs text-[#0A0A0B]/70 dark:text-[#F4F4F5]/70">
+              <span className="font-mono-code">File: {personal.resumeFileName}</span>
               <a
                 href={personal.resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 font-semibold hover:underline flex items-center gap-1"
+                className="text-[#3D5A00] dark:text-[#C6F432] font-semibold hover:underline flex items-center gap-1"
               >
                 Open PDF in New Tab <ExternalLink className="w-3 h-3" />
               </a>
@@ -333,14 +333,14 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
         )}
 
         {/* Modal Footer */}
-        <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
-          <span className="text-[11px] text-slate-600">
+        <div className="px-6 py-3.5 bg-[#F7F7F5] dark:bg-[#18181C] border-t border-black/[0.08] dark:border-white/[0.08] flex items-center justify-between">
+          <span className="text-[11px] text-[#0A0A0B]/70 dark:text-[#F4F4F5]/70">
             Open to immediate SDE / Full-Stack internship opportunities
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-blue-600 rounded-lg transition-colors shadow-2xs cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold text-[#0A0A0B] bg-[#C6F432] hover:bg-[#d5f85f] rounded-full transition-colors cursor-pointer"
           >
             Close
           </button>

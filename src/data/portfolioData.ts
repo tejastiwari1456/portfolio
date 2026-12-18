@@ -6,6 +6,14 @@ export interface ProjectSlide {
   caption: string;
 }
 
+export interface ProjectCaseStudy {
+  problem: string;
+  built: string;
+  result: string;
+  browserUrl: string;
+  heroSlideIndex: number;
+}
+
 export interface Project {
   id: string;
   name: string;
@@ -23,6 +31,7 @@ export interface Project {
   role?: string;
   architectureNotes?: string;
   slides?: ProjectSlide[];
+  caseStudy?: ProjectCaseStudy;
 }
 
 export interface SkillCategory {
@@ -132,9 +141,9 @@ export const PORTFOLIO_DATA: PortfolioData = {
     introduction:
       "Computer Science undergraduate specializing in Artificial Intelligence and Machine Learning, with hands-on experience building full-stack applications using React.js, Node.js, Express.js, and PostgreSQL.",
     bioParagraphs: [
-      "I am a Computer Science undergraduate specializing in Artificial Intelligence and Machine Learning at PSIT Kanpur (CGPA: 8.43/10), with hands-on experience building full-stack applications using React.js, TypeScript, Node.js, Express.js, and PostgreSQL.",
-      "Experienced in developing REST APIs, JWT-based authentication, bcrypt password hashing, Role-Based Access Control (RBAC), database-backed session management, and AI-integrated applications powered by Gemini and OpenAI APIs.",
-      "Backed by a strong foundation in Java, Data Structures and Algorithms (600+ problems solved across LeetCode, HackerRank, and GeeksforGeeks with a peak LeetCode rating of 1538), Object-Oriented Programming, and database management. Actively seeking SDE and Full-Stack internship opportunities."
+      "I build full-stack web applications and AI-powered systems using React, TypeScript, Node.js, and PostgreSQL.",
+      "My work focuses on clean REST APIs, JWT and RBAC security, and automated LLM evaluation workflows.",
+      "Grounded in Java and algorithms, I am ready for immediate Software Engineering and Full-Stack internships."
     ],
     careerInterests: [
       "Software Development Engineer (SDE)",
@@ -161,24 +170,24 @@ export const PORTFOLIO_DATA: PortfolioData = {
 
   achievementsSummary: [
     {
-      label: "Problems Solved",
-      value: "600+",
-      context: "LeetCode, HackerRank & GeeksforGeeks"
+      label: "Full-Stack Systems",
+      value: "2",
+      context: "Production-grade web platforms with auth & RBAC"
     },
     {
-      label: "Peak LeetCode Rating",
-      value: "1538",
-      context: "Current Rating: 1514 · Active Contestant"
+      label: "Interactive Builds",
+      value: "5",
+      context: "Frontend applications with live state & UI demos"
     },
     {
-      label: "Academic CGPA",
-      value: "8.43/10",
-      context: "PSIT Kanpur · B.Tech CSE (AI & ML)"
+      label: "AI Integrations",
+      value: "Gemini & OpenAI",
+      context: "Automated Viva Voce & interview evaluation"
     },
     {
-      label: "JEE Main 2024",
-      value: "96.7%ile",
-      context: "Plus HackerRank 5★ SQL · 4★ PS · 3★ Java"
+      label: "Primary Stack",
+      value: "React · Node · SQL",
+      context: "TypeScript, Express.js & PostgreSQL"
     }
   ],
 
@@ -187,10 +196,10 @@ export const PORTFOLIO_DATA: PortfolioData = {
       title: "Languages",
       description: "Core languages for algorithmic problem solving, type-safe web engineering, and relational querying",
       skills: [
-        { name: "Java", level: "3★ HackerRank · OOP & DSA", highlight: true },
+        { name: "Java", level: "OOP & Algorithms", highlight: true },
         { name: "TypeScript", level: "Full-Stack Type Safety", inProjects: ["SimLab Hub", "AI Interview System"], highlight: true },
         { name: "JavaScript", level: "ES6+, Async & DOM", inProjects: ["SimLab Hub", "AI Interview System"], highlight: true },
-        { name: "SQL", level: "5★ HackerRank · Certified", inProjects: ["SimLab Hub", "AI Interview System"], highlight: true }
+        { name: "SQL", level: "Relational Querying", inProjects: ["SimLab Hub", "AI Interview System"], highlight: true }
       ]
     },
     {
@@ -238,11 +247,11 @@ export const PORTFOLIO_DATA: PortfolioData = {
       title: "Core CS Concepts",
       description: "Foundational computer science principles powering reliable software systems",
       skills: [
-        { name: "Data Structures & Algorithms", level: "600+ Solved", highlight: true },
+        { name: "Data Structures & Algorithms", level: "Competitive & Timed", highlight: true },
         { name: "Object-Oriented Programming (OOP)", highlight: true },
         { name: "Database Management Systems (DBMS)", highlight: true },
         { name: "Operating Systems (OS)", highlight: true },
-        { name: "Problem Solving", level: "4★ HackerRank · Certified", highlight: true }
+        { name: "Problem Solving", level: "Certified", highlight: true }
       ]
     },
     {
@@ -296,58 +305,68 @@ export const PORTFOLIO_DATA: PortfolioData = {
       ],
       architectureNotes:
         "React + TypeScript + Tailwind client communicating with Node.js/Express REST APIs, guarded by JWT + bcrypt + RBAC middleware and backed by PostgreSQL with session revocation and audit trails, plus Gemini API assessment workflows.",
+      caseStudy: {
+        problem:
+          "Engineering students lack interactive apparatus simulations paired with automated oral viva grading.",
+        built:
+          "Full-stack React, Node.js, and PostgreSQL virtual lab with real-time Optics ray tracing, JWT + bcrypt auth with session revocation, 3 RBAC portals, and Gemini Viva Voce evaluation.",
+        result:
+          "Supports 3 isolated roles (Student, Teacher, Admin), 5 competency dimensions with weighted 70/30 practical-viva scoring, and audit-logged PostgreSQL sessions.",
+        browserUrl: "simlab.app/experiments/optical-bench",
+        heroSlideIndex: 1
+      },
       slides: [
         {
-          src: "/assets/aistudio/Screenshot_2026-11-26_010924_408a97a6.png",
+          src: "/assets/aistudio/Screenshot_2026-11-26_010924_408a97a6.webp",
           alt: "SimLab Competency Hub landing page showing role switcher for Student, Teacher, and Admin",
           label: "Overview",
           title: "Platform Overview & Role Entry",
           caption: "Syllabus-aligned virtual laboratory landing experience with instant Student, Teacher, and Admin portal entry."
         },
         {
-          src: "/assets/aistudio/Screenshot_2026-11-26_011056_41e2fa4d.png",
+          src: "/assets/aistudio/Screenshot_2026-11-26_011056_41e2fa4d.webp",
           alt: "SimLab Precision Optical Bench simulation with ray diagram, projection screen view, and AI Lab Mentor",
           label: "Optical Bench",
           title: "Precision Optical Bench Simulation",
           caption: "Live u–v conjugate lens bench featuring real-time ray tracing, projection sharpness telemetry, and AI Lab Mentor support."
         },
         {
-          src: "/assets/aistudio/Screenshot_2026-11-26_011014_5c82efac.png",
+          src: "/assets/aistudio/Screenshot_2026-11-26_011014_5c82efac.webp",
           alt: "SimLab Student Laboratory Workspace dashboard with mastery index, enrolled cohorts, and AI Viva average",
           label: "Student Hub",
           title: "Student Laboratory Workspace",
           caption: "Personalized overall competency index, enrolled class cohorts, assigned faculty mentors, and adaptive AI Viva history."
         },
         {
-          src: "/assets/aistudio/Screenshot_2026-11-26_011028_827f12c0.png",
+          src: "/assets/aistudio/Screenshot_2026-11-26_011028_827f12c0.webp",
           alt: "SimLab Student Competency Radar chart and five-dimension mastery breakdown",
           label: "Competency Radar",
           title: "5-Dimension Competency Breakdown",
           caption: "Empirical radar chart comparing student scores against cohort averages alongside verified practical lab submissions."
         },
         {
-          src: "/assets/aistudio/Screenshot_2026-11-26_011122_bdc15c2f.png",
+          src: "/assets/aistudio/Screenshot_2026-11-26_011122_bdc15c2f.webp",
           alt: "SimLab Faculty Executive Hub showing active teaching cohort spotlight and recent student AI Viva activities",
           label: "Faculty Hub",
           title: "Faculty Executive Hub",
           caption: "Real-time stream of practical lab submissions, AI Viva evaluations, cohort radar spotlight, and faculty review queues."
         },
         {
-          src: "/assets/aistudio/Screenshot_2026-11-26_011224_ed4aa9fb.png",
+          src: "/assets/aistudio/Screenshot_2026-11-26_011224_ed4aa9fb.webp",
           alt: "SimLab Faculty Competency Analytics with class-wise comparison bar chart and improvement trends",
           label: "Analytics",
           title: "Class-Wise Competency Analytics",
           caption: "Side-by-side cohort competency comparisons, chronological improvement trends, and per-experiment performance analysis."
         },
         {
-          src: "/assets/aistudio/Screenshot_2026-11-26_010958_0dc80747.png",
+          src: "/assets/aistudio/Screenshot_2026-11-26_010958_0dc80747.webp",
           alt: "SimLab three dedicated portals screen detailing Student, Teacher, and Admin capabilities",
           label: "RBAC Portals",
           title: "Three Dedicated RBAC Portals",
           caption: "Role-preconfigured workspaces tailored for Students, Teachers, and Institutional Administrators with audit trails."
         },
         {
-          src: "/assets/aistudio/Screenshot_2026-11-26_010942_50f648b3.png",
+          src: "/assets/aistudio/Screenshot_2026-11-26_010942_50f648b3.webp",
           alt: "SimLab Five Dimensions of Practical Mastery and Live Cohort Synchronization breakdown",
           label: "Mastery Engine",
           title: "Competency Engine & Cohort Sync",
@@ -389,30 +408,40 @@ export const PORTFOLIO_DATA: PortfolioData = {
       ],
       architectureNotes:
         "TypeScript & Node.js orchestration integrating OpenAI evaluation pipelines with Supabase + PostgreSQL transcript persistence, edge-hosted on Cloudflare with an admin control plane for dynamic prompts and candidate access codes.",
+      caseStudy: {
+        problem:
+          "Hiring teams spend manual hours configuring role-specific interview rounds, invite codes, and unstructured evaluations.",
+        built:
+          "TypeScript, Node.js, Supabase, and PostgreSQL platform with OpenAI chat scoring, a recruiter Hiring Console, customizable prompt track editor, and 6-character invite-code access.",
+        result:
+          "Automates technical evaluations and full transcript persistence across 6+ role tracks (SDE 1, Backend, Frontend, Data) deployed on Cloudflare edge.",
+        browserUrl: "interview-os.pages.dev/console/setup",
+        heroSlideIndex: 2
+      },
       slides: [
         {
-          src: "/assets/aistudio/Screenshot_2026-11-26_085446_7402c785.png",
+          src: "/assets/aistudio/Screenshot_2026-11-26_085446_7402c785.webp",
           alt: "Interview OS landing page with Open Hiring Console and Join with an invite code actions",
           label: "Overview",
           title: "Interview OS — Platform Overview",
           caption: "Structured technical hiring platform for preparing role-calibrated interviews, private invite codes, and automated evaluations."
         },
         {
-          src: "/assets/aistudio/Screenshot_2026-11-26_085503_5fa53b87.png",
+          src: "/assets/aistudio/Screenshot_2026-11-26_085503_5fa53b87.webp",
           alt: "Interview OS workspace selector featuring Hiring Console for teams and Join Your Interview for candidates",
           label: "Workspaces",
           title: "Hiring Console & Candidate Join Portal",
           caption: "Dual-entry workspace separating recruiter pipeline management from streamlined candidate access via invite link or 6-character code."
         },
         {
-          src: "/assets/aistudio/Screenshot_2026-11-26_085526_75be6749.png",
+          src: "/assets/aistudio/Screenshot_2026-11-26_085526_75be6749.webp",
           alt: "Interview OS Hiring Console Create Interview form with candidate details, prompt track, and duration selector",
           label: "Create Interview",
           title: "Interview Setup & Candidate Configuration",
           caption: "Create timed technical sessions by configuring candidate metadata, target role track (SDE 1, Backend, Frontend), and focus topics."
         },
         {
-          src: "/assets/aistudio/Screenshot_2026-11-26_085544_7a62c62f.png",
+          src: "/assets/aistudio/Screenshot_2026-11-26_085544_7a62c62f.webp",
           alt: "Interview OS Prompt Library and Prompt Editor showing active interview tracks",
           label: "Prompt Library",
           title: "Prompt Library & Role Track Editor",
@@ -627,7 +656,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
       category: "AI & Machine Learning",
       verificationUrl: "https://catalog-education.oracle.com/ords/certview/sharebadge_m?id=BCAD53626DBF0B1050E0B97AB957B7E2E77BEDE21D84F204A635B5632FF99C09",
       credentialLabel: "catalog-education.oracle.com/ords/certview",
-      assetUrl: "/assets/aistudio/ociai_certificate_02cb0f84.jpeg",
+      assetUrl: "/assets/aistudio/ociai_certificate_02cb0f84.webp",
       assetType: "image",
       skillsAcquired: [
         "OCI AI & Machine Learning Services",
@@ -702,7 +731,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
       title: "Cross-Platform Problem Solving",
       metric: "600+",
       sublabel: "Coding Problems Solved",
-      description: "Solved 600+ coding problems across LeetCode, HackerRank, and GeeksforGeeks covering DSA, DP, graphs, and SQL.",
+      description: "Solved problems across LeetCode, HackerRank, and GeeksforGeeks covering DSA, dynamic programming, graphs, and SQL.",
       accent: "blue",
       url: "https://leetcode.com/u/tejas_tiwari_1456/"
     },
@@ -711,7 +740,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
       title: "LeetCode Contest Rating",
       metric: "1514",
       sublabel: "Peak Rating: 1538",
-      description: "Achieved a LeetCode contest rating of 1514, with a peak rating of 1538 in timed competitive programming contests.",
+      description: "Competed consistently in timed weekly algorithmic contests focusing on optimal time and space complexity.",
       accent: "amber",
       url: "https://leetcode.com/u/tejas_tiwari_1456/"
     },
@@ -720,7 +749,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
       title: "HackerRank Proficiency Badges",
       metric: "5★ · 4★ · 3★",
       sublabel: "SQL · Problem Solving · Java",
-      description: "Earned HackerRank 5-Star SQL, 4-Star Problem Solving, and 3-Star Java badges through verified skill benchmarks.",
+      description: "Earned verified domain proficiency badges across relational querying, algorithmic thinking, and core Java.",
       accent: "emerald",
       url: "https://www.hackerrank.com/profile/tejastiwari724"
     },
@@ -729,7 +758,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
       title: "JEE Main 2024 Rank Performance",
       metric: "96.7%ile",
       sublabel: "National Engineering Entrance",
-      description: "Secured 96.7 percentile in JEE Main 2024 among over a million nationwide engineering candidates.",
+      description: "Ranked in the top tier nationwide among over a million engineering entrance candidates.",
       accent: "indigo"
     }
   ],
@@ -757,7 +786,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
       scoreLabel: "Percentage",
       details: [
         "Science Stream with Mathematics, Physics, Chemistry, and Computer Science.",
-        "Secured 96.7 percentile in JEE Main 2024."
+        "Focused analytical preparation in mathematics, physics, and structured problem solving."
       ]
     },
     {

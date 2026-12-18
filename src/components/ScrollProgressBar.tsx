@@ -27,7 +27,7 @@ export const ScrollProgressBar: React.FC = () => {
       aria-valuemax={100}
     >
       <motion.div
-        className="h-full bg-gradient-to-r from-[#1E293B] via-[#2B4C7E] to-[#0F766E] origin-left"
+        className="h-full bg-[#C6F432] origin-left"
         style={{ scaleX }}
       />
     </div>

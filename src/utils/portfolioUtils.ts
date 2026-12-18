@@ -150,6 +150,96 @@ export async function submitDirectMessage(
   }
 }
 
+export interface ContactSubmissionResult {
+  success: boolean;
+  message: string;
+  delivery?: 'formspree' | 'web3forms' | 'recorded';
+  errors?: ValidationErrors;
+}
+
+/**
+ * Validates and submits a portfolio contact inquiry via a configured Formspree
+ * endpoint or the backend /api/contact route.
+ */
+export async function submitContactForm(
+  formData: ContactFormData,
+  options?: {
+    formspreeEndpoint?: string;
+    apiEndpoint?: string;
+  }
+): Promise<ContactSubmissionResult> {
+  const validation = validateContactForm(formData);
+  if (!validation.isValid) {
+    return {
+      success: false,
+      message: 'Please review the highlighted fields.',
+      errors: validation.errors,
+    };
+  }
+
+  const cleanedPayload = {
+    name: formData.name.trim(),
+    email: formData.email.trim(),
+    subject: formData.subject.trim(),
+    message: formData.message.trim(),
+  };
+
+  const formspreeEndpoint = options?.formspreeEndpoint?.trim();
+  const targetUrl = formspreeEndpoint || options?.apiEndpoint || '/api/contact';
+  const bodyPayload = formspreeEndpoint
+    ? {
+        ...cleanedPayload,
+        _replyto: cleanedPayload.email,
+        _subject: `[Portfolio] ${cleanedPayload.subject}`,
+      }
+    : cleanedPayload;
+
+  try {
+    const response = await fetch(targetUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(bodyPayload),
+    });
+
+    const data = (await response.json().catch(() => ({}))) as {
+      ok?: boolean;
+      success?: boolean;
+      message?: string;
+      error?: string;
+      delivery?: 'formspree' | 'web3forms' | 'recorded';
+      errors?: ValidationErrors;
+    };
+
+    if (!response.ok || data.success === false) {
+      return {
+        success: false,
+        message:
+          data.message ||
+          data.error ||
+          'Unable to deliver your message right now. Please try again.',
+        errors: data.errors,
+      };
+    }
+
+    return {
+      success: true,
+      delivery: formspreeEndpoint ? 'formspree' : data.delivery || 'recorded',
+      message: data.message || 'Your message has been sent.',
+    };
+  } catch (err: unknown) {
+    return {
+      success: false,
+      message:
+        err instanceof Error
+          ? err.message
+          : 'Network error while sending your message.',
+    };
+  }
+}
+
 /**
  * Filters projects based on category or search query.
  */

@@ -1,17 +1,8 @@
-import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import {
-  Play,
-  Pause,
-  RotateCcw,
-  X,
-  ChevronDown,
-  ChevronUp,
-  ListFilter,
-} from 'lucide-react';
+import { Play, Pause, RotateCcw, X, ListFilter } from 'lucide-react';
 import { PORTFOLIO_DATA } from '../data/portfolioData';
 import {
-  GLOBE_CATEGORY_VISUALS,
   GlobeCategoryId,
   GlobeSkillNode,
   buildGlobeSkillNodes,
@@ -21,24 +12,52 @@ import {
   getConnectedSkillNeighbors,
 } from '../utils/techGlobeLogic';
 import {
-  HoveredSkillPayload,
   TechGlobeCanvas,
+  type HoveredSkillPayload,
 } from './globe/TechGlobeCanvas';
 import { TechGlobeFallback } from './globe/TechGlobeFallback';
-import { APPLE_EASE, Reveal } from './motion/MotionWrappers';
+import { APPLE_EASE } from './motion/MotionWrappers';
 
-const CATEGORY_TABS: { id: GlobeCategoryId; label: string }[] = [
-  { id: 'All', label: 'All Skills' },
-  { id: 'Languages', label: 'Languages' },
-  { id: 'Frontend Development', label: 'Frontend' },
-  { id: 'Backend Development', label: 'Backend' },
-  { id: 'Databases', label: 'Databases' },
-  { id: 'AI Integration & APIs', label: 'AI & APIs' },
-  { id: 'Core CS Concepts', label: 'Core CS' },
-  { id: 'Tools & Platforms', label: 'Tools' },
-];
+interface GlobeErrorBoundaryProps {
+  onError: () => void;
+  fallback: React.ReactNode;
+  children: React.ReactNode;
+}
 
-export const TechUniverseSection: React.FC = () => {
+class GlobeErrorBoundary extends React.Component<
+  GlobeErrorBoundaryProps,
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch() {
+    this.props.onError();
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback;
+    }
+    return this.props.children;
+  }
+}
+
+function readDocumentTheme(): 'dark' | 'light' {
+  if (typeof document === 'undefined') return 'dark';
+  return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+}
+
+interface TechUniverseSectionProps {
+  syncedCategory?: GlobeCategoryId;
+}
+
+export const TechUniverseSection: React.FC<TechUniverseSectionProps> = ({
+  syncedCategory,
+}) => {
   const globeNodes = useMemo(
     () => buildGlobeSkillNodes(PORTFOLIO_DATA.skillCategories, 2.42),
     []
@@ -48,7 +67,12 @@ export const TechUniverseSection: React.FC = () => {
     [globeNodes]
   );
 
-  const [activeCategory, setActiveCategory] = useState<GlobeCategoryId>('All');
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [theme, setTheme] = useState<'dark' | 'light'>(readDocumentTheme);
+  const [globeInView, setGlobeInView] = useState(false);
+  const [activeCategory, setActiveCategory] = useState<GlobeCategoryId>(
+    syncedCategory ?? 'All'
+  );
   const [selectedSkill, setSelectedSkill] = useState<GlobeSkillNode | null>(
     null
   );
@@ -57,7 +81,6 @@ export const TechUniverseSection: React.FC = () => {
   );
   const [autoRotate, setAutoRotate] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
-  const [dockExpanded, setDockExpanded] = useState(true);
   const [indexOpen, setIndexOpen] = useState(false);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
   const [resetTrigger, setResetTrigger] = useState(0);
@@ -65,6 +88,50 @@ export const TechUniverseSection: React.FC = () => {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
+
+  // Live theme observer on <html> class so canvas recolors without remounting
+  useEffect(() => {
+    if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') {
+      return;
+    }
+    const root = document.documentElement;
+    const syncTheme = () => setTheme(readDocumentTheme());
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (globeInView) return;
+    const node = stageRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setGlobeInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setGlobeInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '280px 0px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [globeInView]);
+
+  useEffect(() => {
+    if (syncedCategory) {
+      setActiveCategory(syncedCategory);
+      setSelectedSkill((prev) =>
+        prev && syncedCategory !== 'All' && prev.category !== syncedCategory
+          ? null
+          : prev
+      );
+    }
+  }, [syncedCategory]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -121,110 +188,48 @@ export const TechUniverseSection: React.FC = () => {
     setWebglUnavailable(true);
   }, []);
 
-  const selectedVisual = selectedSkill
-    ? GLOBE_CATEGORY_VISUALS[selectedSkill.category]
-    : null;
-
   return (
-    <section
-      id="tech-universe"
-      aria-labelledby="tech-universe-heading"
-      className="scroll-mt-12 py-24 md:py-32 bg-[#000000] text-[#F5F5F7] relative overflow-hidden"
+    <div
+      ref={stageRef}
+      data-testid="tech-universe-stage"
+      data-selected-skill={selectedSkill ? selectedSkill.id : ''}
+      data-active-category={activeCategory}
+      data-theme={theme}
+      className="relative w-full py-[80px] transition-colors duration-300 bg-transparent dark:bg-[#0A0A0B] dark:bg-[radial-gradient(ellipse_66%_52%_at_50%_50%,rgba(198,244,50,0.06)_0%,rgba(198,244,50,0.015)_48%,transparent_76%)]"
     >
-      <div className="max-w-6xl mx-auto px-5 sm:px-8">
-        {/* Cinematic Dark Apple Pro Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-10">
-          <Reveal className="max-w-2xl">
-            <p className="text-[13px] font-semibold text-[#2997FF] mb-3">
-              Interactive 3D Constellation
-            </p>
-            <h2
-              id="tech-universe-heading"
-              className="text-3xl sm:text-5xl font-bold tracking-[-0.035em] leading-[1.08] text-[#F5F5F7]"
-              style={{ textWrap: 'balance' }}
-            >
-              My Technical Universe.
-            </h2>
-            <p className="mt-4 text-base text-[#A1A1A6] leading-relaxed">
-              Every language, framework, database, and computer science
-              foundation mapped into an interactive 3D spatial lattice.
-            </p>
-          </Reveal>
-
-          <Reveal
-            delay={0.1}
-            className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[#A1A1A6]"
-          >
-            <span className="tabular-nums text-[#F5F5F7] font-medium">
-              {filteredNodes.length} of {globeNodes.length} technologies
-            </span>
-            <span aria-hidden="true" className="text-white/25">
-              ·
-            </span>
-            <span>Drag to orbit</span>
-            <span aria-hidden="true" className="text-white/25">
-              ·
-            </span>
-            <span>Click any node to inspect</span>
-          </Reveal>
-        </div>
-
-        {/* Obsidian 3D Spatial Stage (solid/rgba HUD over WebGL, zero backdrop-blur) */}
+      <div className="relative w-full h-[580px] sm:h-[660px] lg:h-[720px] overflow-hidden text-[#111111] dark:text-[#F4F4F5]">
+        {/* Theme-aware Top Linear-Gradient Fade using page CSS variable --bg */}
         <div
-          data-testid="tech-universe-stage"
-          data-selected-skill={selectedSkill ? selectedSkill.id : ''}
-          data-active-category={activeCategory}
-          className="relative w-full h-[560px] sm:h-[640px] lg:h-[680px] rounded-[32px] overflow-hidden border border-white/[0.1]"
-          style={{
-            background:
-              'radial-gradient(ellipse 72% 68% at 50% 46%, #0D1224 0%, #05070E 58%, #000000 100%)',
-          }}
-        >
-          {/* Minimal Top-Left Orientation Label */}
-          <div className="pointer-events-none absolute top-5 left-5 sm:top-6 sm:left-7 z-10 flex items-center gap-2.5 text-[12px] text-[#A1A1A6]">
-            <span className="font-semibold text-[#F5F5F7]">
-              {activeCategory === 'All' ? 'All Disciplines' : activeCategory}
-            </span>
-            <span aria-hidden="true" className="text-white/25 hidden sm:inline">
-              ·
-            </span>
-            <span className="hidden sm:inline">
-              {isDragging
-                ? 'Manual orbit'
-                : selectedSkill
-                  ? `Focused on ${selectedSkill.name}`
-                  : reducedMotion
-                    ? 'Reduced motion'
-                    : autoRotate
-                      ? 'Auto-orbit'
-                      : 'Paused'}
-            </span>
-          </div>
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-28 sm:h-36 z-10 bg-[linear-gradient(to_bottom,var(--bg),transparent)]"
+        />
 
-          {/* Top-Right Skill Index Button */}
-          <div className="absolute top-4 right-4 sm:top-5 sm:right-6 z-20">
-            <button
-              type="button"
-              onClick={() => setIndexOpen((prev) => !prev)}
-              aria-expanded={indexOpen}
-              aria-label="Browse all skills on globe"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] font-medium text-[#F5F5F7] hover:text-white border border-white/15 hover:border-white/30 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2997FF]"
-              style={{ backgroundColor: 'rgba(20, 20, 24, 0.92)' }}
-            >
-              <ListFilter className="w-3.5 h-3.5 text-[#2997FF]" />
-              <span>Skill Index</span>
-            </button>
-          </div>
+        {/* Theme-aware Bottom Linear-Gradient Fade using page CSS variable --bg (matching #projects in dark mode) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 sm:h-36 z-10 bg-[linear-gradient(to_top,var(--bg),transparent)] dark:bg-[linear-gradient(to_top,#0D0D10,transparent)]"
+        />
 
-          {/* 3D WebGL Sphere OR Accessible 2D Fallback */}
-          {webglUnavailable ? (
-            <TechGlobeFallback
-              nodes={globeNodes}
-              activeCategory={activeCategory}
-              selectedSkillId={selectedSkill?.id ?? null}
-              onSelectSkill={handleSelectSkill}
-            />
-          ) : (
+        {/* 3D WebGL Sphere OR Accessible 2D Fallback */}
+        {webglUnavailable ? (
+          <TechGlobeFallback
+            nodes={globeNodes}
+            activeCategory={activeCategory}
+            selectedSkillId={selectedSkill?.id ?? null}
+            onSelectSkill={handleSelectSkill}
+          />
+        ) : globeInView ? (
+          <GlobeErrorBoundary
+            onError={handleWebGLUnavailable}
+            fallback={
+              <TechGlobeFallback
+                nodes={globeNodes}
+                activeCategory={activeCategory}
+                selectedSkillId={selectedSkill?.id ?? null}
+                onSelectSkill={handleSelectSkill}
+              />
+            }
+          >
             <TechGlobeCanvas
               nodes={globeNodes}
               edges={meshEdges}
@@ -233,45 +238,88 @@ export const TechUniverseSection: React.FC = () => {
               autoRotate={autoRotate}
               reducedMotion={reducedMotion}
               resetTrigger={resetTrigger}
+              theme={theme}
               onHoverSkill={setHoveredSkill}
               onSelectSkill={handleSelectSkill}
               onDraggingChange={setIsDragging}
               onWebGLUnavailable={handleWebGLUnavailable}
             />
-          )}
+          </GlobeErrorBoundary>
+        ) : (
+          <div
+            aria-hidden="true"
+            className="w-full h-full flex items-center justify-center font-mono-code text-xs text-[#111111]/50 dark:text-[#F4F4F5]/50"
+          >
+            Interactive 3D Skill Sphere
+          </div>
+        )}
 
-          {/* Hover Tooltip (Solid obsidian — no backdrop-filter over WebGL) */}
-          <AnimatePresence>
-            {hoveredSkill &&
-              hoveredSkill.node.id !== selectedSkill?.id &&
-              !isDragging && (
-                <motion.div
-                  key={hoveredSkill.node.id}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 4 }}
-                  transition={{ duration: 0.14 }}
-                  role="tooltip"
-                  className="pointer-events-none absolute z-20 px-3.5 py-2.5 rounded-2xl border border-white/15 shadow-xl max-w-[250px]"
-                  style={{
-                    backgroundColor: 'rgba(17, 17, 20, 0.96)',
-                    left: `clamp(16px, ${Math.round(hoveredSkill.screenX)}px, calc(100% - 262px))`,
-                    top: `clamp(56px, ${Math.round(hoveredSkill.screenY - 74)}px, calc(100% - 140px))`,
-                  }}
-                >
-                  <div className="text-[13px] font-semibold text-[#F5F5F7] truncate">
-                    {hoveredSkill.node.name}
-                  </div>
-                  <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#A1A1A6]">
-                    <span>{hoveredSkill.node.category}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="text-[#2997FF]">Inspect</span>
-                  </div>
-                </motion.div>
-              )}
-          </AnimatePresence>
+        {/* Container-Aligned HUD Layer */}
+        <div className="pointer-events-none absolute inset-0 z-20 max-w-[1200px] mx-auto px-6 sm:px-8">
+          {/* Top-Left Orientation Pill */}
+          <div className="absolute top-5 sm:top-6 left-6 sm:left-8 flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-black/10 dark:border-white/12 bg-white/80 dark:bg-[#0A0A0B]/85 text-[12px] text-[#111111]/85 dark:text-[#F4F4F5]/85 backdrop-blur-md transition-colors duration-300 shadow-[0_4px_14px_rgba(0,0,0,0.05)] dark:shadow-none">
+            <span className="font-semibold text-[#111111] dark:text-[#F4F4F5]">
+              {activeCategory === 'All' ? 'All Disciplines' : activeCategory}
+            </span>
+            <span aria-hidden="true" className="text-black/25 dark:text-white/25 hidden sm:inline">
+              ·
+            </span>
+            <span className="hidden sm:inline font-mono-code text-[11px] font-medium text-[#4A6A00] dark:text-[#C6F432]">
+              {isDragging
+                ? 'Manual orbit'
+                : selectedSkill
+                  ? `Focused on ${selectedSkill.name}`
+                  : reducedMotion
+                    ? 'Reduced motion'
+                    : autoRotate
+                      ? `${filteredNodes.length}/${globeNodes.length} active`
+                      : 'Paused'}
+            </span>
+          </div>
 
-          {/* Accessible Quick-Select Skill Directory */}
+          {/* Top-Right Always-Visible Pause/Reset Icon Pair + Skill Index */}
+          <div className="pointer-events-auto absolute top-5 sm:top-6 right-6 sm:right-8 flex items-center gap-2">
+            {!reducedMotion && !webglUnavailable && (
+              <button
+                type="button"
+                onClick={() => setAutoRotate((prev) => !prev)}
+                aria-label={
+                  autoRotate ? 'Pause globe rotation' : 'Resume globe rotation'
+                }
+                title={autoRotate ? 'Pause rotation' : 'Resume rotation'}
+                className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-black/10 dark:border-white/15 bg-white/85 dark:bg-[#121215]/90 text-[#111111] dark:text-[#F4F4F5] hover:border-[#4A6A00]/60 dark:hover:border-[#C6F432]/60 hover:bg-[#C6F432] dark:hover:bg-[#C6F432] hover:text-[#0A0A0B] dark:hover:text-[#0A0A0B] backdrop-blur-md transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
+              >
+                {autoRotate ? (
+                  <Pause className="w-3.5 h-3.5" aria-hidden="true" />
+                ) : (
+                  <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                )}
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={handleResetView}
+              aria-label="Reset globe view"
+              title="Reset view"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-black/10 dark:border-white/15 bg-white/85 dark:bg-[#121215]/90 text-[#111111] dark:text-[#F4F4F5] hover:border-[#4A6A00]/60 dark:hover:border-[#C6F432]/60 hover:bg-[#C6F432] dark:hover:bg-[#C6F432] hover:text-[#0A0A0B] dark:hover:text-[#0A0A0B] backdrop-blur-md transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIndexOpen((prev) => !prev)}
+              aria-expanded={indexOpen}
+              aria-label="Skill Index — Browse all skills on globe"
+              className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-full text-[12px] font-medium border border-black/10 dark:border-white/15 bg-white/85 dark:bg-[#121215]/90 text-[#111111] dark:text-[#F4F4F5] hover:border-[#4A6A00]/60 dark:hover:border-[#C6F432]/60 backdrop-blur-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
+            >
+              <ListFilter className="w-3.5 h-3.5 text-[#4A6A00] dark:text-[#C6F432]" />
+              <span className="hidden sm:inline">Index</span>
+            </button>
+          </div>
+
+          {/* Skill Directory Drawer */}
           <AnimatePresence>
             {indexOpen && (
               <motion.div
@@ -281,18 +329,17 @@ export const TechUniverseSection: React.FC = () => {
                 transition={{ duration: 0.2, ease: APPLE_EASE }}
                 role="region"
                 aria-label="Globe Skill Directory"
-                className="absolute top-14 right-4 sm:right-6 z-30 w-[calc(100%-2rem)] max-w-xs max-h-[340px] overflow-y-auto rounded-2xl border border-white/15 shadow-2xl p-4"
-                style={{ backgroundColor: 'rgba(17, 17, 20, 0.97)' }}
+                className="pointer-events-auto absolute top-20 right-6 sm:right-8 z-30 w-[calc(100%-3rem)] max-w-xs max-h-[340px] overflow-y-auto rounded-2xl border border-black/10 dark:border-white/15 bg-white/95 dark:bg-[#121215]/95 backdrop-blur-md shadow-2xl p-4"
               >
-                <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
-                  <span className="text-[12px] font-semibold text-[#F5F5F7] tabular-nums">
+                <div className="flex items-center justify-between pb-3 mb-3 border-b border-black/10 dark:border-white/10">
+                  <span className="font-mono-code text-[12px] font-semibold text-[#111111] dark:text-[#F4F4F5] tabular-nums">
                     Locate Technology ({filteredNodes.length})
                   </span>
                   <button
                     type="button"
                     onClick={() => setIndexOpen(false)}
                     aria-label="Close skill index"
-                    className="p-1 rounded-full text-[#A1A1A6] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                    className="p-1 rounded-full text-[#111111]/65 dark:text-[#F4F4F5]/70 hover:text-[#111111] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -307,8 +354,8 @@ export const TechUniverseSection: React.FC = () => {
                         onClick={() => handleSelectSkill(node)}
                         className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors border text-left cursor-pointer ${
                           active
-                            ? 'bg-[#2B4C7E] text-white border-[#2B4C7E]'
-                            : 'bg-white/[0.04] text-[#F5F5F7] border-white/10 hover:border-white/30'
+                            ? 'bg-[#C6F432] text-[#0A0A0B] font-semibold border-[#4A6A00]/40 dark:border-[#C6F432]'
+                            : 'bg-black/[0.03] dark:bg-white/[0.04] text-[#111111] dark:text-[#F4F4F5] border-black/10 dark:border-white/10 hover:border-[#4A6A00]/60 dark:hover:border-[#C6F432]/50'
                         }`}
                       >
                         {node.name}
@@ -320,9 +367,9 @@ export const TechUniverseSection: React.FC = () => {
             )}
           </AnimatePresence>
 
-          {/* Click-to-Inspect Skill Detail Panel */}
+          {/* Skill Detail Panel */}
           <AnimatePresence>
-            {selectedSkill && selectedVisual && (
+            {selectedSkill && (
               <motion.aside
                 key={selectedSkill.id}
                 initial={{ opacity: 0, y: 12 }}
@@ -331,18 +378,14 @@ export const TechUniverseSection: React.FC = () => {
                 transition={{ duration: 0.24, ease: APPLE_EASE }}
                 aria-label={`${selectedSkill.name} details`}
                 data-testid="globe-skill-detail-panel"
-                className="absolute top-14 left-4 right-4 sm:left-6 sm:right-auto sm:w-[348px] z-30 rounded-2xl border border-white/15 shadow-2xl p-5 text-[#F5F5F7]"
-                style={{ backgroundColor: 'rgba(17, 17, 20, 0.96)' }}
+                className="pointer-events-auto absolute top-20 left-6 right-6 sm:right-auto sm:left-8 sm:w-[348px] z-30 rounded-2xl border border-black/10 dark:border-white/15 bg-white/95 dark:bg-[#121215]/95 backdrop-blur-md shadow-2xl p-5 text-[#111111] dark:text-[#F4F4F5]"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div
-                      className="text-[11px] font-semibold"
-                      style={{ color: selectedVisual.badgeText }}
-                    >
+                    <div className="font-mono-code text-[11px] font-semibold text-[#4A6A00] dark:text-[#C6F432] uppercase">
                       {selectedSkill.category}
                     </div>
-                    <h3 className="mt-1 text-xl font-semibold tracking-[-0.02em] text-white leading-snug">
+                    <h3 className="font-display mt-1 text-xl font-bold tracking-[-0.02em] text-[#111111] dark:text-white leading-snug">
                       {selectedSkill.name}
                     </h3>
                   </div>
@@ -351,21 +394,21 @@ export const TechUniverseSection: React.FC = () => {
                     type="button"
                     onClick={() => handleSelectSkill(null)}
                     aria-label="Close skill details"
-                    className="p-1.5 rounded-full text-[#A1A1A6] hover:text-white hover:bg-white/10 transition-colors shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2997FF]"
+                    className="p-1.5 rounded-full text-[#111111]/65 dark:text-[#F4F4F5]/70 hover:text-[#111111] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
 
-                <p className="mt-2.5 text-[12px] text-[#A1A1A6] leading-relaxed">
+                <p className="mt-2.5 text-[12px] text-[#111111]/75 dark:text-[#F4F4F5]/75 leading-relaxed">
                   {selectedSkill.categoryDescription}
                 </p>
 
-                <div className="mt-4 space-y-2.5 pt-3.5 border-t border-white/10 text-[12px]">
+                <div className="mt-4 space-y-2.5 pt-3.5 border-t border-black/10 dark:border-white/10 text-[12px]">
                   {selectedSkill.level && (
                     <div>
-                      <span className="text-[#86868B]">Highlight: </span>
-                      <span className="font-medium text-[#F5F5F7]">
+                      <span className="text-[#111111]/60 dark:text-[#F4F4F5]/60">Focus: </span>
+                      <span className="font-medium text-[#111111] dark:text-[#F4F4F5]">
                         {selectedSkill.level}
                       </span>
                     </div>
@@ -373,16 +416,16 @@ export const TechUniverseSection: React.FC = () => {
 
                   {selectedSkill.inProjects.length > 0 && (
                     <div>
-                      <span className="text-[#86868B]">Applied in: </span>
-                      <span className="font-medium text-[#F5F5F7]">
+                      <span className="text-[#111111]/60 dark:text-[#F4F4F5]/60">Applied in: </span>
+                      <span className="font-medium text-[#111111] dark:text-[#F4F4F5]">
                         {selectedSkill.inProjects.join(' · ')}
                       </span>
                     </div>
                   )}
 
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#86868B]">Coordinates</span>
-                    <span className="font-mono-code tabular-nums text-[11px] text-[#D2D2D7]">
+                    <span className="text-[#111111]/60 dark:text-[#F4F4F5]/60">Coordinates</span>
+                    <span className="font-mono-code tabular-nums text-[11px] text-[#111111]/85 dark:text-[#F4F4F5]/85">
                       {formatSphericalCoords(
                         selectedSkill.latDeg,
                         selectedSkill.lonDeg
@@ -392,7 +435,7 @@ export const TechUniverseSection: React.FC = () => {
 
                   {connectedNeighbors.length > 0 && (
                     <div className="pt-2">
-                      <div className="text-[11px] text-[#86868B] mb-2">
+                      <div className="text-[11px] text-[#111111]/60 dark:text-[#F4F4F5]/60 mb-2">
                         Connected nodes
                       </div>
                       <div className="flex flex-wrap gap-1.5">
@@ -401,7 +444,7 @@ export const TechUniverseSection: React.FC = () => {
                             key={peer.id}
                             type="button"
                             onClick={() => handleSelectSkill(peer)}
-                            className="px-2.5 py-1 rounded-full text-[11px] font-medium text-[#F5F5F7] bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 transition-colors cursor-pointer"
+                            className="px-2.5 py-1 rounded-full text-[11px] font-medium text-[#111111] dark:text-[#F4F4F5] bg-black/[0.04] dark:bg-white/[0.06] hover:bg-[#C6F432] dark:hover:bg-[#C6F432] hover:text-[#0A0A0B] dark:hover:text-[#0A0A0B] border border-black/10 dark:border-white/10 transition-colors cursor-pointer"
                           >
                             {peer.shortLabel}
                           </button>
@@ -411,130 +454,55 @@ export const TechUniverseSection: React.FC = () => {
                   )}
                 </div>
 
-                <div className="mt-5 pt-3.5 border-t border-white/10 flex items-center justify-between gap-3">
+                <div className="mt-5 pt-3.5 border-t border-black/10 dark:border-white/10 flex items-center justify-between gap-3">
                   <button
                     type="button"
                     onClick={() => handleSelectSkill(null)}
-                    className="px-4 py-1.5 rounded-full text-[12px] font-medium text-white bg-[#2B4C7E] hover:bg-[#1E3A8A] transition-colors cursor-pointer whitespace-nowrap"
+                    className="px-4 py-1.5 rounded-full text-[12px] font-semibold text-[#0A0A0B] bg-[#C6F432] hover:bg-[#d5f85f] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     Back to Globe
                   </button>
-                  <span className="text-[11px] text-[#86868B]">Esc to close</span>
+                  <span className="font-mono-code text-[11px] text-[#111111]/55 dark:text-[#F4F4F5]/55">
+                    Esc to close
+                  </span>
                 </div>
               </motion.aside>
             )}
           </AnimatePresence>
-
-          {/* Unified Collapsible Bottom Control Dock (Zero central viewport occlusion) */}
-          <div className="absolute bottom-4 sm:bottom-5 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-1.5rem)] max-w-[980px] flex flex-col items-center pointer-events-none">
-            <button
-              type="button"
-              onClick={() => setDockExpanded((prev) => !prev)}
-              aria-expanded={dockExpanded}
-              className="pointer-events-auto inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-xl border border-b-0 border-white/15 text-[11px] font-medium text-[#A1A1A6] hover:text-white transition-colors whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2997FF]"
-              style={{ backgroundColor: 'rgba(17, 17, 20, 0.94)' }}
-            >
-              {dockExpanded ? (
-                <>
-                  <ChevronDown className="w-3.5 h-3.5" />
-                  <span>Hide Controls</span>
-                </>
-              ) : (
-                <>
-                  <ChevronUp className="w-3.5 h-3.5" />
-                  <span>Show Controls</span>
-                </>
-              )}
-            </button>
-
-            <AnimatePresence initial={false}>
-              {dockExpanded && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 10 }}
-                  transition={{ duration: 0.18, ease: APPLE_EASE }}
-                  className="pointer-events-auto w-full rounded-2xl border border-white/15 shadow-2xl px-3 py-2 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2"
-                  style={{ backgroundColor: 'rgba(17, 17, 20, 0.94)' }}
-                >
-                  {/* Category Filter Controls */}
-                  <div
-                    role="group"
-                    aria-label="Filter globe skills by category"
-                    className="flex items-center gap-1 overflow-x-auto pb-0.5 lg:pb-0 no-scrollbar"
-                  >
-                    {CATEGORY_TABS.map((tab) => {
-                      const isActive = activeCategory === tab.id;
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          onClick={() => {
-                            setActiveCategory(tab.id);
-                            if (
-                              selectedSkill &&
-                              tab.id !== 'All' &&
-                              selectedSkill.category !== tab.id
-                            ) {
-                              setSelectedSkill(null);
-                            }
-                          }}
-                          aria-pressed={isActive}
-                          className={`px-3 py-1.5 rounded-full text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2997FF] ${
-                            isActive
-                              ? 'bg-[#2B4C7E] text-white'
-                              : 'text-[#A1A1A6] hover:text-white hover:bg-white/[0.08]'
-                          }`}
-                        >
-                          {tab.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Playback & Reset Controls */}
-                  <div className="flex items-center justify-end gap-1.5 shrink-0 lg:border-l lg:border-white/10 lg:pl-2.5">
-                    {!reducedMotion && !webglUnavailable && (
-                      <button
-                        type="button"
-                        onClick={() => setAutoRotate((prev) => !prev)}
-                        aria-label={
-                          autoRotate
-                            ? 'Pause globe rotation'
-                            : 'Resume globe rotation'
-                        }
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium text-[#F5F5F7] hover:bg-white/[0.1] border border-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2997FF]"
-                      >
-                        {autoRotate ? (
-                          <>
-                            <Pause className="w-3 h-3" />
-                            <span>Pause</span>
-                          </>
-                        ) : (
-                          <>
-                            <Play className="w-3 h-3" />
-                            <span>Rotate</span>
-                          </>
-                        )}
-                      </button>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={handleResetView}
-                      aria-label="Reset globe view"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium text-[#F5F5F7] hover:bg-white/[0.1] border border-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2997FF]"
-                    >
-                      <RotateCcw className="w-3 h-3" />
-                      <span>Reset</span>
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
         </div>
+
+        {/* Hover Tooltip */}
+        <AnimatePresence>
+          {hoveredSkill &&
+            hoveredSkill.node.id !== selectedSkill?.id &&
+            !isDragging && (
+              <motion.div
+                key={hoveredSkill.node.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 4 }}
+                transition={{ duration: 0.14 }}
+                role="tooltip"
+                className="pointer-events-none absolute z-30 px-3.5 py-2.5 rounded-2xl border border-black/10 dark:border-white/15 bg-white/95 dark:bg-[#121215]/95 backdrop-blur-md shadow-xl max-w-[250px]"
+                style={{
+                  left: `clamp(16px, ${Math.round(hoveredSkill.screenX - 88)}px, calc(100% - 262px))`,
+                  top: `clamp(72px, ${Math.round(hoveredSkill.screenY - 102)}px, calc(100% - 140px))`,
+                }}
+              >
+                <div className="text-[13px] font-semibold text-[#111111] dark:text-[#F4F4F5] truncate">
+                  {hoveredSkill.node.name}
+                </div>
+                <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#111111]/70 dark:text-[#F4F4F5]/75">
+                  <span>{hoveredSkill.node.category}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="text-[#4A6A00] dark:text-[#C6F432] font-medium">
+                    Inspect
+                  </span>
+                </div>
+              </motion.div>
+            )}
+        </AnimatePresence>
       </div>
-    </section>
+    </div>
   );
 };

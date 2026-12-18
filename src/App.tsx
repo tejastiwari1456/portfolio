@@ -3,26 +3,58 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { MotionConfig, motion, AnimatePresence } from 'motion/react';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
+import { StackMarquee } from './components/StackMarquee';
 import { About } from './components/About';
 import { Skills } from './components/Skills';
-import { TechUniverseSection } from './components/TechUniverseSection';
 import { Projects } from './components/Projects';
 import { Achievements } from './components/Achievements';
 import { Education } from './components/Education';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
-import { ResumeModal } from './components/ResumeModal';
 import { ArrowUp } from 'lucide-react';
-import { APPLE_EASE } from './components/motion/MotionWrappers';
+import { APPLE_EASE, CursorSpotlight } from './components/motion/MotionWrappers';
+import { CustomCursor } from './components/motion/CustomCursor';
+import { PageLoadReveal } from './components/motion/PageLoadReveal';
+
+const LazyResumeModal = lazy(() =>
+  import('./components/ResumeModal').then((m) => ({
+    default: m.ResumeModal,
+  }))
+);
+
+export type ThemeMode = 'dark' | 'light';
 
 export default function App() {
   const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    if (typeof window === 'undefined') return 'dark';
+    try {
+      const saved = localStorage.getItem('portfolio_theme');
+      return saved === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem('portfolio_theme', theme);
+    } catch {
+      // ignore storage failure
+    }
+  }, [theme]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -36,38 +68,53 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-white text-[#1D1D1F] selection:bg-[#0071E3]/15 selection:text-[#1D1D1F] relative">
+      <div className="min-h-screen bg-[#F7F7F5] dark:bg-[#0A0A0B] text-[#0A0A0B] dark:text-[#F4F4F5] relative transition-colors duration-300">
+        {/* Fast Page-Load Name Reveal (< 1.2s) */}
+        <PageLoadReveal />
+
+        {/* Subtle Global Cursor-Follow Spotlight & Accent Ring */}
+        <CursorSpotlight />
+        <CustomCursor />
+
         {/* Accessible Skip Link */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-[120] px-4 py-2.5 bg-[#0071E3] text-white rounded-full shadow-lg font-medium text-xs focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0071E3] transition-all"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-[120] px-4 py-2.5 bg-[#C6F432] text-[#0A0A0B] rounded-full shadow-lg font-semibold text-xs focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#C6F432] transition-all"
         >
           Skip to main content
         </a>
 
-        {/* Minimal 2px Reading Progress Hairline */}
+        {/* Minimal 2px Electric Lime Scroll Hairline */}
         <ScrollProgressBar />
 
-        {/* Apple-Inspired Minimalist Top Navigation */}
-        <Navbar onOpenResume={() => setIsResumeModalOpen(true)} />
+        {/* Top Navigation with Dark/Light Mode Toggle */}
+        <Navbar
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onOpenResume={() => setIsResumeModalOpen(true)}
+        />
 
         {/* Continuous Scroll-Storytelling Main Content */}
         <main id="main-content">
           {/* Chapter 0: Hero Introduction */}
-          <Hero onOpenResume={() => setIsResumeModalOpen(true)} />
+          <Hero />
+
+          {/* Outlined Engineering Stack Marquee */}
+          <StackMarquee />
 
           {/* Chapter 1: About & Engineering Philosophy */}
           <About />
 
-          {/* Chapter 2: Technical Arsenal */}
+          {/* Chapter 2: Technical Arsenal & Interactive 3D Galaxy */}
           <Skills />
 
-          {/* Chapter 3: Interactive 3D Technology Universe (Dark Pro Stage) */}
-          <TechUniverseSection />
-
-          {/* Chapter 4: Featured Product Showcases & Project Wallet */}
+          {/* Chapter 4: Featured Product Showcases & Interactive Builds */}
           <Projects />
 
           {/* Chapter 5: Achievements & Verified Credentials */}
@@ -84,10 +131,14 @@ export default function App() {
         <Footer />
 
         {/* Interactive Resume Modal */}
-        <ResumeModal
-          isOpen={isResumeModalOpen}
-          onClose={() => setIsResumeModalOpen(false)}
-        />
+        {isResumeModalOpen && (
+          <Suspense fallback={null}>
+            <LazyResumeModal
+              isOpen={isResumeModalOpen}
+              onClose={() => setIsResumeModalOpen(false)}
+            />
+          </Suspense>
+        )}
 
         {/* Subtle Floating Back-to-Top Button */}
         <AnimatePresence>
@@ -99,7 +150,7 @@ export default function App() {
               exit={{ opacity: 0, scale: 0.9, y: 8 }}
               transition={{ duration: 0.2, ease: APPLE_EASE }}
               onClick={scrollToTop}
-              className="fixed bottom-6 right-6 z-40 w-11 h-11 flex items-center justify-center bg-[#1D1D1F]/90 hover:bg-[#000000] text-white border border-white/10 shadow-lg shadow-black/15 rounded-full backdrop-blur-md transition-transform hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] cursor-pointer"
+              className="fixed bottom-6 right-6 z-40 w-11 h-11 flex items-center justify-center bg-[#0A0A0B] dark:bg-[#18181C] hover:bg-[#C6F432] text-[#F4F4F5] hover:text-[#0A0A0B] border border-black/15 dark:border-white/15 shadow-lg rounded-full backdrop-blur-md transition-colors hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432] cursor-pointer"
               aria-label="Scroll back to top"
               title="Back to top"
             >

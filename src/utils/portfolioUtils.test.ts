@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   validateContactForm,
+  submitContactForm,
   generateMailtoLink,
   generateGmailWebLink,
   generateFormattedMessage,
@@ -196,7 +197,7 @@ test('portfolioData includes updated resume PDF and newly added AI/ML certificat
     oracleAiCert.verificationUrl,
     'https://catalog-education.oracle.com/ords/certview/sharebadge_m?id=BCAD53626DBF0B1050E0B97AB957B7E2E77BEDE21D84F204A635B5632FF99C09'
   );
-  assert.equal(oracleAiCert.assetUrl, '/assets/aistudio/ociai_certificate_02cb0f84.jpeg');
+  assert.equal(oracleAiCert.assetUrl, '/assets/aistudio/ociai_certificate_02cb0f84.webp');
   assert.equal(oracleAiCert.assetType, 'image');
 });
 
@@ -235,4 +236,67 @@ test('DOMAIN_BACKDROP_CONCEPTS defines distinct SWE, ML, and AI backdrop concept
   assert.equal(handshake.domain, 'Software Engineering');
 });
 
+test('submitContactForm blocks invalid payloads before making network calls', async () => {
+  let called = false;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async () => {
+    called = true;
+    return new Response('{}', { status: 200 });
+  }) as typeof fetch;
+
+  try {
+    const res = await submitContactForm({
+      name: 'A',
+      email: 'invalid',
+      subject: 'Hi',
+      message: 'short',
+    });
+    assert.equal(res.success, false);
+    assert.equal(called, false);
+    assert.ok(res.errors?.name);
+    assert.ok(res.errors?.email);
+    assert.ok(res.errors?.subject);
+    assert.ok(res.errors?.message);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('submitContactForm sends valid data to /api/contact and returns server confirmation', async () => {
+  let capturedUrl = '';
+  let capturedMethod = '';
+  let capturedBody = '';
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    capturedUrl = String(input);
+    capturedMethod = init?.method || 'GET';
+    capturedBody = String(init?.body || '');
+    return new Response(
+      JSON.stringify({
+        success: true,
+        delivery: 'recorded',
+        message: 'Message delivered.',
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } }
+    );
+  }) as typeof fetch;
+
+  try {
+    const res = await submitContactForm({
+      name: 'Alex Rivera',
+      email: 'alex@company.com',
+      subject: 'SDE 2026 Internship',
+      message: 'We would love to invite you for an interview next week.',
+    });
+    assert.equal(res.success, true);
+    assert.equal(res.delivery, 'recorded');
+    assert.equal(capturedUrl, '/api/contact');
+    assert.equal(capturedMethod, 'POST');
+    const parsed = JSON.parse(capturedBody) as Record<string, string>;
+    assert.equal(parsed.name, 'Alex Rivera');
+    assert.equal(parsed.email, 'alex@company.com');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
 

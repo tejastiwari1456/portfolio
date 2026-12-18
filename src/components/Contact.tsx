@@ -1,12 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { PORTFOLIO_DATA } from '../data/portfolioData';
 import {
   validateContactForm,
-  generateMailtoLink,
-  generateGmailWebLink,
-  generateFormattedMessage,
-  submitDirectMessage,
+  submitContactForm,
   ContactFormData,
   ValidationErrors,
 } from '../utils/portfolioUtils';
@@ -16,21 +13,50 @@ import {
   Check,
   ArrowUpRight,
   AlertCircle,
-  ExternalLink,
-  Settings,
-  Key,
   CheckCircle2,
   RefreshCw,
   X,
   Download,
   FileText,
   Send,
+  Github,
+  Linkedin,
+  Code2,
+  Terminal,
+  Phone,
 } from 'lucide-react';
-import { APPLE_EASE, Reveal } from './motion/MotionWrappers';
+import { APPLE_EASE, Reveal, MagneticButton } from './motion/MotionWrappers';
 import { SectionDomainMotion } from './SectionDomainMotion';
 
 interface ContactProps {
   onOpenResume: () => void;
+}
+
+function copyTextSafely(text: string): Promise<void> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    return navigator.clipboard.writeText(text).catch(() => {
+      fallbackExecCopy(text);
+    });
+  }
+  fallbackExecCopy(text);
+  return Promise.resolve();
+}
+
+function fallbackExecCopy(text: string) {
+  if (typeof document === 'undefined') return;
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  try {
+    document.execCommand('copy');
+  } catch {
+    // Ignore clipboard fallback failures in restricted contexts
+  }
+  document.body.removeChild(textarea);
 }
 
 export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
@@ -46,49 +72,44 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedPhone, setCopiedPhone] = useState(false);
-  const [copiedDraft, setCopiedDraft] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submissionFeedback, setSubmissionFeedback] = useState<{
-    type: 'success' | 'info' | 'error';
-    title: string;
-    description: string;
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submittedSummary, setSubmittedSummary] = useState<{
+    name: string;
+    email: string;
+    subject: string;
   } | null>(null);
 
-  const [accessKey, setAccessKey] = useState<string>('');
-  const [tempKeyInput, setTempKeyInput] = useState<string>('');
-  const [isSetupModalOpen, setIsSetupModalOpen] = useState(false);
-  const [keySavedToast, setKeySavedToast] = useState(false);
+  const emailToastTimerRef = useRef<number | null>(null);
+  const phoneToastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const envKey =
-      (
-        import.meta as unknown as {
-          env?: { VITE_WEB3FORMS_ACCESS_KEY?: string };
-        }
-      ).env?.VITE_WEB3FORMS_ACCESS_KEY || '';
-    const storedKey =
-      localStorage.getItem('portfolio_contact_key') || envKey || '';
-    setAccessKey(storedKey);
-    setTempKeyInput(storedKey);
+    return () => {
+      if (emailToastTimerRef.current) window.clearTimeout(emailToastTimerRef.current);
+      if (phoneToastTimerRef.current) window.clearTimeout(phoneToastTimerRef.current);
+    };
   }, []);
 
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText(personal.contactEmail);
+  const handleCopyEmail = async () => {
+    await copyTextSafely(personal.contactEmail);
     setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 2500);
+    if (emailToastTimerRef.current) {
+      window.clearTimeout(emailToastTimerRef.current);
+    }
+    emailToastTimerRef.current = window.setTimeout(() => {
+      setCopiedEmail(false);
+    }, 2600);
   };
 
-  const handleCopyPhone = () => {
-    navigator.clipboard.writeText(personal.phone);
+  const handleCopyPhone = async () => {
+    await copyTextSafely(personal.phone);
     setCopiedPhone(true);
-    setTimeout(() => setCopiedPhone(false), 2500);
-  };
-
-  const handleCopyDraft = () => {
-    const formatted = generateFormattedMessage(personal.contactEmail, formData);
-    navigator.clipboard.writeText(formatted);
-    setCopiedDraft(true);
-    setTimeout(() => setCopiedDraft(false), 2500);
+    if (phoneToastTimerRef.current) {
+      window.clearTimeout(phoneToastTimerRef.current);
+    }
+    phoneToastTimerRef.current = window.setTimeout(() => {
+      setCopiedPhone(false);
+    }, 2400);
   };
 
   const handleChange = (
@@ -99,23 +120,9 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
     if (errors[name as keyof ValidationErrors]) {
       setErrors((prev) => ({ ...prev, [name]: undefined }));
     }
-  };
-
-  const handleSaveAccessKey = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanKey = tempKeyInput.trim();
-    if (cleanKey) {
-      localStorage.setItem('portfolio_contact_key', cleanKey);
-      setAccessKey(cleanKey);
-    } else {
-      localStorage.removeItem('portfolio_contact_key');
-      setAccessKey('');
+    if (submitError) {
+      setSubmitError(null);
     }
-    setKeySavedToast(true);
-    setTimeout(() => {
-      setKeySavedToast(false);
-      setIsSetupModalOpen(false);
-    }, 1200);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -127,628 +134,513 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
       return;
     }
 
-    if (accessKey) {
-      setIsSubmitting(true);
-      setSubmissionFeedback(null);
+    setIsSubmitting(true);
+    setSubmitError(null);
 
-      const result = await submitDirectMessage(
-        personal.contactEmail,
-        formData,
-        accessKey
-      );
-      setIsSubmitting(false);
+    const formspreeEndpoint =
+      (
+        import.meta as unknown as {
+          env?: { VITE_FORMSPREE_ENDPOINT?: string };
+        }
+      ).env?.VITE_FORMSPREE_ENDPOINT || '';
 
-      if (result.success) {
-        setSubmissionFeedback({
-          type: 'success',
-          title: 'Message Delivered Directly to Tejas',
-          description: `Your message has been sent directly to ${personal.contactEmail}. Tejas will reply to ${formData.email}.`,
-        });
-        setFormData({ name: '', email: '', subject: '', message: '' });
-      } else {
-        setSubmissionFeedback({
-          type: 'error',
-          title: 'Direct delivery encountered an issue',
-          description: `${result.message} You can also send using the Gmail or default email options below.`,
-        });
+    const submittedSnapshot = {
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      subject: formData.subject.trim(),
+    };
+
+    const result = await submitContactForm(formData, {
+      formspreeEndpoint,
+    });
+
+    setIsSubmitting(false);
+
+    if (result.success) {
+      setSubmittedSummary(submittedSnapshot);
+      setFormData({ name: '', email: '', subject: '', message: '' });
+      setErrors({});
+    } else {
+      if (result.errors) {
+        setErrors(result.errors);
       }
-      return;
+      setSubmitError(result.message);
     }
-
-    handleOpenGmail();
   };
 
-  const handleOpenGmail = () => {
-    const validation = validateContactForm(formData);
-    if (!validation.isValid) {
-      setErrors(validation.errors);
-      return;
-    }
-
-    const gmailUrl = generateGmailWebLink(personal.contactEmail, formData);
-    const link = document.createElement('a');
-    link.href = gmailUrl;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    setSubmissionFeedback({
-      type: 'info',
-      title: 'Gmail Web Compose Opened',
-      description: `Your message draft to ${personal.contactEmail} is ready in Gmail. Click "Send" in your Gmail tab to deliver it.`,
-    });
+  const handleResetForm = () => {
+    setSubmittedSummary(null);
+    setSubmitError(null);
+    setErrors({});
   };
 
-  const handleOpenMailto = () => {
-    const validation = validateContactForm(formData);
-    if (!validation.isValid) {
-      setErrors(validation.errors);
-      return;
-    }
-
-    const mailtoUrl = generateMailtoLink(personal.contactEmail, formData);
-    window.location.href = mailtoUrl;
-
-    setSubmissionFeedback({
-      type: 'info',
-      title: 'Default Mail App Opened',
-      description: `Your message draft to ${personal.contactEmail} has been opened in your default email client.`,
-    });
-  };
+  const socialProfiles = [
+    {
+      name: 'GitHub',
+      handle: '@tejastiwari1456',
+      href: personal.githubUrl,
+      icon: Github,
+    },
+    {
+      name: 'LinkedIn',
+      handle: 'tejastiwari1226',
+      href: personal.linkedinUrl,
+      icon: Linkedin,
+    },
+    {
+      name: 'LeetCode',
+      handle: 'tejas_tiwari_1456',
+      href: personal.leetcodeUrl,
+      icon: Code2,
+    },
+    {
+      name: 'HackerRank',
+      handle: 'Verified Badges',
+      href: personal.hackerrankUrl,
+      icon: Terminal,
+    },
+  ];
 
   return (
     <section
       id="contact"
-      className="py-24 md:py-36 bg-[#F5F5F7] border-t border-black/[0.06] relative overflow-hidden"
+      className="py-20 md:py-[112px] bg-[#F7F7F5] dark:bg-[#0D0D10] border-t border-black/[0.08] dark:border-white/[0.08] relative overflow-hidden transition-colors duration-300"
     >
       <SectionDomainMotion variant="socket-handshake" />
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 relative z-10">
-        {/* Monumental Closing Headline */}
-        <Reveal className="max-w-3xl mb-16">
-          <p className="text-[13px] font-semibold text-[#0071E3] mb-3">
+
+      <div className="max-w-[1200px] mx-auto px-6 sm:px-8 relative z-10">
+        {/* Big CTA Heading */}
+        <Reveal className="max-w-4xl mb-10 md:mb-12">
+          <p className="font-mono-code text-[12px] font-medium tracking-[0.04em] text-[#3D5A00] dark:text-[#C6F432] mb-4">
             06. Contact
           </p>
           <h2
-            className="text-4xl sm:text-5xl lg:text-[58px] font-bold tracking-[-0.04em] leading-[1.06] text-[#1D1D1F]"
+            className="font-display text-4xl sm:text-6xl lg:text-[72px] font-bold tracking-[-0.04em] leading-[1.02] text-[#0A0A0B] dark:text-[#F4F4F5]"
             style={{ textWrap: 'balance' }}
           >
-            Let&apos;s build something meaningful together.
+            Let&apos;s build something together.
           </h2>
-          <p className="mt-5 text-base sm:text-lg text-[#6E6E73] leading-relaxed max-w-2xl">
-            Actively seeking software engineering and full-stack internship
-            opportunities. Whether you have an open role, a project to discuss,
-            or simply want to connect — I&apos;d love to hear from you.
-          </p>
         </Reveal>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
-          {/* Left Column: Direct Contact Details & Social Directory */}
-          <div className="lg:col-span-5 space-y-10">
-            <Reveal delay={0.08} className="divide-y divide-black/[0.08] border-y border-black/[0.08]">
-              {/* Email Row */}
-              <div className="py-5 flex items-center justify-between gap-4">
-                <div className="min-w-0">
-                  <span className="block text-[12px] font-semibold text-[#6E6E73]">Email</span>
-                  <a
-                    href={`mailto:${personal.contactEmail}`}
-                    className="mt-0.5 block text-[15px] font-mono-code font-medium text-[#1D1D1F] hover:text-[#0071E3] transition-colors truncate"
-                  >
-                    {personal.contactEmail}
-                  </a>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[12px] font-medium text-[#1D1D1F] bg-white hover:bg-[#EBEBF0] border border-black/[0.08] rounded-full transition-colors shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F]"
-                  aria-label="Copy email address"
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Left Column: Availability Status, Click-to-Copy Email CTA, Social Icons */}
+          <div className="lg:col-span-5 space-y-6">
+            {/* Live Availability Indicator */}
+            <Reveal delay={0.05}>
+              <div className="p-5 rounded-2xl bg-white dark:bg-[#121215] border border-black/[0.08] dark:border-white/[0.09] flex items-start gap-3.5">
+                <span
+                  className="relative flex h-2.5 w-2.5 mt-1.5 shrink-0"
+                  aria-hidden="true"
                 >
-                  {copiedEmail ? (
-                    <Check className="w-3.5 h-3.5 text-[#0071E3]" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5 text-[#6E6E73]" />
-                  )}
-                  <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
-                </button>
-              </div>
-
-              {/* Phone Row */}
-              <div className="py-5 flex items-center justify-between gap-4">
-                <div className="min-w-0">
-                  <span className="block text-[12px] font-semibold text-[#6E6E73]">Phone</span>
-                  <a
-                    href={`tel:${personal.phone.replace(/\s+/g, '')}`}
-                    className="mt-0.5 block text-[15px] font-mono-code font-medium text-[#1D1D1F] hover:text-[#0071E3] transition-colors tabular-nums"
-                  >
-                    {personal.phone}
-                  </a>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleCopyPhone}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[12px] font-medium text-[#1D1D1F] bg-white hover:bg-[#EBEBF0] border border-black/[0.08] rounded-full transition-colors shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F]"
-                  aria-label="Copy phone number"
-                >
-                  {copiedPhone ? (
-                    <Check className="w-3.5 h-3.5 text-[#0071E3]" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5 text-[#6E6E73]" />
-                  )}
-                  <span>{copiedPhone ? 'Copied' : 'Copy'}</span>
-                </button>
-              </div>
-
-              {/* Location & Availability */}
-              <div className="py-5">
-                <span className="block text-[12px] font-semibold text-[#6E6E73]">
-                  Availability
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
                 </span>
-                <p className="mt-1 text-[14px] text-[#1D1D1F] leading-relaxed">
-                  Available for immediate remote or on-site SDE, Java backend,
-                  and full-stack internships · {personal.location}
-                </p>
+                <div>
+                  <p className="text-[15px] font-semibold tracking-[-0.01em] text-[#0A0A0B] dark:text-[#F4F4F5]">
+                    Open to SDE / Full-Stack internships — 2026
+                  </p>
+                  <p className="mt-1 text-[13px] text-[#0A0A0B]/70 dark:text-[#F4F4F5]/70">
+                    {personal.location} · Remote or on-site roles
+                  </p>
+                </div>
               </div>
             </Reveal>
 
-            {/* Social Profiles & Resume Actions */}
-            <Reveal delay={0.14} className="space-y-5">
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-[14px] font-medium text-[#1D1D1F]">
-                <a
-                  href={personal.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-[#0071E3] transition-colors"
+            {/* Primary Click-to-Copy Email CTA Button + Toast */}
+            <Reveal delay={0.1}>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  aria-label={`Copy email address ${personal.contactEmail}`}
+                  className="group w-full text-left p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#121215] border border-black/[0.08] dark:border-white/[0.09] hover:border-[#3D5A00]/45 dark:hover:border-[#C6F432]/50 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
                 >
-                  <span>GitHub</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-[#86868B]" />
-                </a>
-                <a
-                  href={personal.linkedinUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-[#0071E3] transition-colors"
-                >
-                  <span>LinkedIn</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-[#86868B]" />
-                </a>
-                <a
-                  href={personal.leetcodeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-[#0071E3] transition-colors"
-                >
-                  <span>LeetCode</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-[#86868B]" />
-                </a>
-                <a
-                  href={personal.hackerrankUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-[#0071E3] transition-colors"
-                >
-                  <span>HackerRank</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-[#86868B]" />
-                </a>
-              </div>
+                  <div className="flex items-center justify-between gap-3 mb-3">
+                    <div className="inline-flex items-center gap-2.5">
+                      <span className="w-9 h-9 rounded-xl bg-[#C6F432]/25 dark:bg-[#C6F432]/15 text-[#3D5A00] dark:text-[#C6F432] flex items-center justify-center shrink-0">
+                        <Mail className="w-4 h-4" />
+                      </span>
+                      <span className="font-mono-code text-[11px] uppercase tracking-wider font-medium text-[#0A0A0B]/65 dark:text-[#F4F4F5]/65">
+                        Direct Email · Click to copy
+                      </span>
+                    </div>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-medium bg-[#F7F7F5] dark:bg-[#18181C] text-[#0A0A0B] dark:text-[#F4F4F5] border border-black/[0.08] dark:border-white/[0.08] group-hover:border-[#3D5A00]/30 dark:group-hover:border-[#C6F432]/40 transition-colors shrink-0">
+                      {copiedEmail ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-[#3D5A00] dark:text-[#C6F432]" />
+                          <span className="text-[#3D5A00] dark:text-[#C6F432] font-semibold">
+                            Copied!
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5 opacity-65" />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </span>
+                  </div>
+
+                  <p className="font-mono-code text-[15px] sm:text-[17px] font-semibold text-[#0A0A0B] dark:text-[#F4F4F5] group-hover:text-[#3D5A00] dark:group-hover:text-[#C6F432] transition-colors truncate">
+                    {personal.contactEmail}
+                  </p>
+                </button>
+
+                {/* Live "Copied!" Toast Notification */}
+                <AnimatePresence>
+                  {copiedEmail && (
+                    <motion.div
+                      role="status"
+                      aria-live="polite"
+                      initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                      transition={{ duration: 0.18, ease: APPLE_EASE }}
+                      className="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0A0A0B] dark:bg-[#C6F432] text-[#F4F4F5] dark:text-[#0A0A0B] text-[12px] font-semibold shadow-lg"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#C6F432] dark:text-[#0A0A0B] shrink-0" />
+                      <span>Copied! {personal.contactEmail} is ready to paste.</span>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </Reveal>
+
+            {/* Social Icons Grid */}
+            <Reveal delay={0.14}>
+              <div>
+                <p className="font-mono-code text-[11px] uppercase tracking-wider font-medium text-[#0A0A0B]/60 dark:text-[#F4F4F5]/60 mb-3">
+                  Connect elsewhere
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {socialProfiles.map((profile) => {
+                    const Icon = profile.icon;
+                    return (
+                      <a
+                        key={profile.name}
+                        href={profile.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${profile.name} profile`}
+                        className="group flex items-center justify-between gap-2.5 p-3.5 rounded-2xl bg-white dark:bg-[#121215] border border-black/[0.08] dark:border-white/[0.09] hover:border-[#3D5A00]/40 dark:hover:border-[#C6F432]/45 hover:-translate-y-0.5 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="w-8 h-8 rounded-xl bg-[#F7F7F5] dark:bg-[#18181C] text-[#0A0A0B] dark:text-[#F4F4F5] group-hover:bg-[#C6F432] group-hover:text-[#0A0A0B] flex items-center justify-center transition-colors shrink-0">
+                            <Icon className="w-4 h-4" />
+                          </span>
+                          <div className="min-w-0">
+                            <span className="block text-[13px] font-semibold text-[#0A0A0B] dark:text-[#F4F4F5] truncate">
+                              {profile.name}
+                            </span>
+                            <span className="block text-[11px] font-mono-code text-[#0A0A0B]/60 dark:text-[#F4F4F5]/60 truncate">
+                              {profile.handle}
+                            </span>
+                          </div>
+                        </div>
+                        <ArrowUpRight className="w-3.5 h-3.5 text-[#0A0A0B]/45 dark:text-[#F4F4F5]/45 group-hover:text-[#3D5A00] dark:group-hover:text-[#C6F432] shrink-0 transition-colors" />
+                      </a>
+                    );
+                  })}
+                </div>
+              </div>
+            </Reveal>
+
+            {/* Phone + Resume Utility Strip */}
+            <Reveal delay={0.18}>
+              <div className="pt-2 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleCopyPhone}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 text-[12px] font-mono-code font-medium text-[#0A0A0B] dark:text-[#F4F4F5] bg-white dark:bg-[#121215] hover:border-[#3D5A00]/40 dark:hover:border-[#C6F432]/40 border border-black/[0.08] dark:border-white/[0.1] rounded-full transition-colors cursor-pointer whitespace-nowrap"
+                  aria-label={`Copy phone number ${personal.phone}`}
+                >
+                  {copiedPhone ? (
+                    <Check className="w-3.5 h-3.5 text-[#3D5A00] dark:text-[#C6F432]" />
+                  ) : (
+                    <Phone className="w-3.5 h-3.5 opacity-65" />
+                  )}
+                  <span>{copiedPhone ? 'Copied phone!' : personal.phone}</span>
+                </button>
+
                 <button
                   type="button"
                   onClick={onOpenResume}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-medium text-[#1D1D1F] bg-white hover:bg-[#EBEBF0] border border-black/[0.1] rounded-full transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 text-[13px] font-medium text-[#0A0A0B] dark:text-[#F4F4F5] bg-white dark:bg-[#121215] hover:bg-black/[0.05] dark:hover:bg-white/[0.08] border border-black/[0.08] dark:border-white/[0.1] rounded-full transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <FileText className="w-3.5 h-3.5 text-[#6E6E73]" />
+                  <FileText className="w-3.5 h-3.5 opacity-70" />
                   <span>View Resume</span>
                 </button>
 
-                <a
-                  href={personal.resumeUrl}
-                  download={personal.resumeFileName}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-medium text-white bg-[#1D1D1F] hover:bg-black rounded-full shadow-xs transition-colors whitespace-nowrap"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Download PDF</span>
-                </a>
+                <MagneticButton>
+                  <a
+                    href={personal.resumeUrl}
+                    download={personal.resumeFileName}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-semibold text-[#0A0A0B] bg-[#C6F432] hover:bg-[#d5f85f] rounded-full transition-colors whitespace-nowrap"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Download PDF</span>
+                  </a>
+                </MagneticButton>
               </div>
             </Reveal>
           </div>
 
-          {/* Right Column: Clean Apple Contact Form Sheet */}
+          {/* Right Column: Validated Direct Contact Form */}
           <div className="lg:col-span-7">
             <Reveal delay={0.12}>
-              <div className="p-7 sm:p-10 rounded-[32px] bg-white border border-black/[0.06] shadow-[0_20px_50px_-28px_rgba(0,0,0,0.12)]">
-                <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-7 border-b border-black/[0.06]">
-                  <div>
-                    <h3 className="text-xl font-semibold tracking-[-0.02em] text-[#1D1D1F]">
-                      Send a Direct Message
-                    </h3>
-                    <p className="text-[13px] text-[#6E6E73] mt-0.5">
-                      Delivers directly to {personal.contactEmail}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setIsSetupModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] font-medium text-[#6E6E73] hover:text-[#1D1D1F] bg-[#F5F5F7] hover:bg-black/[0.07] transition-colors cursor-pointer whitespace-nowrap"
-                    title="Configure email delivery settings"
+              <div className="p-7 sm:p-10 rounded-3xl bg-white dark:bg-[#121215] border border-black/[0.08] dark:border-white/[0.09] transition-colors">
+                {submittedSummary ? (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.28, ease: APPLE_EASE }}
+                    data-testid="contact-success-state"
+                    className="py-10 sm:py-12 text-center max-w-md mx-auto space-y-5"
                   >
-                    <Settings className="w-3.5 h-3.5" />
-                    <span>
-                      {accessKey ? 'Direct Delivery Active' : 'Delivery Options'}
-                    </span>
-                  </button>
-                </div>
-
-                {/* Submission Feedback Notice */}
-                <AnimatePresence>
-                  {submissionFeedback && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.2, ease: APPLE_EASE }}
-                      className={`mb-6 p-4 rounded-2xl border text-[13px] space-y-1.5 relative ${
-                        submissionFeedback.type === 'success'
-                          ? 'bg-[#F2FBF5] border-[#30D158]/30 text-[#1D1D1F]'
-                          : submissionFeedback.type === 'error'
-                            ? 'bg-[#FFF5F5] border-[#FF3B30]/30 text-[#1D1D1F]'
-                            : 'bg-[#F5F9FF] border-[#0071E3]/25 text-[#1D1D1F]'
-                      }`}
-                    >
+                    <div className="w-14 h-14 rounded-2xl bg-[#C6F432]/25 dark:bg-[#C6F432]/15 text-[#3D5A00] dark:text-[#C6F432] flex items-center justify-center mx-auto">
+                      <CheckCircle2 className="w-7 h-7" />
+                    </div>
+                    <div className="space-y-2">
+                      <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-[#0A0A0B] dark:text-[#F4F4F5]">
+                        Message sent!
+                      </h3>
+                      <p className="text-[14px] sm:text-[15px] text-[#0A0A0B]/75 dark:text-[#F4F4F5]/75 leading-relaxed">
+                        Thanks {submittedSummary.name}. Your note about{' '}
+                        <span className="font-medium text-[#0A0A0B] dark:text-[#F4F4F5]">
+                          &ldquo;{submittedSummary.subject}&rdquo;
+                        </span>{' '}
+                        has been delivered. I&apos;ll reply to{' '}
+                        <span className="font-mono-code text-[#3D5A00] dark:text-[#C6F432]">
+                          {submittedSummary.email}
+                        </span>{' '}
+                        shortly.
+                      </p>
+                    </div>
+                    <div className="pt-2">
                       <button
                         type="button"
-                        onClick={() => setSubmissionFeedback(null)}
-                        className="absolute top-3.5 right-3.5 text-[#86868B] hover:text-[#1D1D1F] cursor-pointer"
-                        aria-label="Dismiss notice"
+                        onClick={handleResetForm}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-semibold text-[#0A0A0B] bg-[#C6F432] hover:bg-[#d5f85f] rounded-full transition-colors cursor-pointer"
                       >
-                        <X className="w-4 h-4" />
+                        <span>Send another message</span>
                       </button>
+                    </div>
+                  </motion.div>
+                ) : (
+                  <>
+                    <div className="pb-6 mb-7 border-b border-black/[0.08] dark:border-white/[0.08]">
+                      <h3 className="font-display text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#0A0A0B] dark:text-[#F4F4F5]">
+                        Send a message
+                      </h3>
+                      <p className="text-[13px] text-[#0A0A0B]/70 dark:text-[#F4F4F5]/70 mt-1">
+                        Delivered directly to {personal.contactEmail} — typical reply within 24 hours.
+                      </p>
+                    </div>
 
-                      <div className="flex items-center gap-2 font-semibold pr-6">
-                        {submissionFeedback.type === 'success' && (
-                          <CheckCircle2 className="w-4 h-4 text-[#28A745] shrink-0" />
-                        )}
-                        {submissionFeedback.type === 'info' && (
-                          <Mail className="w-4 h-4 text-[#0071E3] shrink-0" />
-                        )}
-                        {submissionFeedback.type === 'error' && (
-                          <AlertCircle className="w-4 h-4 text-[#FF3B30] shrink-0" />
-                        )}
-                        <span>{submissionFeedback.title}</span>
+                    <AnimatePresence>
+                      {submitError && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -6 }}
+                          transition={{ duration: 0.2, ease: APPLE_EASE }}
+                          role="alert"
+                          className="mb-6 p-4 rounded-2xl border bg-[#FFF5F5] dark:bg-[#2A1416] border-[#FF5C4D]/40 text-[13px] text-[#0A0A0B] dark:text-[#F4F4F5] relative"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setSubmitError(null)}
+                            className="absolute top-3.5 right-3.5 text-[#0A0A0B]/60 dark:text-[#F4F4F5]/60 hover:text-[#0A0A0B] dark:hover:text-[#F4F4F5] cursor-pointer"
+                            aria-label="Dismiss error"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                          <div className="flex items-center gap-2 font-semibold pr-6">
+                            <AlertCircle className="w-4 h-4 text-[#FF5C4D] shrink-0" />
+                            <span>Could not send message</span>
+                          </div>
+                          <p className="mt-1 text-[#0A0A0B]/75 dark:text-[#F4F4F5]/75">
+                            {submitError}
+                          </p>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                          <label
+                            htmlFor="contact-name"
+                            className="block font-mono-code text-[11px] uppercase tracking-wider font-medium text-[#0A0A0B]/75 dark:text-[#F4F4F5]/75 mb-1.5"
+                          >
+                            Your Name
+                          </label>
+                          <input
+                            id="contact-name"
+                            type="text"
+                            name="name"
+                            value={formData.name}
+                            onChange={handleChange}
+                            placeholder="Alex Rivera"
+                            className={`w-full px-4 py-3 text-[14px] bg-[#F7F7F5] dark:bg-[#0A0A0B] text-[#0A0A0B] dark:text-[#F4F4F5] placeholder-[#0A0A0B]/40 dark:placeholder-[#F4F4F5]/40 border rounded-2xl focus:outline-none transition-all ${
+                              errors.name
+                                ? 'border-[#FF5C4D] focus:ring-2 focus:ring-[#FF5C4D]/20'
+                                : 'border-black/[0.08] dark:border-white/[0.1] focus:border-[#3D5A00] dark:focus:border-[#C6F432] focus:ring-2 focus:ring-[#C6F432]/20'
+                            }`}
+                            aria-invalid={Boolean(errors.name)}
+                            aria-describedby={errors.name ? 'name-error' : undefined}
+                          />
+                          {errors.name && (
+                            <p
+                              id="name-error"
+                              className="mt-1.5 text-[12px] text-[#C62828] dark:text-[#FF7A6E] flex items-center gap-1"
+                            >
+                              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                              <span>{errors.name}</span>
+                            </p>
+                          )}
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="contact-email"
+                            className="block font-mono-code text-[11px] uppercase tracking-wider font-medium text-[#0A0A0B]/75 dark:text-[#F4F4F5]/75 mb-1.5"
+                          >
+                            Your Email
+                          </label>
+                          <input
+                            id="contact-email"
+                            type="email"
+                            name="email"
+                            value={formData.email}
+                            onChange={handleChange}
+                            placeholder="alex@company.com"
+                            className={`w-full px-4 py-3 text-[14px] bg-[#F7F7F5] dark:bg-[#0A0A0B] text-[#0A0A0B] dark:text-[#F4F4F5] placeholder-[#0A0A0B]/40 dark:placeholder-[#F4F4F5]/40 border rounded-2xl focus:outline-none transition-all ${
+                              errors.email
+                                ? 'border-[#FF5C4D] focus:ring-2 focus:ring-[#FF5C4D]/20'
+                                : 'border-black/[0.08] dark:border-white/[0.1] focus:border-[#3D5A00] dark:focus:border-[#C6F432] focus:ring-2 focus:ring-[#C6F432]/20'
+                            }`}
+                            aria-invalid={Boolean(errors.email)}
+                            aria-describedby={
+                              errors.email ? 'email-error' : undefined
+                            }
+                          />
+                          {errors.email && (
+                            <p
+                              id="email-error"
+                              className="mt-1.5 text-[12px] text-[#C62828] dark:text-[#FF7A6E] flex items-center gap-1"
+                            >
+                              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                              <span>{errors.email}</span>
+                            </p>
+                          )}
+                        </div>
                       </div>
-                      <p className="text-[#6E6E73] leading-relaxed">
-                        {submissionFeedback.description}
-                      </p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
 
-                <form onSubmit={handleSubmit} noValidate className="space-y-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                      <label
-                        htmlFor="contact-name"
-                        className="block text-[12px] font-medium text-[#1D1D1F] mb-1.5"
-                      >
-                        Your Name
-                      </label>
-                      <input
-                        id="contact-name"
-                        type="text"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleChange}
-                        placeholder="Alex Rivera"
-                        className={`w-full px-4 py-3 text-[14px] bg-[#F5F5F7] text-[#1D1D1F] placeholder-[#86868B] border rounded-2xl focus:bg-white focus:outline-none transition-all ${
-                          errors.name
-                            ? 'border-[#FF3B30] focus:ring-2 focus:ring-[#FF3B30]/15'
-                            : 'border-black/[0.06] focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/15'
-                        }`}
-                        aria-invalid={Boolean(errors.name)}
-                        aria-describedby={errors.name ? 'name-error' : undefined}
-                      />
-                      {errors.name && (
-                        <p
-                          id="name-error"
-                          className="mt-1.5 text-[12px] text-[#D70015] flex items-center gap-1"
+                      <div>
+                        <label
+                          htmlFor="contact-subject"
+                          className="block font-mono-code text-[11px] uppercase tracking-wider font-medium text-[#0A0A0B]/75 dark:text-[#F4F4F5]/75 mb-1.5"
                         >
-                          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                          <span>{errors.name}</span>
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="contact-email"
-                        className="block text-[12px] font-medium text-[#1D1D1F] mb-1.5"
-                      >
-                        Your Email
-                      </label>
-                      <input
-                        id="contact-email"
-                        type="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        placeholder="alex@company.com"
-                        className={`w-full px-4 py-3 text-[14px] bg-[#F5F5F7] text-[#1D1D1F] placeholder-[#86868B] border rounded-2xl focus:bg-white focus:outline-none transition-all ${
-                          errors.email
-                            ? 'border-[#FF3B30] focus:ring-2 focus:ring-[#FF3B30]/15'
-                            : 'border-black/[0.06] focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/15'
-                        }`}
-                        aria-invalid={Boolean(errors.email)}
-                        aria-describedby={
-                          errors.email ? 'email-error' : undefined
-                        }
-                      />
-                      {errors.email && (
-                        <p
-                          id="email-error"
-                          className="mt-1.5 text-[12px] text-[#D70015] flex items-center gap-1"
-                        >
-                          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                          <span>{errors.email}</span>
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="contact-subject"
-                      className="block text-[12px] font-medium text-[#1D1D1F] mb-1.5"
-                    >
-                      Subject
-                    </label>
-                    <input
-                      id="contact-subject"
-                      type="text"
-                      name="subject"
-                      value={formData.subject}
-                      onChange={handleChange}
-                      placeholder="Software Engineering Internship Opportunity"
-                      className={`w-full px-4 py-3 text-[14px] bg-[#F5F5F7] text-[#1D1D1F] placeholder-[#86868B] border rounded-2xl focus:bg-white focus:outline-none transition-all ${
-                        errors.subject
-                          ? 'border-[#FF3B30] focus:ring-2 focus:ring-[#FF3B30]/15'
-                          : 'border-black/[0.06] focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/15'
-                      }`}
-                      aria-invalid={Boolean(errors.subject)}
-                      aria-describedby={
-                        errors.subject ? 'subject-error' : undefined
-                      }
-                    />
-                    {errors.subject && (
-                      <p
-                        id="subject-error"
-                        className="mt-1.5 text-[12px] text-[#D70015] flex items-center gap-1"
-                      >
-                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                        <span>{errors.subject}</span>
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="contact-message"
-                      className="block text-[12px] font-medium text-[#1D1D1F] mb-1.5"
-                    >
-                      Message
-                    </label>
-                    <textarea
-                      id="contact-message"
-                      name="message"
-                      rows={5}
-                      value={formData.message}
-                      onChange={handleChange}
-                      placeholder="Tell me about the role, project, or collaboration..."
-                      className={`w-full px-4 py-3 text-[14px] bg-[#F5F5F7] text-[#1D1D1F] placeholder-[#86868B] border rounded-2xl focus:bg-white focus:outline-none transition-all resize-none ${
-                        errors.message
-                          ? 'border-[#FF3B30] focus:ring-2 focus:ring-[#FF3B30]/15'
-                          : 'border-black/[0.06] focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/15'
-                      }`}
-                      aria-invalid={Boolean(errors.message)}
-                      aria-describedby={
-                        errors.message ? 'message-error' : undefined
-                      }
-                    />
-                    {errors.message && (
-                      <p
-                        id="message-error"
-                        className="mt-1.5 text-[12px] text-[#D70015] flex items-center gap-1"
-                      >
-                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                        <span>{errors.message}</span>
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Primary Action Row */}
-                  <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <p className="text-[12px] text-[#6E6E73]">
-                      {accessKey
-                        ? `Direct delivery active to ${personal.contactEmail}.`
-                        : 'Opens Gmail Web Compose with mailto and copy fallback.'}
-                    </p>
-
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3 text-[14px] font-medium text-white bg-[#1D1D1F] hover:bg-black disabled:opacity-65 rounded-full shadow-xs transition-colors shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1D1D1F]"
-                    >
-                      {isSubmitting ? (
-                        <>
-                          <RefreshCw className="w-4 h-4 animate-spin" />
-                          <span>Sending...</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>Send Message</span>
-                          <Send className="w-3.5 h-3.5" />
-                        </>
-                      )}
-                    </button>
-                  </div>
-
-                  {/* Secondary Dispatch Options */}
-                  <div className="pt-5 border-t border-black/[0.06] flex flex-wrap items-center justify-between gap-3 text-[12px]">
-                    <span className="text-[#86868B]">Alternate channels</span>
-                    <div className="flex flex-wrap items-center gap-4 font-medium text-[#1D1D1F]">
-                      <button
-                        type="button"
-                        onClick={handleOpenGmail}
-                        className="inline-flex items-center gap-1 hover:text-[#0071E3] transition-colors cursor-pointer"
-                      >
-                        <span>Gmail Web</span>
-                        <ExternalLink className="w-3 h-3 text-[#86868B]" />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={handleOpenMailto}
-                        className="inline-flex items-center gap-1 hover:text-[#0071E3] transition-colors cursor-pointer"
-                      >
-                        <span>Mail App</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={handleCopyDraft}
-                        className="inline-flex items-center gap-1 hover:text-[#0071E3] transition-colors cursor-pointer"
-                      >
-                        {copiedDraft ? (
-                          <Check className="w-3.5 h-3.5 text-[#0071E3]" />
-                        ) : (
-                          <Copy className="w-3.5 h-3.5 text-[#86868B]" />
+                          Subject
+                        </label>
+                        <input
+                          id="contact-subject"
+                          type="text"
+                          name="subject"
+                          value={formData.subject}
+                          onChange={handleChange}
+                          placeholder="Software Engineering Internship — 2026"
+                          className={`w-full px-4 py-3 text-[14px] bg-[#F7F7F5] dark:bg-[#0A0A0B] text-[#0A0A0B] dark:text-[#F4F4F5] placeholder-[#0A0A0B]/40 dark:placeholder-[#F4F4F5]/40 border rounded-2xl focus:outline-none transition-all ${
+                            errors.subject
+                              ? 'border-[#FF5C4D] focus:ring-2 focus:ring-[#FF5C4D]/20'
+                              : 'border-black/[0.08] dark:border-white/[0.1] focus:border-[#3D5A00] dark:focus:border-[#C6F432] focus:ring-2 focus:ring-[#C6F432]/20'
+                          }`}
+                          aria-invalid={Boolean(errors.subject)}
+                          aria-describedby={
+                            errors.subject ? 'subject-error' : undefined
+                          }
+                        />
+                        {errors.subject && (
+                          <p
+                            id="subject-error"
+                            className="mt-1.5 text-[12px] text-[#C62828] dark:text-[#FF7A6E] flex items-center gap-1"
+                          >
+                            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                            <span>{errors.subject}</span>
+                          </p>
                         )}
-                        <span>{copiedDraft ? 'Copied Draft' : 'Copy Draft'}</span>
-                      </button>
-                    </div>
-                  </div>
-                </form>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="contact-message"
+                          className="block font-mono-code text-[11px] uppercase tracking-wider font-medium text-[#0A0A0B]/75 dark:text-[#F4F4F5]/75 mb-1.5"
+                        >
+                          Message
+                        </label>
+                        <textarea
+                          id="contact-message"
+                          name="message"
+                          rows={4}
+                          value={formData.message}
+                          onChange={handleChange}
+                          placeholder="Tell me about the role, team, or project..."
+                          className={`w-full px-4 py-3 text-[14px] bg-[#F7F7F5] dark:bg-[#0A0A0B] text-[#0A0A0B] dark:text-[#F4F4F5] placeholder-[#0A0A0B]/40 dark:placeholder-[#F4F4F5]/40 border rounded-2xl focus:outline-none transition-all resize-none ${
+                            errors.message
+                              ? 'border-[#FF5C4D] focus:ring-2 focus:ring-[#FF5C4D]/20'
+                              : 'border-black/[0.08] dark:border-white/[0.1] focus:border-[#3D5A00] dark:focus:border-[#C6F432] focus:ring-2 focus:ring-[#C6F432]/20'
+                          }`}
+                          aria-invalid={Boolean(errors.message)}
+                          aria-describedby={
+                            errors.message ? 'message-error' : undefined
+                          }
+                        />
+                        {errors.message && (
+                          <p
+                            id="message-error"
+                            className="mt-1.5 text-[12px] text-[#C62828] dark:text-[#FF7A6E] flex items-center gap-1"
+                          >
+                            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                            <span>{errors.message}</span>
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <p className="text-[12px] text-[#0A0A0B]/60 dark:text-[#F4F4F5]/60">
+                          All fields validated before delivery.
+                        </p>
+
+                        <MagneticButton>
+                          <button
+                            type="submit"
+                            disabled={isSubmitting}
+                            className="inline-flex items-center justify-center gap-2 px-7 py-3 text-[14px] font-semibold text-[#0A0A0B] bg-[#C6F432] hover:bg-[#d5f85f] disabled:opacity-65 rounded-full transition-colors shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
+                          >
+                            {isSubmitting ? (
+                              <>
+                                <RefreshCw className="w-4 h-4 animate-spin" />
+                                <span>Sending...</span>
+                              </>
+                            ) : (
+                              <>
+                                <span>Send message</span>
+                                <Send className="w-3.5 h-3.5" />
+                              </>
+                            )}
+                          </button>
+                        </MagneticButton>
+                      </div>
+                    </form>
+                  </>
+                )}
               </div>
             </Reveal>
           </div>
         </div>
       </div>
-
-      {/* Direct Email Delivery Configuration Modal */}
-      <AnimatePresence>
-        {isSetupModalOpen && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Configure Direct Email Delivery"
-            onClick={() => setIsSetupModalOpen(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto bg-black/50 backdrop-blur-md"
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 10 }}
-              transition={{ duration: 0.24, ease: APPLE_EASE }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg bg-white rounded-[28px] p-7 sm:p-8 shadow-2xl border border-black/[0.08] relative"
-            >
-              <button
-                type="button"
-                onClick={() => setIsSetupModalOpen(false)}
-                className="absolute top-6 right-6 w-8 h-8 flex items-center justify-center rounded-full text-[#6E6E73] hover:text-[#1D1D1F] bg-[#F5F5F7] hover:bg-black/[0.08] transition-colors cursor-pointer"
-                aria-label="Close setup modal"
-              >
-                <X className="w-4 h-4" />
-              </button>
-
-              <div className="flex items-center gap-3 mb-5 pr-8">
-                <div className="w-10 h-10 rounded-full bg-[#F5F5F7] text-[#1D1D1F] flex items-center justify-center shrink-0">
-                  <Key className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="text-lg font-semibold tracking-[-0.02em] text-[#1D1D1F]">
-                    Direct Email Delivery
-                  </h4>
-                  <p className="text-[12px] text-[#6E6E73]">
-                    Deliver messages directly to {personal.contactEmail}
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-4 text-[13px] text-[#6E6E73] leading-relaxed">
-                <p>
-                  By default, submitting the form opens Gmail Web Compose with
-                  your message prefilled. To deliver form submissions silently
-                  in the background, connect a free Web3Forms access key below.
-                </p>
-
-                <ol className="list-decimal list-inside space-y-1.5 text-[12px]">
-                  <li>
-                    Visit{' '}
-                    <a
-                      href="https://web3forms.com/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[#0071E3] hover:underline font-medium"
-                    >
-                      web3forms.com
-                    </a>{' '}
-                    and enter{' '}
-                    <code className="font-mono-code text-[#1D1D1F]">
-                      {personal.contactEmail}
-                    </code>
-                    .
-                  </li>
-                  <li>
-                    Paste the Access Key received in your inbox into the field
-                    below.
-                  </li>
-                </ol>
-
-                <form onSubmit={handleSaveAccessKey} className="space-y-4 pt-2">
-                  <div>
-                    <label
-                      htmlFor="web3forms-key"
-                      className="block text-[12px] font-medium text-[#1D1D1F] mb-1.5"
-                    >
-                      Web3Forms Access Key
-                    </label>
-                    <input
-                      id="web3forms-key"
-                      type="text"
-                      value={tempKeyInput}
-                      onChange={(e) => setTempKeyInput(e.target.value)}
-                      placeholder="12345678-abcd-1234-efgh-1234567890ab"
-                      className="w-full px-4 py-2.5 bg-[#F5F5F7] border border-transparent rounded-2xl text-[13px] font-mono-code text-[#1D1D1F] focus:bg-white focus:border-[#0071E3] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/15 transition-all"
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between gap-4 pt-1">
-                    <span className="text-[11px] text-[#86868B]">
-                      Stored locally in your browser session.
-                    </span>
-
-                    <button
-                      type="submit"
-                      className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#1D1D1F] hover:bg-black text-white font-medium text-[12px] transition-colors cursor-pointer"
-                    >
-                      {keySavedToast ? (
-                        <>
-                          <Check className="w-3.5 h-3.5" />
-                          <span>Saved</span>
-                        </>
-                      ) : (
-                        <span>Save Key</span>
-                      )}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
     </section>
   );
 };

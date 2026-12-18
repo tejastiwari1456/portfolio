@@ -85,8 +85,8 @@ export const WalletCard: React.FC<WalletCardProps> = ({
         transformStyle: 'preserve-3d',
       }}
       className={`absolute left-3 right-3 sm:left-5 sm:right-5 top-0 h-[196px] sm:h-[206px] rounded-2xl bg-gradient-to-br ${meta.cardBgClass} border ${
-        isActive ? 'border-white/35 shadow-[0_24px_45px_-12px_rgba(0,0,0,0.65)]' : `${meta.cardBorderClass} shadow-[0_-4px_18px_rgba(0,0,0,0.45)]`
-      } text-left p-4 sm:p-5 flex flex-col justify-between cursor-pointer select-none overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-900`}
+        isActive ? 'border-[#C6F432]/65 shadow-[0_24px_45px_-12px_rgba(0,0,0,0.65)]' : `${meta.cardBorderClass} shadow-[0_-4px_18px_rgba(0,0,0,0.45)]`
+      } text-left p-4 sm:p-5 flex flex-col justify-between cursor-pointer select-none overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0B]`}
     >
       {/* Top metallic edge specular reflection */}
       <span
@@ -113,7 +113,7 @@ export const WalletCard: React.FC<WalletCardProps> = ({
               <span aria-hidden="true" className="text-stone-600">·</span>
               <span className="truncate">{meta.shortTag}</span>
             </div>
-            <h4 className="text-sm sm:text-base font-bold text-white tracking-tight truncate">
+            <h4 className="font-display text-sm sm:text-base font-bold text-white tracking-tight truncate">
               {project.name}
             </h4>
           </div>
@@ -121,11 +121,11 @@ export const WalletCard: React.FC<WalletCardProps> = ({
 
         <div className="flex items-center gap-1.5 shrink-0">
           {isActive ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-white/95 whitespace-nowrap">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#C6F432] whitespace-nowrap">
               <span className="hidden sm:inline">
-                {isTouchDevice ? 'Tap to unfold' : 'Click to unfold'}
+                {isTouchDevice ? 'Tap to view' : 'View case study'}
               </span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-white" />
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#C6F432]" />
             </span>
           ) : (
             <span className="font-mono-code text-[10px] tracking-wider text-stone-400/90 uppercase">

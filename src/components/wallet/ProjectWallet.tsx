@@ -17,7 +17,7 @@ import {
 import { WalletCard } from './WalletCard';
 import { WalletUnfoldedSpread } from './WalletUnfoldedSpread';
 import { WalletCardVisualEmblem } from './WalletCardVisualEmblem';
-import { APPLE_EASE } from '../motion/MotionWrappers';
+import { APPLE_EASE, MagneticButton } from '../motion/MotionWrappers';
 
 interface ProjectWalletProps {
   projects: Project[];
@@ -257,16 +257,16 @@ export const ProjectWallet: React.FC<ProjectWalletProps> = ({ projects }) => {
 
                       {/* Embossed Leather Brand Seal on Front Flap */}
                       <div className="absolute inset-x-0 bottom-6 flex flex-col items-center justify-center text-center px-4">
-                        <div className="inline-flex items-center gap-2 text-amber-100/55">
+                        <div className="inline-flex items-center gap-2 text-[#C6F432]/75">
                           <Wallet className="w-3.5 h-3.5" />
                           <span className="text-[11px] font-bold tracking-[0.22em] uppercase">
-                            Project Folio
+                            Interactive Builds
                           </span>
                         </div>
-                        <span className="text-[10px] font-mono-code text-stone-400/75 mt-1">
+                        <span className="text-[10px] font-mono-code text-stone-400/80 mt-1">
                           {isTouchDevice
-                            ? 'Tap card to lift · Tap again to unfold'
-                            : 'Hover to lift · Click any card to unfold'}
+                            ? 'Tap card to lift · Tap again to open'
+                            : 'Hover to lift · Click any card to view'}
                         </span>
                       </div>
                     </div>
@@ -278,24 +278,24 @@ export const ProjectWallet: React.FC<ProjectWalletProps> = ({ projects }) => {
             {/* RIGHT PANEL: Synchronized Hover / Focus / Tap Card Preview */}
             <div className="lg:col-span-5">
               <div
-                className="bg-[#F5F5F7] rounded-[28px] p-6 sm:p-8"
+                className="bg-white dark:bg-[#121215] border border-black/[0.08] dark:border-white/[0.09] rounded-3xl p-6 sm:p-8 transition-colors"
                 data-testid="wallet-preview-panel"
                 aria-live="polite"
               >
-                <div className="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-black/[0.08] text-[12px] text-[#6E6E73]">
-                  <span className="inline-flex items-center gap-1.5 font-medium text-[#1D1D1F]">
+                <div className="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-black/[0.08] dark:border-white/[0.08] text-[12px] text-[#0A0A0B]/70 dark:text-[#F4F4F5]/70">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-[#0A0A0B] dark:text-[#F4F4F5]">
                     {isTouchDevice ? (
-                      <Hand className="w-3.5 h-3.5 text-[#0071E3]" />
+                      <Hand className="w-3.5 h-3.5 text-[#3D5A00] dark:text-[#C6F432]" />
                     ) : (
-                      <MousePointer2 className="w-3.5 h-3.5 text-[#0071E3]" />
+                      <MousePointer2 className="w-3.5 h-3.5 text-[#3D5A00] dark:text-[#C6F432]" />
                     )}
                     <span>
                       {activeLiftIndex !== null
-                        ? 'Card Lifted Preview'
-                        : 'Selected Card Preview'}
+                        ? 'Hovered Build'
+                        : 'Selected Build'}
                     </span>
                   </span>
-                  <span className="font-mono-code text-[11px] text-[#6E6E73] tabular-nums">
+                  <span className="font-mono-code text-[11px] text-[#0A0A0B]/65 dark:text-[#F4F4F5]/65 tabular-nums">
                     0{previewIndexForDisplay + 1} / 0{projects.length}
                   </span>
                 </div>
@@ -311,18 +311,18 @@ export const ProjectWallet: React.FC<ProjectWalletProps> = ({ projects }) => {
                   >
                     {/* Header: Visual Emblem + Category + Prominent Title */}
                     <div className="flex items-start gap-3.5">
-                      <div className="p-0.5 rounded-xl bg-[#1D1D1F] shrink-0">
+                      <div className="p-0.5 rounded-xl bg-[#0A0A0B] dark:bg-[#18181C] border border-white/10 shrink-0">
                         <WalletCardVisualEmblem
                           projectId={previewProject.id}
                           size="md"
                         />
                       </div>
                       <div className="min-w-0">
-                        <div className="text-[12px] text-[#6E6E73] mb-0.5">
+                        <div className="font-mono-code text-[11px] text-[#0A0A0B]/65 dark:text-[#F4F4F5]/65 mb-0.5">
                           {previewProject.category.replace('|', '·')}
                         </div>
                         <h4
-                          className="text-xl sm:text-2xl font-bold text-[#1D1D1F] tracking-[-0.025em]"
+                          className="font-display text-xl sm:text-2xl font-bold text-[#0A0A0B] dark:text-[#F4F4F5] tracking-[-0.025em]"
                           data-testid="wallet-preview-title"
                         >
                           {previewProject.name}
@@ -331,13 +331,13 @@ export const ProjectWallet: React.FC<ProjectWalletProps> = ({ projects }) => {
                     </div>
 
                     {/* Short Description */}
-                    <p className="text-[14px] text-[#6E6E73] leading-relaxed">
+                    <p className="text-[14px] text-[#0A0A0B]/75 dark:text-[#F4F4F5]/75 leading-relaxed">
                       {previewProject.shortDescription}
                     </p>
 
                     {/* Major Functionalities & Features */}
                     <div>
-                      <div className="text-[12px] font-semibold text-[#1D1D1F] mb-2.5">
+                      <div className="font-mono-code text-[11px] uppercase tracking-wider font-semibold text-[#0A0A0B]/70 dark:text-[#F4F4F5]/70 mb-2.5">
                         Key Highlights
                       </div>
                       <ul className="space-y-2">
@@ -345,9 +345,9 @@ export const ProjectWallet: React.FC<ProjectWalletProps> = ({ projects }) => {
                           (item, idx) => (
                             <li
                               key={idx}
-                              className="flex items-start gap-2.5 text-[13px] text-[#1D1D1F]/85 leading-relaxed"
+                              className="flex items-start gap-2.5 text-[13px] text-[#0A0A0B]/85 dark:text-[#F4F4F5]/85 leading-relaxed"
                             >
-                              <span className="font-mono-code text-[11px] text-[#86868B] mt-0.5 shrink-0">
+                              <span className="font-mono-code text-[11px] text-[#3D5A00] dark:text-[#C6F432] mt-0.5 shrink-0">
                                 0{idx + 1}
                               </span>
                               <span>{item}</span>
@@ -358,28 +358,30 @@ export const ProjectWallet: React.FC<ProjectWalletProps> = ({ projects }) => {
                     </div>
 
                     {/* Unboxed Technology Stack */}
-                    <div className="pt-4 border-t border-black/[0.08]">
-                      <div className="text-[12px] font-semibold text-[#1D1D1F] mb-1">
+                    <div className="pt-4 border-t border-black/[0.08] dark:border-white/[0.08]">
+                      <div className="font-mono-code text-[11px] uppercase tracking-wider font-semibold text-[#0A0A0B]/70 dark:text-[#F4F4F5]/70 mb-1">
                         Technology Stack
                       </div>
-                      <p className="text-[12px] text-[#6E6E73] leading-relaxed">
+                      <p className="text-[12px] text-[#0A0A0B]/75 dark:text-[#F4F4F5]/75 leading-relaxed">
                         {previewProject.techStack.join(' · ')}
                       </p>
                     </div>
 
-                    {/* Clear Clickable Action to Unfold the Wallet */}
-                    <div className="pt-4 border-t border-black/[0.08] flex items-center justify-between gap-3">
-                      <button
-                        type="button"
-                        onClick={handleOpenPreviewedProject}
-                        aria-label={`Unfold wallet to inspect ${previewProject.name}`}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-medium text-white bg-[#1E293B] hover:bg-[#0F172A] rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E293B]"
-                      >
-                        <span>Unfold Wallet</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      </button>
+                    {/* Clear Clickable Action */}
+                    <div className="pt-4 border-t border-black/[0.08] dark:border-white/[0.08] flex items-center justify-between gap-3">
+                      <MagneticButton>
+                        <button
+                          type="button"
+                          onClick={handleOpenPreviewedProject}
+                          aria-label={`View case study for ${previewProject.name}`}
+                          className="inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-semibold text-[#0A0A0B] bg-[#C6F432] hover:bg-[#d5f85f] rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
+                        >
+                          <span>View case study</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </button>
+                      </MagneticButton>
 
-                      <span className="text-[11px] text-[#6E6E73] text-right">
+                      <span className="font-mono-code text-[11px] text-[#0A0A0B]/60 dark:text-[#F4F4F5]/60 text-right">
                         Full overview &amp; live demo
                       </span>
                     </div>

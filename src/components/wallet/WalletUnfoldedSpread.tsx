@@ -65,17 +65,17 @@ export const WalletUnfoldedSpread: React.FC<WalletUnfoldedSpreadProps> = ({
           className="pointer-events-none absolute inset-2 rounded-[22px] border border-dashed border-amber-200/20"
         />
 
-        {/* Top Leather Rim: Card Switcher + Fold Wallet Button */}
+        {/* Top Leather Rim: Back to builds + Card Switcher */}
         <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 px-2 sm:px-3 pb-4 mb-4 border-b border-white/10">
           <div className="flex items-center gap-2 overflow-x-auto max-w-full py-0.5">
             <button
               type="button"
               onClick={onFoldWallet}
-              aria-label="Fold wallet and return to stacked cards"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-stone-100 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+              aria-label="Back to interactive builds stack"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-stone-100 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
-              <span>Fold Wallet</span>
+              <span>Back to builds</span>
             </button>
 
             <span aria-hidden="true" className="text-stone-600 hidden sm:inline">
@@ -85,7 +85,7 @@ export const WalletUnfoldedSpread: React.FC<WalletUnfoldedSpreadProps> = ({
             <div
               className="flex items-center gap-1"
               role="tablist"
-              aria-label="Switch mini project inside unfolded wallet"
+              aria-label="Switch mini project inside case study view"
             >
               {allProjects.map((item, idx) => {
                 const isSelected = item.id === project.id;
@@ -96,13 +96,13 @@ export const WalletUnfoldedSpread: React.FC<WalletUnfoldedSpreadProps> = ({
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => onSelectProject(item)}
-                    className={`px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
+                    className={`px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432] ${
                       isSelected
-                        ? 'bg-white text-stone-900 shadow-xs'
+                        ? 'bg-[#C6F432] text-[#0A0A0B] shadow-xs'
                         : 'text-stone-300 hover:text-white hover:bg-white/10'
                     }`}
                   >
-                    <span className="font-mono-code opacity-70 mr-1 tabular-nums">
+                    <span className="font-mono-code opacity-75 mr-1 tabular-nums">
                       0{idx + 1}
                     </span>
                     <span className="hidden md:inline">{item.name}</span>
@@ -115,15 +115,15 @@ export const WalletUnfoldedSpread: React.FC<WalletUnfoldedSpreadProps> = ({
           <button
             type="button"
             onClick={onFoldWallet}
-            aria-label="Close unfolded wallet"
-            className="p-2 text-stone-300 hover:text-white bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-            title="Fold wallet (Esc)"
+            aria-label="Close case study view"
+            className="p-2 text-stone-300 hover:text-white bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
+            title="Back to builds (Esc)"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Bifold Interior Spread: Left & Right Leather Leaves with Center Crease */}
+        {/* Bifold Interior Spread: Left & Right Leaves with Center Crease */}
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
           {/* Center Bifold Leather Spine Shadow (Desktop) */}
           <div
@@ -141,25 +141,25 @@ export const WalletUnfoldedSpread: React.FC<WalletUnfoldedSpreadProps> = ({
             animate={{ opacity: 1, rotateY: 0, x: 0 }}
             transition={{ duration: 0.52, ease: APPLE_EASE }}
             style={{ transformOrigin: 'right center', transformStyle: 'preserve-3d' }}
-            className="lg:col-span-6 bg-[#FCFCFD] rounded-2xl border border-stone-200/90 p-5 sm:p-7 flex flex-col justify-between gap-6 shadow-inner"
+            className="lg:col-span-6 bg-white dark:bg-[#121215] rounded-2xl border border-black/[0.08] dark:border-white/[0.09] p-5 sm:p-7 flex flex-col justify-between gap-6"
           >
             <div className="space-y-5">
               {/* Project Overview Header */}
-              <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-200/80">
+              <div className="flex items-start justify-between gap-4 pb-4 border-b border-black/[0.08] dark:border-white/[0.08]">
                 <div className="flex items-start gap-3.5 min-w-0">
-                  <div className="p-0.5 rounded-xl bg-stone-900 shadow-sm shrink-0">
+                  <div className="p-0.5 rounded-xl bg-[#0A0A0B] border border-white/10 shadow-sm shrink-0">
                     <WalletCardVisualEmblem projectId={project.id} size="md" />
                   </div>
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-1">
-                      <span className="font-mono-code font-semibold text-blue-600 tabular-nums">
-                        Card 0{currentIndex + 1} of 0{allProjects.length}
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#0A0A0B]/70 dark:text-[#F4F4F5]/70 mb-1">
+                      <span className="font-mono-code font-semibold text-[#3D5A00] dark:text-[#C6F432] tabular-nums">
+                        Build 0{currentIndex + 1} of 0{allProjects.length}
                       </span>
-                      <span aria-hidden="true" className="text-slate-300">·</span>
+                      <span aria-hidden="true" className="opacity-30">·</span>
                       <span>{project.category.replace('|', '·')}</span>
                     </div>
                     <h4
-                      className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight"
+                      className="font-display text-2xl sm:text-3xl font-bold text-[#0A0A0B] dark:text-[#F4F4F5] tracking-tight"
                       data-testid="unfolded-project-title"
                     >
                       {project.name}
@@ -170,33 +170,35 @@ export const WalletUnfoldedSpread: React.FC<WalletUnfoldedSpreadProps> = ({
 
               {/* Full Description */}
               <div>
-                <h5 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                <h5 className="font-mono-code text-[11px] font-bold uppercase tracking-wider text-[#0A0A0B]/65 dark:text-[#F4F4F5]/65 mb-2">
                   Project Overview
                 </h5>
-                <p className="text-sm text-slate-700 leading-relaxed">
+                <p className="text-sm text-[#0A0A0B]/80 dark:text-[#F4F4F5]/80 leading-relaxed">
                   {project.fullDescription}
                 </p>
               </div>
 
               {/* Purpose / Problem It Solves */}
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 mb-1.5">
-                  <Compass className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+              <div className="p-4 rounded-xl bg-[#F7F7F5] dark:bg-[#18181C] border border-black/[0.08] dark:border-white/[0.08]">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-[#0A0A0B] dark:text-[#F4F4F5] mb-1.5">
+                  <Compass className="w-3.5 h-3.5 text-[#3D5A00] dark:text-[#C6F432] shrink-0" />
                   <span>Purpose &amp; Engineering Focus</span>
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-[#0A0A0B]/75 dark:text-[#F4F4F5]/75 leading-relaxed">
                   {meta.purpose}
                 </p>
               </div>
 
-              {/* Live Interactive Demo Embedded Inside the Wallet */}
+              {/* Live Interactive Demo Embedded */}
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2.5">
-                  <h5 className="text-xs font-bold uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                  <h5 className="font-mono-code text-[11px] font-bold uppercase tracking-wider text-[#0A0A0B] dark:text-[#F4F4F5] flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#3D5A00] dark:text-[#C6F432]" />
                     <span>Interactive Live Demonstration</span>
                   </h5>
-                  <span className="text-[11px] text-slate-500">Try it directly below</span>
+                  <span className="font-mono-code text-[11px] text-[#0A0A0B]/65 dark:text-[#F4F4F5]/65">
+                    Try it directly below
+                  </span>
                 </div>
                 <WalletLiveDemoRenderer projectId={project.id} />
               </div>
@@ -210,21 +212,21 @@ export const WalletUnfoldedSpread: React.FC<WalletUnfoldedSpreadProps> = ({
             animate={{ opacity: 1, rotateY: 0, x: 0 }}
             transition={{ duration: 0.52, ease: APPLE_EASE }}
             style={{ transformOrigin: 'left center', transformStyle: 'preserve-3d' }}
-            className="lg:col-span-6 bg-[#FCFCFD] rounded-2xl border border-stone-200/90 p-5 sm:p-7 flex flex-col justify-between gap-6 shadow-inner"
+            className="lg:col-span-6 bg-white dark:bg-[#121215] rounded-2xl border border-black/[0.08] dark:border-white/[0.09] p-5 sm:p-7 flex flex-col justify-between gap-6"
           >
             <div className="space-y-6">
               {/* Key Functionalities & Implementation Details */}
               <div>
-                <h5 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">
+                <h5 className="font-mono-code text-[11px] font-bold uppercase tracking-wider text-[#0A0A0B] dark:text-[#F4F4F5] mb-3">
                   Key Functionalities &amp; Technical Highlights
                 </h5>
                 <ul className="space-y-2.5">
                   {project.features.map((feature, idx) => (
                     <li
                       key={idx}
-                      className="flex items-start gap-2.5 text-xs text-slate-700 leading-relaxed"
+                      className="flex items-start gap-2.5 text-xs text-[#0A0A0B]/80 dark:text-[#F4F4F5]/80 leading-relaxed"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[#3D5A00] dark:text-[#C6F432] shrink-0 mt-0.5" />
                       <span>{feature}</span>
                     </li>
                   ))}
@@ -232,20 +234,20 @@ export const WalletUnfoldedSpread: React.FC<WalletUnfoldedSpreadProps> = ({
               </div>
 
               {/* Main User Interactions */}
-              <div className="pt-4 border-t border-slate-200/80">
-                <h5 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-2.5 flex items-center gap-1.5">
-                  <MousePointerClick className="w-3.5 h-3.5 text-blue-600" />
+              <div className="pt-4 border-t border-black/[0.08] dark:border-white/[0.08]">
+                <h5 className="font-mono-code text-[11px] font-bold uppercase tracking-wider text-[#0A0A0B] dark:text-[#F4F4F5] mb-2.5 flex items-center gap-1.5">
+                  <MousePointerClick className="w-3.5 h-3.5 text-[#3D5A00] dark:text-[#C6F432]" />
                   <span>Main User Interactions</span>
                 </h5>
                 <ul className="space-y-2">
                   {meta.userInteractions.map((interaction, idx) => (
                     <li
                       key={idx}
-                      className="text-xs text-slate-600 leading-relaxed flex items-start gap-2"
+                      className="text-xs text-[#0A0A0B]/75 dark:text-[#F4F4F5]/75 leading-relaxed flex items-start gap-2"
                     >
                       <span
                         aria-hidden="true"
-                        className="font-mono-code text-blue-600 font-semibold shrink-0"
+                        className="font-mono-code text-[#3D5A00] dark:text-[#C6F432] font-semibold shrink-0"
                       >
                         0{idx + 1}.
                       </span>
@@ -257,21 +259,21 @@ export const WalletUnfoldedSpread: React.FC<WalletUnfoldedSpreadProps> = ({
 
               {/* Architecture Note */}
               {project.architectureNotes && (
-                <div className="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200/80">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-blue-900 mb-1">
-                    <Layers className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                <div className="p-3.5 rounded-xl bg-[#F7F7F5] dark:bg-[#18181C] border border-black/[0.08] dark:border-white/[0.08]">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#0A0A0B] dark:text-[#F4F4F5] mb-1">
+                    <Layers className="w-3.5 h-3.5 text-[#3D5A00] dark:text-[#C6F432] shrink-0" />
                     <span>Implementation Architecture</span>
                   </div>
-                  <p className="text-xs text-slate-700 leading-relaxed">
+                  <p className="text-xs text-[#0A0A0B]/75 dark:text-[#F4F4F5]/75 leading-relaxed">
                     {project.architectureNotes}
                   </p>
                 </div>
               )}
 
               {/* Structured Technology Stack */}
-              <div className="pt-4 border-t border-slate-200/80">
-                <h5 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3 flex items-center gap-1.5">
-                  <Cpu className="w-3.5 h-3.5 text-indigo-600" />
+              <div className="pt-4 border-t border-black/[0.08] dark:border-white/[0.08]">
+                <h5 className="font-mono-code text-[11px] font-bold uppercase tracking-wider text-[#0A0A0B] dark:text-[#F4F4F5] mb-3 flex items-center gap-1.5">
+                  <Cpu className="w-3.5 h-3.5 text-[#3D5A00] dark:text-[#C6F432]" />
                   <span>Technology Stack</span>
                 </h5>
                 <div className="space-y-3">
@@ -280,14 +282,14 @@ export const WalletUnfoldedSpread: React.FC<WalletUnfoldedSpreadProps> = ({
                       key={group.label}
                       className="flex flex-col sm:flex-row sm:items-center gap-2"
                     >
-                      <span className="text-xs font-semibold text-slate-500 sm:w-36 shrink-0">
+                      <span className="font-mono-code text-[11px] font-semibold text-[#0A0A0B]/65 dark:text-[#F4F4F5]/65 sm:w-36 shrink-0">
                         {group.label}
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {group.items.map((tech) => (
                           <span
                             key={tech}
-                            className="px-2.5 py-1 text-xs font-semibold text-slate-800 bg-slate-100 border border-slate-200/90 rounded-lg"
+                            className="px-2.5 py-1 text-xs font-medium text-[#0A0A0B] dark:text-[#F4F4F5] bg-[#F7F7F5] dark:bg-[#18181C] border border-black/[0.08] dark:border-white/[0.09] rounded-lg"
                           >
                             {tech}
                           </span>
@@ -299,21 +301,21 @@ export const WalletUnfoldedSpread: React.FC<WalletUnfoldedSpreadProps> = ({
               </div>
             </div>
 
-            {/* Project Links & Fold Action Footer */}
-            <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            {/* Project Links & Action Footer */}
+            <div className="pt-4 border-t border-black/[0.08] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-3">
                 <a
                   href={project.githubUrl ?? PORTFOLIO_DATA.personal.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-800 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0A0A0B] dark:text-[#F4F4F5] bg-[#F7F7F5] dark:bg-[#18181C] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] border border-black/[0.08] dark:border-white/[0.1] rounded-xl transition-colors whitespace-nowrap shrink-0"
                 >
                   <Github className="w-3.5 h-3.5" />
                   <span>
                     {project.githubUrl ? 'GitHub Repository' : 'GitHub Profile'}
                   </span>
                 </a>
-                <span className="text-xs text-slate-500">
+                <span className="font-mono-code text-[11px] text-[#0A0A0B]/65 dark:text-[#F4F4F5]/65">
                   Live interactive demo active in left panel
                 </span>
               </div>
@@ -321,9 +323,9 @@ export const WalletUnfoldedSpread: React.FC<WalletUnfoldedSpreadProps> = ({
               <button
                 type="button"
                 onClick={onFoldWallet}
-                className="px-4 py-2 text-xs font-bold text-white bg-stone-900 hover:bg-blue-600 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                className="px-4 py-2 text-xs font-semibold text-[#0A0A0B] bg-[#C6F432] hover:bg-[#d5f85f] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
               >
-                Fold Wallet
+                Back to builds
               </button>
             </div>
           </motion.div>

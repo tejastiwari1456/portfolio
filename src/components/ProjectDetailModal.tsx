@@ -1,8 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { PORTFOLIO_DATA, Project } from '../data/portfolioData';
-import { X, ArrowUpRight } from 'lucide-react';
+import { X, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { APPLE_EASE } from './motion/MotionWrappers';
+import { TechLogoIcon } from './skills/TechLogoIcon';
+import { WalletLiveDemoRenderer } from './wallet/WalletCardVisualEmblem';
 
 interface ProjectDetailModalProps {
   project: Project | null;
@@ -13,6 +15,16 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
   project,
   onClose,
 }) => {
+  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+
+  useEffect(() => {
+    if (project?.caseStudy?.heroSlideIndex !== undefined) {
+      setActiveSlideIndex(project.caseStudy.heroSlideIndex);
+    } else {
+      setActiveSlideIndex(0);
+    }
+  }, [project]);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -29,26 +41,30 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
 
   if (!project) return null;
 
+  const slides = project.slides ?? [];
+  const activeSlide = slides[activeSlideIndex] ?? slides[0];
+  const hasInteractiveMiniDemo = !project.featured;
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/50 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/75 backdrop-blur-md"
     >
       <motion.div
         initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.28, ease: APPLE_EASE }}
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-3xl max-h-[88vh] bg-white border border-black/[0.08] rounded-[28px] shadow-2xl flex flex-col overflow-hidden"
+        className="relative w-full max-w-4xl max-h-[90vh] bg-white dark:bg-[#121215] border border-black/10 dark:border-white/10 rounded-3xl shadow-2xl flex flex-col overflow-hidden"
       >
         {/* Modal Header */}
-        <div className="px-6 sm:px-8 py-6 border-b border-black/[0.08] flex items-start justify-between gap-4">
+        <div className="px-6 sm:px-8 py-5 border-b border-black/[0.08] dark:border-white/[0.08] flex items-start justify-between gap-4">
           <div>
-            <div className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-[#6E6E73] mb-1.5">
-              <span className="text-[#0071E3] font-semibold">
+            <div className="flex flex-wrap items-center gap-2 font-mono-code text-[12px] text-[#0A0A0B]/70 dark:text-[#F4F4F5]/70 mb-1">
+              <span className="text-[#3D5A00] dark:text-[#C6F432] font-semibold">
                 {project.category.replace('|', '·')}
               </span>
               {project.timeline && (
@@ -60,7 +76,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
             </div>
             <h2
               id="modal-title"
-              className="text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-[#1D1D1F]"
+              className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-[#0A0A0B] dark:text-[#F4F4F5]"
             >
               {project.name}
             </h2>
@@ -69,75 +85,112 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 flex items-center justify-center text-[#6E6E73] hover:text-[#1D1D1F] bg-[#F5F5F7] hover:bg-black/[0.08] rounded-full transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
-            aria-label="Close Project Details Modal"
+            className="w-9 h-9 flex items-center justify-center text-[#0A0A0B]/70 dark:text-[#F4F4F5]/70 hover:text-[#0A0A0B] dark:hover:text-white bg-[#EFEFED] dark:bg-[#18181C] hover:bg-black/10 dark:hover:bg-white/10 rounded-full transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
+            aria-label="Close Case Study Modal"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Modal Body */}
-        <div className="px-6 sm:px-8 py-7 overflow-y-auto space-y-8 text-[14px] text-[#6E6E73]">
-          {project.slides && project.slides.length > 0 && (
-            <div>
-              <h3 className="text-[12px] font-semibold text-[#1D1D1F] mb-3">
-                Application Screenshots ({project.slides.length})
-              </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                {project.slides.map((slide) => (
-                  <div
-                    key={slide.src}
-                    className="rounded-xl overflow-hidden border border-black/[0.08] bg-white"
-                  >
-                    <div className="aspect-[21/10] bg-white overflow-hidden">
-                      <img
-                        src={slide.src}
-                        alt={slide.alt}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-full h-full object-cover object-top"
-                      />
-                    </div>
-                    <div className="px-2 py-1.5 text-[10px] font-medium text-[#1D1D1F] truncate bg-[#FAFAFC] border-t border-black/[0.06]">
-                      {slide.label}
-                    </div>
-                  </div>
-                ))}
+        <div className="px-6 sm:px-8 py-6 overflow-y-auto space-y-6 text-[14px] text-[#0A0A0B]/80 dark:text-[#F4F4F5]/80">
+          {/* Interactive Live Mini-App Sandbox (for Mini Projects) */}
+          {hasInteractiveMiniDemo && (
+            <div className="rounded-2xl border border-black/[0.08] dark:border-white/[0.09] bg-[#F7F7F5] dark:bg-[#18181C] p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <span className="font-mono-code text-[11px] font-semibold text-[#3D5A00] dark:text-[#C6F432]">
+                  Interactive Live Demo
+                </span>
+                <span className="font-mono-code text-[11px] text-[#0A0A0B]/55 dark:text-[#F4F4F5]/55">
+                  Try it right here
+                </span>
               </div>
+              <WalletLiveDemoRenderer projectId={project.id} />
             </div>
           )}
 
+          {/* Product Tour Preview (for Flagship Projects) */}
+          {slides.length > 0 && activeSlide && (
+            <div className="rounded-2xl overflow-hidden border border-black/[0.08] dark:border-white/[0.09] bg-[#EFEFED] dark:bg-[#18181C]">
+              <div className="px-4 py-2.5 flex items-center justify-between gap-3 border-b border-black/[0.07] dark:border-white/[0.07]">
+                <span className="font-mono-code text-[11px] font-semibold text-[#3D5A00] dark:text-[#C6F432]">
+                  0{activeSlideIndex + 1} / 0{slides.length} · {activeSlide.title}
+                </span>
+                {slides.length > 1 && (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveSlideIndex(
+                          (prev) => (prev - 1 + slides.length) % slides.length
+                        )
+                      }
+                      aria-label="Previous product screen"
+                      className="p-1.5 rounded-full bg-black/[0.06] dark:bg-white/[0.08] hover:bg-[#C6F432] hover:text-[#0A0A0B] transition-colors cursor-pointer"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveSlideIndex((prev) => (prev + 1) % slides.length)
+                      }
+                      aria-label="Next product screen"
+                      className="p-1.5 rounded-full bg-black/[0.06] dark:bg-white/[0.08] hover:bg-[#C6F432] hover:text-[#0A0A0B] transition-colors cursor-pointer"
+                    >
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
+              </div>
+              <div className="aspect-video bg-white overflow-hidden">
+                <img
+                  src={activeSlide.src}
+                  alt={activeSlide.alt}
+                  width={1896}
+                  height={907}
+                  decoding="async"
+                  className="w-full h-full object-cover object-top"
+                />
+              </div>
+              <p className="px-4 py-2.5 text-[12px] text-[#0A0A0B]/70 dark:text-[#F4F4F5]/70">
+                {activeSlide.caption}
+              </p>
+            </div>
+          )}
+
+          {/* Overview */}
           <div>
-            <h3 className="text-[12px] font-semibold text-[#1D1D1F] mb-2">
+            <h3 className="font-mono-code text-[12px] font-semibold text-[#0A0A0B] dark:text-[#F4F4F5] mb-2">
               Overview
             </h3>
-            <p className="leading-[1.7] text-[#1D1D1F]/90">
+            <p className="leading-[1.7] text-[#0A0A0B]/85 dark:text-[#F4F4F5]/85">
               {project.fullDescription}
             </p>
           </div>
 
           {project.architectureNotes && (
-            <div className="p-5 bg-[#F5F5F7] rounded-2xl">
-              <h3 className="text-[12px] font-semibold text-[#1D1D1F] mb-1.5">
+            <div className="p-5 bg-[#EFEFED] dark:bg-[#18181C] border border-black/[0.06] dark:border-white/[0.08] rounded-2xl">
+              <h3 className="font-mono-code text-[12px] font-semibold text-[#3D5A00] dark:text-[#C6F432] mb-1.5">
                 Architecture Specification
               </h3>
-              <p className="text-[13px] text-[#6E6E73] leading-relaxed">
+              <p className="text-[13px] text-[#0A0A0B]/80 dark:text-[#F4F4F5]/80 leading-relaxed">
                 {project.architectureNotes}
               </p>
             </div>
           )}
 
           <div>
-            <h3 className="text-[12px] font-semibold text-[#1D1D1F] mb-3">
+            <h3 className="font-mono-code text-[12px] font-semibold text-[#0A0A0B] dark:text-[#F4F4F5] mb-3">
               Implemented Capabilities
             </h3>
-            <ul className="divide-y divide-black/[0.06]">
+            <ul className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
               {project.features.map((feature, idx) => (
                 <li
                   key={idx}
-                  className="py-3 first:pt-1 last:pb-0 flex items-start gap-3 text-[13px] text-[#1D1D1F]/85 leading-relaxed"
+                  className="py-2.5 first:pt-1 last:pb-0 flex items-start gap-3 text-[13px] text-[#0A0A0B]/85 dark:text-[#F4F4F5]/85 leading-relaxed"
                 >
-                  <span className="font-mono-code text-[11px] text-[#86868B] tabular-nums mt-0.5 shrink-0">
+                  <span className="font-mono-code text-[11px] text-[#3D5A00] dark:text-[#C6F432] tabular-nums mt-0.5 shrink-0">
                     0{idx + 1}
                   </span>
                   <span>{feature}</span>
@@ -146,34 +199,41 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
             </ul>
           </div>
 
-          <div className="pt-4 border-t border-black/[0.08]">
-            <h3 className="text-[12px] font-semibold text-[#1D1D1F] mb-2">
+          {/* Tech Stack Pills */}
+          <div className="pt-4 border-t border-black/[0.08] dark:border-white/[0.08]">
+            <h3 className="font-mono-code text-[12px] font-semibold text-[#0A0A0B] dark:text-[#F4F4F5] mb-2.5">
               Technology Stack
             </h3>
-            <p className="text-[13px] text-[#6E6E73] leading-relaxed">
-              {project.techStack.join(' · ')}
-            </p>
+            <div className="flex flex-wrap gap-2">
+              {project.techStack.map((tech) => (
+                <span
+                  key={tech}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F7F7F5] dark:bg-[#18181C] border border-black/[0.08] dark:border-white/[0.08] text-[#0A0A0B] dark:text-[#F4F4F5]"
+                >
+                  <TechLogoIcon name={tech} className="w-3.5 h-3.5 shrink-0" />
+                  <span>{tech}</span>
+                </span>
+              ))}
+            </div>
           </div>
         </div>
 
         {/* Modal Footer */}
-        <div className="px-6 sm:px-8 py-4 bg-[#FAFAFC] border-t border-black/[0.08] flex items-center justify-between gap-4">
+        <div className="px-6 sm:px-8 py-4 bg-[#F7F7F5] dark:bg-[#0D0D10] border-t border-black/[0.08] dark:border-white/[0.08] flex items-center justify-between gap-4">
           <a
             href={project.githubUrl || PORTFOLIO_DATA.personal.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#0071E3] hover:underline underline-offset-4 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-medium border border-black/15 dark:border-white/15 hover:border-[#3D5A00] dark:hover:border-[#C6F432] text-[#0A0A0B] dark:text-[#F4F4F5] transition-colors whitespace-nowrap"
           >
-            <span>
-              {project.githubUrl ? 'View Source Repository' : 'Browse GitHub Profile'}
-            </span>
+            <span>GitHub</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
 
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 text-[13px] font-medium text-white bg-[#1E293B] hover:bg-[#0F172A] rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E293B]"
+            className="px-5 py-2 text-[13px] font-semibold text-[#0A0A0B] bg-[#C6F432] hover:bg-[#d5f85f] rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
           >
             Done
           </button>

@@ -2,10 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { PORTFOLIO_DATA } from '../data/portfolioData';
 import { resolveActiveSection } from '../utils/portfolioUtils';
-import { Menu, X } from 'lucide-react';
-import { APPLE_EASE } from './motion/MotionWrappers';
+import { Menu, X, Sun, Moon } from 'lucide-react';
+import { APPLE_EASE, MagneticButton } from './motion/MotionWrappers';
+import type { ThemeMode } from '../App';
 
 interface NavbarProps {
+  theme: ThemeMode;
+  onToggleTheme: () => void;
   onOpenResume: () => void;
 }
 
@@ -27,7 +30,11 @@ const MOBILE_NAV_LINKS = [
   { label: 'Contact', href: '#contact' },
 ];
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  theme,
+  onToggleTheme,
+  onOpenResume,
+}) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
@@ -45,7 +52,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
     ];
 
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 16);
+      setIsScrolled(window.scrollY > 24);
 
       const bounds = trackedIds
         .map((id) => {
@@ -53,7 +60,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
           if (!el) return null;
           return { id, top: el.offsetTop, height: el.offsetHeight };
         })
-        .filter((item): item is { id: string; top: number; height: number } => item !== null);
+        .filter(
+          (item): item is { id: string; top: number; height: number } =>
+            item !== null
+        );
 
       const resolved = resolveActiveSection(bounds, window.scrollY, 140);
       if (resolved === 'tech-universe') {
@@ -72,26 +82,34 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
+      data-scrolled={isScrolled ? 'true' : 'false'}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? 'bg-[#F8FAFF]/88 backdrop-blur-xl border-b border-[#0071E3]/10 shadow-[0_4px_24px_-12px_rgba(15,23,42,0.12)]'
-          : 'bg-[#F6F9FF]/75 backdrop-blur-md border-b border-transparent'
+          ? 'bg-[#F7F7F5]/82 dark:bg-[#0A0A0B]/80 backdrop-blur-xl border-b border-black/[0.08] dark:border-white/[0.09] shadow-[0_8px_30px_-14px_rgba(0,0,0,0.22)]'
+          : 'bg-[#F7F7F5]/55 dark:bg-[#0A0A0B]/55 backdrop-blur-md border-b border-black/[0.03] dark:border-white/[0.04]'
       }`}
     >
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 h-[52px] flex items-center justify-between gap-8">
+      <div
+        className={`max-w-[1200px] mx-auto px-6 sm:px-8 flex items-center justify-between gap-6 transition-all duration-300 ${
+          isScrolled ? 'h-14' : 'h-20'
+        }`}
+      >
         {/* Zone 1: Single-element Brand Wordmark */}
         <a
           href="#hero"
-          className="text-[15px] font-semibold tracking-[-0.02em] text-[#0F172A] hover:text-[#0071E3] transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] rounded"
+          className={`font-display font-bold tracking-[-0.03em] text-[#0A0A0B] dark:text-[#F4F4F5] hover:text-[#3D5A00] dark:hover:text-[#C6F432] transition-all duration-300 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432] rounded ${
+            isScrolled ? 'text-[16px]' : 'text-[18px]'
+          }`}
           aria-label="Tejas Tiwari - Home"
         >
           {PORTFOLIO_DATA.personal.name}
+          <span className="text-[#3D5A00] dark:text-[#C6F432]">.</span>
         </a>
 
         {/* Zone 2: 5 Clean Single-Line Navigation Links */}
         <nav
           aria-label="Main Navigation"
-          className="hidden md:flex items-center gap-8 text-[13px] font-medium text-[#475569]"
+          className="hidden md:flex items-center gap-7 lg:gap-8 text-[14px] font-medium text-[#0A0A0B]/75 dark:text-[#F4F4F5]/75"
         >
           {DESKTOP_NAV_LINKS.map((link) => {
             const isActive = activeSection === link.id;
@@ -99,16 +117,18 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
               <a
                 key={link.id}
                 href={link.href}
-                className={`relative py-1 transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] rounded ${
-                  isActive ? 'text-[#0071E3] font-semibold' : 'hover:text-[#0F172A]'
+                className={`relative py-1 transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432] rounded ${
+                  isActive
+                    ? 'text-[#3D5A00] dark:text-[#C6F432] font-semibold'
+                    : 'hover:text-[#0A0A0B] dark:hover:text-[#F4F4F5]'
                 }`}
               >
                 {link.label}
                 {isActive && (
                   <motion.span
-                    layoutId="apple-nav-indicator"
-                    transition={{ duration: 0.3, ease: APPLE_EASE }}
-                    className="absolute left-0 right-0 -bottom-[2px] h-[2px] bg-[#1E293B] rounded-full"
+                    layoutId="brand-nav-indicator"
+                    transition={{ duration: 0.28, ease: APPLE_EASE }}
+                    className="absolute left-0 right-0 -bottom-[2px] h-[2px] bg-[#0A0A0B] dark:bg-[#C6F432] rounded-full"
                   />
                 )}
               </a>
@@ -116,24 +136,65 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
           })}
         </nav>
 
-        {/* Zone 3: Single Primary Action */}
-        <div className="hidden md:flex items-center shrink-0">
+        {/* Zone 3: Theme Switcher + Primary Resume CTA */}
+        <div className="hidden md:flex items-center gap-2.5 shrink-0">
           <button
             type="button"
-            onClick={onOpenResume}
-            className="px-4 py-1.5 text-[12px] font-medium text-white bg-[#1E293B] hover:bg-[#0F172A] rounded-full shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1E293B]"
-            aria-label="View Resume"
+            onClick={onToggleTheme}
+            aria-label={
+              theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+            }
+            title={
+              theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+            }
+            data-testid="theme-toggle-button"
+            className={`flex items-center justify-center rounded-full border border-black/10 dark:border-white/15 bg-white/80 dark:bg-[#121215]/80 text-[#0A0A0B] dark:text-[#F4F4F5] hover:border-black/25 dark:hover:border-[#C6F432]/60 hover:text-[#3D5A00] dark:hover:text-[#C6F432] transition-all duration-300 cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432] ${
+              isScrolled ? 'w-9 h-9' : 'w-10 h-10'
+            }`}
           >
-            Resume
+            {theme === 'dark' ? (
+              <Sun className="w-4 h-4" />
+            ) : (
+              <Moon className="w-4 h-4" />
+            )}
           </button>
+
+          <MagneticButton strength={0.2}>
+            <button
+              type="button"
+              onClick={onOpenResume}
+              className={`font-semibold text-[#0A0A0B] bg-[#C6F432] hover:bg-[#d5f85f] rounded-full transition-all duration-300 whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#C6F432] ${
+                isScrolled
+                  ? 'px-4 py-1.5 text-[12px]'
+                  : 'px-5 py-2 text-[13px]'
+              }`}
+              aria-label="View Resume"
+            >
+              Resume
+            </button>
+          </MagneticButton>
         </div>
 
-        {/* Mobile Menu Trigger */}
-        <div className="flex md:hidden items-center shrink-0">
+        {/* Mobile Controls */}
+        <div className="flex md:hidden items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={
+              theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+            }
+            className="w-10 h-10 flex items-center justify-center rounded-full border border-black/10 dark:border-white/15 bg-white/80 dark:bg-[#121215]/80 text-[#0A0A0B] dark:text-[#F4F4F5] cursor-pointer"
+          >
+            {theme === 'dark' ? (
+              <Sun className="w-4 h-4" />
+            ) : (
+              <Moon className="w-4 h-4" />
+            )}
+          </button>
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="w-10 h-10 -mr-2 flex items-center justify-center text-[#1D1D1F] rounded-full hover:bg-black/[0.04] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] cursor-pointer"
+            className="w-10 h-10 -mr-1.5 flex items-center justify-center text-[#0A0A0B] dark:text-[#F4F4F5] rounded-full hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432] cursor-pointer"
             aria-label={mobileMenuOpen ? 'Close Menu' : 'Open Menu'}
             aria-expanded={mobileMenuOpen}
           >
@@ -149,8 +210,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.28, ease: APPLE_EASE }}
-            className="md:hidden bg-[#F8FAFF]/98 backdrop-blur-xl border-b border-[#0071E3]/15 overflow-hidden"
+            transition={{ duration: 0.26, ease: APPLE_EASE }}
+            className="md:hidden bg-[#F7F7F5]/95 dark:bg-[#0A0A0B]/95 backdrop-blur-xl border-b border-black/10 dark:border-white/10 overflow-hidden"
           >
             <div className="px-6 py-6 space-y-5">
               <nav aria-label="Mobile Navigation" className="flex flex-col space-y-1">
@@ -159,7 +220,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
                     key={link.label}
                     href={link.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="py-2.5 text-lg font-medium tracking-[-0.02em] text-[#0F172A] hover:text-[#0071E3] border-b border-[#0F172A]/[0.06] last:border-b-0 transition-colors"
+                    className="py-3 text-lg font-medium tracking-[-0.02em] text-[#0A0A0B] dark:text-[#F4F4F5] hover:text-[#3D5A00] dark:hover:text-[#C6F432] border-b border-black/[0.06] dark:border-white/[0.08] last:border-b-0 transition-colors"
                   >
                     {link.label}
                   </a>
@@ -173,7 +234,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
                     setMobileMenuOpen(false);
                     onOpenResume();
                   }}
-                  className="w-full py-3 px-5 text-sm font-medium text-white bg-[#1E293B] hover:bg-[#0F172A] rounded-full shadow-xs transition-colors cursor-pointer"
+                  className="w-full py-3 px-5 text-sm font-semibold text-[#0A0A0B] bg-[#C6F432] hover:bg-[#d5f85f] rounded-full transition-colors cursor-pointer"
                 >
                   View Resume
                 </button>

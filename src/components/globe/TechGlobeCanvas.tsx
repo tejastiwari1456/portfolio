@@ -9,6 +9,7 @@ import {
   computeTargetRotationForNode,
 } from '../../utils/techGlobeLogic';
 import {
+  createLightDotTexture,
   createRadialGlowTexture,
   createSkillHologramTexture,
 } from './techGlobeTextures';
@@ -27,6 +28,7 @@ interface TechGlobeCanvasProps {
   autoRotate: boolean;
   reducedMotion: boolean;
   resetTrigger: number;
+  theme: 'dark' | 'light';
   onHoverSkill: (payload: HoveredSkillPayload | null) => void;
   onSelectSkill: (node: GlobeSkillNode | null) => void;
   onDraggingChange: (dragging: boolean) => void;
@@ -44,6 +46,9 @@ interface SkillRuntimeNode {
   flareMaterial: THREE.SpriteMaterial;
   labelSprite: THREE.Sprite;
   labelMaterial: THREE.SpriteMaterial;
+  darkTex: THREE.CanvasTexture;
+  lightTex: THREE.CanvasTexture;
+  lightActiveTex: THREE.CanvasTexture;
   hitProxy: THREE.Mesh;
   unitNormalLocal: THREE.Vector3;
   currentScale: number;
@@ -144,6 +149,7 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
   autoRotate,
   reducedMotion,
   resetTrigger,
+  theme,
   onHoverSkill,
   onSelectSkill,
   onDraggingChange,
@@ -156,6 +162,7 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
   const selectedSkillIdRef = useRef(selectedSkillId);
   const autoRotateRef = useRef(autoRotate);
   const reducedMotionRef = useRef(reducedMotion);
+  const themeRef = useRef<'dark' | 'light'>(theme);
   const onHoverSkillRef = useRef(onHoverSkill);
   const onSelectSkillRef = useRef(onSelectSkill);
   const onDraggingChangeRef = useRef(onDraggingChange);
@@ -163,11 +170,13 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
   const requestExternalRenderRef = useRef<(() => void) | null>(null);
   const focusNodeRef = useRef<((skillId: string | null) => void) | null>(null);
   const resetViewFnRef = useRef<(() => void) | null>(null);
+  const kickThemeTransitionRef = useRef<(() => void) | null>(null);
 
   activeCategoryRef.current = activeCategory;
   selectedSkillIdRef.current = selectedSkillId;
   autoRotateRef.current = autoRotate;
   reducedMotionRef.current = reducedMotion;
+  themeRef.current = theme;
   onHoverSkillRef.current = onHoverSkill;
   onSelectSkillRef.current = onSelectSkill;
   onDraggingChangeRef.current = onDraggingChange;
@@ -181,6 +190,10 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
   useEffect(() => {
     requestExternalRenderRef.current?.();
   }, [activeCategory, autoRotate, reducedMotion]);
+
+  useEffect(() => {
+    kickThemeTransitionRef.current?.();
+  }, [theme]);
 
   useEffect(() => {
     if (resetTrigger > 0) {
@@ -212,7 +225,8 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.25;
+    renderer.setClearColor(0x000000, 0);
     renderer.setPixelRatio(
       isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
     );
@@ -231,15 +245,21 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
     const height = Math.max(mountEl.clientHeight, 420);
     renderer.setSize(width, height, false);
 
-    // Scene, camera & deep-space depth fog
+    // Scene, camera & theme-aware depth fog
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x040814, 0.032);
+    const darkFogColor = new THREE.Color(0x0a0a0b);
+    const lightFogColor = new THREE.Color(0xf7f7f5);
+    const fog = new THREE.FogExp2(
+      themeRef.current === 'dark' ? 0x0a0a0b : 0xf7f7f5,
+      themeRef.current === 'dark' ? 0.022 : 0.01
+    );
+    scene.fog = fog;
 
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 60);
     const getResponsiveCameraZ = (w: number) =>
-      w < 520 ? 11.2 : w < 900 ? 9.4 : 8.55;
-    camera.position.set(0, 0.14, getResponsiveCameraZ(width));
-    camera.lookAt(0, 0.12, 0);
+      w < 520 ? 10.6 : w < 900 ? 8.9 : 8.25;
+    camera.position.set(0, 0.1, getResponsiveCameraZ(width));
+    camera.lookAt(0, 0.1, 0);
 
     // Procedural Studio PBR Environment Map on every device
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -249,21 +269,21 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
     roomEnv.dispose();
     pmremGenerator.dispose();
 
-    // Subtle futuristic blue, cyan, and violet studio lighting rig
-    const hemiLight = new THREE.HemisphereLight(0x7dd3fc, 0x1e1b4b, 1.0);
+    // Subtle crisp white + lime-green studio lighting rig matching the portfolio
+    const hemiLight = new THREE.HemisphereLight(0xf4f4f5, 0x161b0b, 1.0);
     scene.add(hemiLight);
 
-    const cyanKey = new THREE.DirectionalLight(0xbae6fd, 1.7);
-    cyanKey.position.set(6.0, 4.5, 5.5);
-    scene.add(cyanKey);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.65);
+    keyLight.position.set(6.0, 4.5, 5.5);
+    scene.add(keyLight);
 
-    const violetRim = new THREE.DirectionalLight(0x8b5cf6, 1.45);
-    violetRim.position.set(-6.0, 2.0, -4.5);
-    scene.add(violetRim);
+    const limeRim = new THREE.DirectionalLight(0xc6f432, 1.55);
+    limeRim.position.set(-6.0, 2.0, -4.5);
+    scene.add(limeRim);
 
-    const blueUnder = new THREE.DirectionalLight(0x3b82f6, 0.75);
-    blueUnder.position.set(0, -5.5, 3.0);
-    scene.add(blueUnder);
+    const limeUnder = new THREE.DirectionalLight(0x84cc16, 0.72);
+    limeUnder.position.set(0, -5.5, 3.0);
+    scene.add(limeUnder);
 
     // Disposal trackers
     const geometriesToDispose: THREE.BufferGeometry[] = [];
@@ -272,7 +292,7 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
 
     const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
     const SPHERE_RADIUS = 2.42;
-    const SPHERE_CENTER_Y = 0.22;
+    const SPHERE_CENTER_Y = 0.1;
 
     // Master rotating hollow skill-sphere group (NO solid planet sphere underneath!)
     const skillSphereGroup = new THREE.Group();
@@ -280,17 +300,17 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
     skillSphereGroup.rotation.set(0.16, -0.35, 0);
     scene.add(skillSphereGroup);
 
-    // 1. Ethereal hollow inner volumetric light aura (soft light haze, not a solid core)
+    // 1. Ethereal hollow inner volumetric lime aura (soft haze, not a solid core)
     const coreAuraTex = createRadialGlowTexture(
-      'rgba(56, 189, 248, 0.24)',
-      'rgba(99, 102, 241, 0.14)',
-      'rgba(4, 8, 20, 0)'
+      'rgba(198, 244, 50, 0.18)',
+      'rgba(132, 204, 22, 0.09)',
+      'rgba(10, 10, 11, 0)'
     );
     texturesToDispose.push(coreAuraTex);
     const coreAuraMat = new THREE.SpriteMaterial({
       map: coreAuraTex,
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.72,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
@@ -301,17 +321,17 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
     coreAuraSprite.renderOrder = -5;
     scene.add(coreAuraSprite);
 
-    // 2. Spherical shell geometric micro-particles (380 faceted crystal nodes tracing the exact spherical silhouette)
+    // 2. Spherical shell geometric micro-particles (380 faceted dots tracing the spherical silhouette)
     const shellParticleCount = 380;
     const shellParticleGeo = new THREE.OctahedronGeometry(0.022, 0);
     const shellParticleMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
-      emissive: 0x3b82f6,
-      emissiveIntensity: 0.65,
-      metalness: 0.75,
-      roughness: 0.22,
+      emissive: 0xc6f432,
+      emissiveIntensity: 0.62,
+      metalness: 0.72,
+      roughness: 0.24,
       transparent: true,
-      opacity: 0.78,
+      opacity: 0.74,
     });
     geometriesToDispose.push(shellParticleGeo);
     materialsToDispose.push(shellParticleMat);
@@ -322,12 +342,21 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
       shellParticleCount
     );
     const pDummy = new THREE.Object3D();
-    const shellPalette = [
-      new THREE.Color(0x38bdf8), // cyan
-      new THREE.Color(0x60a5fa), // electric blue
-      new THREE.Color(0x818cf8), // indigo-blue
-      new THREE.Color(0xa78bfa), // violet
+    const darkShellPalette = [
+      new THREE.Color(0xc6f432), // signature lime
+      new THREE.Color(0xa3e635), // electric chartreuse
+      new THREE.Color(0xd9f99d), // soft lime glow
+      new THREE.Color(0xe4e4e7), // crisp off-white
     ];
+    const lightShellPalette = [
+      new THREE.Color(0x1a1a1a),
+      new THREE.Color(0x1a1a1a),
+      new THREE.Color(0x1a1a1a),
+      new THREE.Color(0x1a1a1a),
+      new THREE.Color(0x4a6a00), // subtle dark olive rim dot for lime accents
+    ];
+    const shellColorsDark = darkShellPalette;
+    const _scratchColor = new THREE.Color();
     const goldenAngle = Math.PI * (3 - Math.sqrt(5));
     for (let i = 0; i < shellParticleCount; i += 1) {
       const y = 1 - ((i + 0.5) / shellParticleCount) * 2;
@@ -344,7 +373,9 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
       pDummy.scale.setScalar(scale);
       pDummy.updateMatrix();
       shellParticles.setMatrixAt(i, pDummy.matrix);
-      shellParticles.setColorAt(i, shellPalette[i % shellPalette.length]);
+      const initialPalette =
+        themeRef.current === 'dark' ? darkShellPalette : lightShellPalette;
+      shellParticles.setColorAt(i, initialPalette[i % initialPalette.length]);
     }
     shellParticles.instanceMatrix.needsUpdate = true;
     if (shellParticles.instanceColor) {
@@ -356,9 +387,10 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
     // 3. Delicate dashed orbital reference rings (whisper-thin spherical contour accents)
     const guideGeo = buildHollowOrbitalGuideGeometry(SPHERE_RADIUS + 0.02);
     const guideMat = new THREE.LineBasicMaterial({
-      color: 0x38bdf8,
+      color: themeRef.current === 'dark' ? 0xc6f432 : 0x1a1a1a,
       transparent: true,
-      opacity: 0.14,
+      opacity: themeRef.current === 'dark' ? 0.12 : 0.14,
+      toneMapped: false,
     });
     geometriesToDispose.push(guideGeo);
     materialsToDispose.push(guideMat);
@@ -367,9 +399,10 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
     // 4. Outer tilted energy orbit ring (ultra-delicate framing accent)
     const haloRingGeo = new THREE.TorusGeometry(SPHERE_RADIUS + 0.58, 0.006, 8, 96);
     const haloRingMat = new THREE.MeshBasicMaterial({
-      color: 0x6366f1,
+      color: themeRef.current === 'dark' ? 0xc6f432 : 0x1a1a1a,
       transparent: true,
-      opacity: 0.24,
+      opacity: themeRef.current === 'dark' ? 0.2 : 0.14,
+      toneMapped: false,
     });
     geometriesToDispose.push(haloRingGeo);
     materialsToDispose.push(haloRingMat);
@@ -378,24 +411,35 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
     haloRingMesh.rotation.set(Math.PI / 2.25, 0.3, 0.15);
     scene.add(haloRingMesh);
 
-    // 5. Ambient deep-space starlight particles surrounding the sphere
+    // 5a. Dark-mode additive starlight particles surrounding the sphere
     const starCount = 240;
     const starPositions = new Float32Array(starCount * 3);
     const starColors = new Float32Array(starCount * 3);
+    const lightInkPos: number[] = [];
+    const lightLimePos: number[] = [];
     for (let i = 0; i < starCount; i += 1) {
       const u = (i + 0.5) / starCount;
       const theta = i * goldenAngle;
       const y = 1 - 2 * u;
       const rPlane = Math.sqrt(Math.max(0, 1 - y * y));
       const shellR = 6.2 + ((i * 41) % 100) * 0.065;
-      starPositions[i * 3] = Math.cos(theta) * rPlane * shellR;
-      starPositions[i * 3 + 1] = y * shellR;
-      starPositions[i * 3 + 2] = Math.sin(theta) * rPlane * shellR;
+      const px = Math.cos(theta) * rPlane * shellR;
+      const py = y * shellR;
+      const pz = Math.sin(theta) * rPlane * shellR;
+      starPositions[i * 3] = px;
+      starPositions[i * 3 + 1] = py;
+      starPositions[i * 3 + 2] = pz;
 
-      const c = shellPalette[i % shellPalette.length];
+      const c = shellColorsDark[i % shellColorsDark.length];
       starColors[i * 3] = c.r;
       starColors[i * 3 + 1] = c.g;
       starColors[i * 3 + 2] = c.b;
+
+      if (i % 6 === 0) {
+        lightLimePos.push(px, py, pz);
+      } else {
+        lightInkPos.push(px, py, pz);
+      }
     }
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
@@ -409,7 +453,7 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
       map: nodeFlareTex,
       vertexColors: true,
       transparent: true,
-      opacity: 0.55,
+      opacity: themeRef.current === 'dark' ? 0.55 : 0,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
@@ -417,6 +461,44 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
     materialsToDispose.push(starMat);
     const starField = new THREE.Points(starGeo, starMat);
     scene.add(starField);
+
+    // 5b. Light-mode NormalBlending dots (dark ink #1A1A1A at 25-45% + lime #C6F432 w/ olive outline)
+    const lightInkTex = createLightDotTexture(false);
+    const lightLimeTex = createLightDotTexture(true);
+    texturesToDispose.push(lightInkTex, lightLimeTex);
+
+    const lightInkGeo = new THREE.BufferGeometry();
+    lightInkGeo.setAttribute('position', new THREE.Float32BufferAttribute(lightInkPos, 3));
+    const lightInkMat = new THREE.PointsMaterial({
+      size: 0.13,
+      map: lightInkTex,
+      color: 0x1a1a1a,
+      transparent: true,
+      opacity: themeRef.current === 'dark' ? 0 : 0.4,
+      depthWrite: false,
+      blending: THREE.NormalBlending,
+      toneMapped: false,
+    });
+    geometriesToDispose.push(lightInkGeo);
+    materialsToDispose.push(lightInkMat);
+    const lightInkField = new THREE.Points(lightInkGeo, lightInkMat);
+    scene.add(lightInkField);
+
+    const lightLimeGeo = new THREE.BufferGeometry();
+    lightLimeGeo.setAttribute('position', new THREE.Float32BufferAttribute(lightLimePos, 3));
+    const lightLimeMat = new THREE.PointsMaterial({
+      size: 0.22,
+      map: lightLimeTex,
+      transparent: true,
+      opacity: themeRef.current === 'dark' ? 0 : 0.96,
+      depthWrite: false,
+      blending: THREE.NormalBlending,
+      toneMapped: false,
+    });
+    geometriesToDispose.push(lightLimeGeo);
+    materialsToDispose.push(lightLimeMat);
+    const lightLimeField = new THREE.Points(lightLimeGeo, lightLimeMat);
+    scene.add(lightLimeField);
 
     // 6. Interconnected Geodesic Skill Web (curved glowing filaments directly linking the 32 technologies)
     const nodeLookup = new Map(nodes.map((n) => [n.id, n]));
@@ -441,6 +523,7 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
         transparent: true,
         opacity: edge.kind === 'discipline' ? 0.34 : 0.22,
         depthWrite: false,
+        toneMapped: false,
       });
       geometriesToDispose.push(edgeGeo);
       materialsToDispose.push(edgeMat);
@@ -526,22 +609,26 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
       flareSprite.scale.set(flareSize, flareSize, 1);
       vertexGroup.add(flareSprite);
 
-      // Borderless floating holographic technology logo + skill name
-      const holoTex = createSkillHologramTexture(node, maxAnisotropy);
-      texturesToDispose.push(holoTex);
+      // Theme-aware floating node badge + pill label textures (cached once, zero remount on theme toggle)
+      const darkTex = createSkillHologramTexture(node, maxAnisotropy, 'dark', false);
+      const lightTex = createSkillHologramTexture(node, maxAnisotropy, 'light', false);
+      const lightActiveTex = createSkillHologramTexture(node, maxAnisotropy, 'light', true);
+      texturesToDispose.push(darkTex, lightTex, lightActiveTex);
       const labelMaterial = new THREE.SpriteMaterial({
-        map: holoTex,
+        map: themeRef.current === 'dark' ? darkTex : lightTex,
         transparent: true,
         opacity: 1,
         depthWrite: false,
+        blending: THREE.NormalBlending,
+        toneMapped: false,
       });
       materialsToDispose.push(labelMaterial);
 
       const labelSprite = new THREE.Sprite(labelMaterial);
       labelSprite.position
         .copy(unitNormalLocal)
-        .multiplyScalar(SPHERE_RADIUS + 0.18);
-      labelSprite.scale.set(1.18, 0.315, 1);
+        .multiplyScalar(SPHERE_RADIUS + 0.24);
+      labelSprite.scale.set(1.82, 0.448, 1);
       vertexGroup.add(labelSprite);
 
       // Raycasting proxy sphere for smooth hover & click picking
@@ -562,6 +649,9 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
         flareMaterial,
         labelSprite,
         labelMaterial,
+        darkTex,
+        lightTex,
+        lightActiveTex,
         hitProxy,
         unitNormalLocal,
         currentScale: node.visualWeight,
@@ -595,6 +685,14 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
     let renderBusy = false;
     let renderDirty = false;
     let lastTimeMs = performance.now();
+    // Smooth 300ms theme transition blend (0.0 = light, 1.0 = dark)
+    let themeBlend = themeRef.current === 'dark' ? 1 : 0;
+    let lastAppliedPaletteDark = themeRef.current === 'dark';
+    const lightLineColor = new THREE.Color(0x1a1a1a);
+    const lightHighlightLineColor = new THREE.Color(0x4a6a00);
+    const darkGuideColor = new THREE.Color(0xc6f432);
+    const darkShellBase = new THREE.Color(0xc6f432);
+    const lightShellInk = new THREE.Color(0x1a1a1a);
 
     const normalizeAngleDelta = (current: number, target: number): number => {
       let diff = ((target - current + Math.PI) % (Math.PI * 2)) - Math.PI;
@@ -689,6 +787,63 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
       if (!reducedMotionRef.current) {
         haloRingMesh.rotation.z += 0.05 * clampedDt;
         starField.rotation.y += 0.01 * clampedDt;
+        lightInkField.rotation.y += 0.01 * clampedDt;
+        lightLimeField.rotation.y += 0.01 * clampedDt;
+      }
+
+      // Smooth 300ms color transition between light (0) and dark (1) themes without remounting
+      const targetThemeBlend = themeRef.current === 'dark' ? 1 : 0;
+      const isDarkMode = themeRef.current === 'dark';
+      if (reducedMotionRef.current) {
+        themeBlend = targetThemeBlend;
+      } else if (Math.abs(themeBlend - targetThemeBlend) > 0.002) {
+        const delta = clampedDt / 0.3;
+        themeBlend =
+          themeBlend < targetThemeBlend
+            ? Math.min(targetThemeBlend, themeBlend + delta)
+            : Math.max(targetThemeBlend, themeBlend - delta);
+      } else {
+        themeBlend = targetThemeBlend;
+      }
+
+      // Update scene fog, aura, rings, and dot fields cleanly with themeBlend
+      fog.color.copy(lightFogColor).lerp(darkFogColor, themeBlend);
+      fog.density = 0.01 + themeBlend * 0.012;
+
+      coreAuraSprite.visible = themeBlend > 0.02;
+      coreAuraMat.opacity = 0.72 * themeBlend;
+
+      starField.visible = themeBlend > 0.02;
+      starMat.opacity = 0.55 * themeBlend;
+
+      lightInkField.visible = themeBlend < 0.98;
+      lightInkMat.opacity = 0.4 * (1 - themeBlend);
+      lightLimeField.visible = themeBlend < 0.98;
+      lightLimeMat.opacity = 0.96 * (1 - themeBlend);
+
+      guideMat.color.copy(lightLineColor).lerp(darkGuideColor, themeBlend);
+      guideMat.opacity = 0.14 * (1 - themeBlend) + 0.12 * themeBlend;
+
+      haloRingMat.color.copy(lightLineColor).lerp(darkGuideColor, themeBlend);
+      haloRingMat.opacity = 0.14 * (1 - themeBlend) + 0.2 * themeBlend;
+
+      // Hide faceted shell octahedrons' emissive sheen in light mode so only crisp dots show
+      shellParticles.visible = themeBlend > 0.04;
+      shellParticleMat.emissive.copy(lightShellInk).lerp(darkShellBase, themeBlend);
+      shellParticleMat.emissiveIntensity = 0.05 + 0.57 * themeBlend;
+      shellParticleMat.metalness = 0.12 + 0.6 * themeBlend;
+      shellParticleMat.roughness = 0.85 - 0.61 * themeBlend;
+      shellParticleMat.opacity = 0.35 * (1 - themeBlend) + 0.74 * themeBlend;
+
+      if (lastAppliedPaletteDark !== isDarkMode) {
+        lastAppliedPaletteDark = isDarkMode;
+        const nextPalette = isDarkMode ? darkShellPalette : lightShellPalette;
+        for (let i = 0; i < shellParticleCount; i += 1) {
+          shellParticles.setColorAt(i, nextPalette[i % nextPalette.length]);
+        }
+        if (shellParticles.instanceColor) {
+          shellParticles.instanceColor.needsUpdate = true;
+        }
       }
 
       skillSphereGroup.updateMatrixWorld(true);
@@ -706,8 +861,8 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
       }
 
       // 2. Depth-based visibility, prominence weighting & hover highlight per skill node
-      const baseSpriteW = 1.18;
-      const baseSpriteH = 0.315;
+      const baseSpriteW = 1.82;
+      const baseSpriteH = 0.448;
       for (let i = 0; i < runtimeNodes.length; i += 1) {
         const rn = runtimeNodes[i];
         _worldNormal.copy(rn.unitNormalLocal).applyQuaternion(_globeWorldQuat);
@@ -744,12 +899,38 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
           1
         );
 
-        const effectiveOpacity = isConnectedPeer
-          ? Math.max(metrics.opacity, 0.78)
-          : metrics.opacity;
+        // Swap cached texture cleanly for dark / light / light-active states
+        const desiredTex = isDarkMode
+          ? rn.darkTex
+          : isHighlighted
+            ? rn.lightActiveTex
+            : rn.lightTex;
+        if (rn.labelMaterial.map !== desiredTex) {
+          rn.labelMaterial.map = desiredTex;
+          rn.labelMaterial.needsUpdate = true;
+        }
+
+        // Depth-scale label opacity: light mode front=100%, back=30-35%
+        const depthT = Math.max(0, Math.min(1, (facingDot + 0.42) / 0.84));
+        const depthSmooth = depthT * depthT * (3 - 2 * depthT);
+        let lightLabelOp = 0.32 + depthSmooth * 0.68;
+        if (isDimmed) lightLabelOp *= 0.25;
+        if (isHighlighted || isConnectedPeer) lightLabelOp = 1;
+
+        const darkLabelOp = isConnectedPeer
+          ? Math.max(metrics.opacity, 0.88)
+          : !isDimmed && facingDot > 0.02
+            ? Math.min(1, metrics.opacity * 1.15 + 0.12)
+            : metrics.opacity;
+
+        const effectiveOpacity =
+          lightLabelOp * (1 - themeBlend) + darkLabelOp * themeBlend;
 
         rn.labelMaterial.opacity = effectiveOpacity;
-        rn.crystalMaterial.opacity = Math.min(1, effectiveOpacity + 0.12);
+
+        // Hide additive glow sprites and raw vertex rings in light mode so they never overlap text
+        rn.crystalMesh.visible = themeBlend > 0.04;
+        rn.crystalMaterial.opacity = Math.min(1, darkLabelOp + 0.14) * themeBlend;
         rn.crystalMaterial.emissiveIntensity = isHighlighted
           ? 2.2
           : isConnectedPeer
@@ -757,15 +938,19 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
             : rn.data.prominence === 'primary'
               ? 1.05
               : 0.72;
-        rn.ringMaterial.opacity = isHighlighted
-          ? 0.95
-          : Math.min(0.85, effectiveOpacity * 0.72);
-        rn.flareMaterial.opacity = isHighlighted
-          ? 0.92
-          : effectiveOpacity * (rn.data.prominence === 'primary' ? 0.52 : 0.32);
 
-        // Rotate each crystal vertex gently for subtle jewel-like shimmer
-        if (!reducedMotionRef.current) {
+        rn.ringMesh.visible = themeBlend > 0.04;
+        rn.ringMaterial.opacity =
+          (isHighlighted ? 0.95 : Math.min(0.85, darkLabelOp * 0.72)) * themeBlend;
+
+        rn.flareSprite.visible = themeBlend > 0.04;
+        rn.flareMaterial.opacity =
+          (isHighlighted
+            ? 0.92
+            : darkLabelOp * (rn.data.prominence === 'primary' ? 0.52 : 0.32)) *
+          themeBlend;
+
+        if (!reducedMotionRef.current && themeBlend > 0.04) {
           rn.crystalMesh.rotation.y += 0.65 * clampedDt;
           rn.crystalMesh.rotation.x += 0.35 * clampedDt;
         }
@@ -787,32 +972,55 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
         _toCamera.copy(camera.position).sub(_nodeWorldPos).normalize();
         const dot = _worldNormal.dot(_toCamera);
         const depthFactor = Math.max(0.18, Math.min(1, (dot + 0.45) / 0.95));
+        const isEdgeActive = Boolean(
+          focusId && (er.data.fromId === focusId || er.data.toId === focusId)
+        );
 
-        let targetOp = (er.data.kind === 'discipline' ? 0.34 : 0.21) * depthFactor;
+        let darkEdgeOp = (er.data.kind === 'discipline' ? 0.34 : 0.21) * depthFactor;
+        let lightEdgeOp = 0.14;
+
         if (focusId) {
-          if (er.data.fromId === focusId || er.data.toId === focusId) {
-            targetOp = 0.92;
+          if (isEdgeActive) {
+            darkEdgeOp = 0.92;
+            lightEdgeOp = 0.85;
           } else {
-            targetOp *= 0.32;
+            darkEdgeOp *= 0.32;
+            lightEdgeOp = 0.06;
           }
         } else if (activeCat !== 'All') {
           const fromCat = nodeLookup.get(er.data.fromId)?.category;
           const toCat = nodeLookup.get(er.data.toId)?.category;
           if (fromCat === activeCat && toCat === activeCat) {
-            targetOp = 0.74 * depthFactor;
+            darkEdgeOp = 0.74 * depthFactor;
+            lightEdgeOp = 0.62;
           } else if (fromCat === activeCat || toCat === activeCat) {
-            targetOp = 0.24 * depthFactor;
+            darkEdgeOp = 0.24 * depthFactor;
+            lightEdgeOp = 0.16;
           } else {
-            targetOp = 0.05;
+            darkEdgeOp = 0.05;
+            lightEdgeOp = 0.04;
           }
         }
 
-        er.material.opacity = THREE.MathUtils.damp(
-          er.material.opacity,
-          targetOp,
-          9,
-          clampedDt
-        );
+        const targetOp =
+          lightEdgeOp * (1 - themeBlend) + darkEdgeOp * themeBlend;
+
+        const targetDarkCol = _scratchColor.set(er.data.accentHex);
+        const targetLightCol = isEdgeActive
+          ? lightHighlightLineColor
+          : lightLineColor;
+        er.material.color
+          .copy(targetLightCol)
+          .lerp(targetDarkCol, themeBlend);
+
+        er.material.opacity = reducedMotionRef.current
+          ? targetOp
+          : THREE.MathUtils.damp(
+              er.material.opacity,
+              targetOp,
+              9,
+              clampedDt
+            );
       }
     };
 
@@ -851,6 +1059,15 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
       return true;
     }
 
+    function renderFrameNow() {
+      if (disposed) return;
+      const now = performance.now();
+      const dt = Math.min(Math.max((now - lastTimeMs) / 1000, 0.001), 0.05);
+      lastTimeMs = now;
+      stepScene(dt, now);
+      renderer.render(scene, camera);
+    }
+
     function requestRender() {
       if (disposed) return;
       if (shouldLoopContinuously()) return;
@@ -862,11 +1079,7 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
       frameId = requestAnimationFrame(() => {
         if (disposed) return;
         renderDirty = false;
-        const now = performance.now();
-        const dt = (now - lastTimeMs) / 1000;
-        lastTimeMs = now;
-        stepScene(dt, now);
-        renderer.render(scene, camera);
+        renderFrameNow();
 
         const done = () => {
           renderBusy = false;
@@ -879,15 +1092,22 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
       });
     }
     requestExternalRenderRef.current = requestRender;
+    kickThemeTransitionRef.current = () => {
+      if (disposed) return;
+      if (reducedMotionRef.current || !shouldLoopContinuously()) {
+        // Render immediately on the existing WebGL context so there is zero stale frame
+        themeBlend = themeRef.current === 'dark' ? 1 : 0;
+        renderDirty = false;
+        renderFrameNow();
+      } else {
+        requestRender();
+      }
+    };
 
     function tick() {
       if (disposed) return;
       if (!shouldLoopContinuously()) return;
-      const now = performance.now();
-      const dt = (now - lastTimeMs) / 1000;
-      lastTimeMs = now;
-      stepScene(dt, now);
-      renderer.render(scene, camera);
+      renderFrameNow();
 
       if (isSoftwareGl) afterDraw(tick);
       else frameId = requestAnimationFrame(tick);
@@ -931,7 +1151,8 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
           hoveredSkillId = null;
           renderer.domElement.style.cursor = isPointerDown ? 'grabbing' : 'grab';
           onHoverSkillRef.current(null);
-          requestRender();
+          if (reducedMotionRef.current || !shouldLoopContinuously()) renderFrameNow();
+          else requestRender();
         }
         return;
       }
@@ -949,7 +1170,8 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
         screenX: sx,
         screenY: sy,
       });
-      requestRender();
+      if (reducedMotionRef.current || !shouldLoopContinuously()) renderFrameNow();
+      else requestRender();
     };
 
     const onPointerDown = (e: PointerEvent) => {
@@ -1114,6 +1336,7 @@ export const TechGlobeCanvas: React.FC<TechGlobeCanvasProps> = ({
         mountEl.removeChild(dom);
       }
       requestExternalRenderRef.current = null;
+      kickThemeTransitionRef.current = null;
       focusNodeRef.current = null;
       resetViewFnRef.current = null;
     };
