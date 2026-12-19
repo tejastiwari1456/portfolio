@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { PORTFOLIO_DATA, Project } from '../data/portfolioData';
 import { X, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { APPLE_EASE } from './motion/MotionWrappers';
+import { MOTION_SPRINGS } from '../utils/motionTokens';
 import { TechLogoIcon } from './skills/TechLogoIcon';
 import { WalletLiveDemoRenderer } from './wallet/WalletCardVisualEmblem';
 
@@ -15,6 +16,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
   project,
   onClose,
 }) => {
+  const prefersReduced = Boolean(useReducedMotion());
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
 
   useEffect(() => {
@@ -44,21 +46,34 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
   const slides = project.slides ?? [];
   const activeSlide = slides[activeSlideIndex] ?? slides[0];
   const hasInteractiveMiniDemo = !project.featured;
+  const useSharedLayout = Boolean(project.featured && !prefersReduced);
 
   return (
-    <div
+    <motion.div
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
+      data-testid="case-study-dialog"
+      data-project-id={project.id}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.24, ease: APPLE_EASE }}
       onClick={onClose}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/75 backdrop-blur-md"
     >
       <motion.div
-        initial={{ opacity: 0, scale: 0.96, y: 12 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.28, ease: APPLE_EASE }}
+        layoutId={useSharedLayout ? `project-shell-${project.id}` : undefined}
+        initial={useSharedLayout ? undefined : { opacity: 0, scale: 0.96, y: 12 }}
+        animate={useSharedLayout ? undefined : { opacity: 1, scale: 1, y: 0 }}
+        exit={useSharedLayout ? undefined : { opacity: 0, scale: 0.97, y: 10 }}
+        transition={
+          useSharedLayout
+            ? MOTION_SPRINGS.standard
+            : { duration: 0.28, ease: APPLE_EASE }
+        }
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-4xl max-h-[90vh] bg-white dark:bg-[#121215] border border-black/10 dark:border-white/10 rounded-3xl shadow-2xl flex flex-col overflow-hidden"
+        className="relative w-full max-w-4xl max-h-[90vh] bg-white dark:bg-[#121215] border border-black/10 dark:border-white/10 rounded-[28px] shadow-2xl flex flex-col overflow-hidden"
       >
         {/* Modal Header */}
         <div className="px-6 sm:px-8 py-5 border-b border-black/[0.08] dark:border-white/[0.08] flex items-start justify-between gap-4">
@@ -74,12 +89,14 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                 </>
               )}
             </div>
-            <h2
+            <motion.h2
               id="modal-title"
+              layoutId={useSharedLayout ? `project-title-${project.id}` : undefined}
+              transition={MOTION_SPRINGS.standard}
               className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-[#0A0A0B] dark:text-[#F4F4F5]"
             >
               {project.name}
-            </h2>
+            </motion.h2>
           </div>
 
           <button
@@ -111,7 +128,11 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
 
           {/* Product Tour Preview (for Flagship Projects) */}
           {slides.length > 0 && activeSlide && (
-            <div className="rounded-2xl overflow-hidden border border-black/[0.08] dark:border-white/[0.09] bg-[#EFEFED] dark:bg-[#18181C]">
+            <motion.div
+              layoutId={useSharedLayout ? `project-media-${project.id}` : undefined}
+              transition={MOTION_SPRINGS.standard}
+              className="rounded-2xl overflow-hidden border border-black/[0.08] dark:border-white/[0.09] bg-[#EFEFED] dark:bg-[#18181C]"
+            >
               <div className="px-4 py-2.5 flex items-center justify-between gap-3 border-b border-black/[0.07] dark:border-white/[0.07]">
                 <span className="font-mono-code text-[11px] font-semibold text-[#3D5A00] dark:text-[#C6F432]">
                   0{activeSlideIndex + 1} / 0{slides.length} · {activeSlide.title}
@@ -156,7 +177,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
               <p className="px-4 py-2.5 text-[12px] text-[#0A0A0B]/70 dark:text-[#F4F4F5]/70">
                 {activeSlide.caption}
               </p>
-            </div>
+            </motion.div>
           )}
 
           {/* Overview */}
@@ -239,6 +260,6 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
           </button>
         </div>
       </motion.div>
-    </div>
+    </motion.div>
   );
 };

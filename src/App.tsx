@@ -4,7 +4,14 @@
  */
 
 import React, { Suspense, lazy, useState, useEffect } from 'react';
-import { MotionConfig, motion, AnimatePresence } from 'motion/react';
+import {
+  MotionConfig,
+  motion,
+  AnimatePresence,
+  useScroll,
+  useTransform,
+  useReducedMotion,
+} from 'motion/react';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
@@ -27,6 +34,7 @@ import {
 import { CustomCursor } from './components/motion/CustomCursor';
 import { PageLoadReveal } from './components/motion/PageLoadReveal';
 import { hasSeenPreloader } from './utils/preloader';
+import { HERO_SCENE_LIMITS } from './utils/heroScene';
 
 const LazyResumeModal = lazy(() =>
   import('./components/ResumeModal').then((m) => ({
@@ -45,6 +53,7 @@ const PortfolioShell: React.FC<PortfolioShellProps> = ({
   theme,
   onToggleTheme,
 }) => {
+  const prefersReduced = Boolean(useReducedMotion());
   const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [heroRevealed, setHeroRevealed] = useState(() => {
@@ -53,6 +62,14 @@ const PortfolioShell: React.FC<PortfolioShellProps> = ({
     return Boolean(reduced) || hasSeenPreloader(window.sessionStorage);
   });
   const { scrollTo } = useSmoothScroll();
+
+  // Sticky stacking scroll effect: Hero scales down to 0.92, blurs slightly, and shifts up as About slides over it
+  const { scrollY } = useScroll();
+  const scrollRange = typeof window !== 'undefined' ? Math.max(600, window.innerHeight) : 900;
+  const heroScale = useTransform(scrollY, [0, scrollRange], [1, HERO_SCENE_LIMITS.stackMinScale]);
+  const heroY = useTransform(scrollY, [0, scrollRange], [0, HERO_SCENE_LIMITS.stackMaxShiftPx]);
+  const heroOpacity = useTransform(scrollY, [0, scrollRange], [1, HERO_SCENE_LIMITS.stackMinOpacity]);
+  const heroBlur = useTransform(scrollY, [0, scrollRange], ['blur(0px)', `blur(${HERO_SCENE_LIMITS.stackMaxBlurPx}px)`]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -94,34 +111,57 @@ const PortfolioShell: React.FC<PortfolioShellProps> = ({
       />
 
       {/* Continuous Scroll-Storytelling Main Content */}
-      <main id="main-content">
-        {/* Chapter 0: Hero Introduction */}
-        <Hero revealActive={heroRevealed} />
+      <main id="main-content" className="relative">
+        {/* Chapter 0: Sticky Pinned Hero (scales down & blurs as About slides over) */}
+        <div
+          data-testid="hero-sticky-container"
+          className={`${prefersReduced ? 'relative' : 'sticky top-0'} z-0`}
+        >
+          <motion.div
+            data-testid="hero-stack-transform"
+            style={
+              prefersReduced
+                ? undefined
+                : {
+                    scale: heroScale,
+                    y: heroY,
+                    opacity: heroOpacity,
+                    filter: heroBlur,
+                    transformOrigin: 'center top',
+                  }
+            }
+          >
+            <Hero revealActive={heroRevealed} />
+          </motion.div>
+        </div>
 
-        {/* Outlined Engineering Stack Marquee */}
-        <StackMarquee />
+        {/* Elevated Foreground Sheet sliding smoothly over the Hero */}
+        <div className="relative z-10 bg-[#F7F7F5] dark:bg-[#0A0A0B] shadow-[0_-24px_60px_-20px_rgba(0,0,0,0.28)] dark:shadow-[0_-28px_72px_-16px_rgba(0,0,0,0.88)]">
+          {/* Huge Outlined Engineering Stack Marquee (reverses on scroll direction change) */}
+          <StackMarquee />
 
-        {/* Chapter 1: About & Engineering Philosophy */}
-        <About />
+          {/* Chapter 1: About & Engineering Philosophy */}
+          <About />
 
-        {/* Chapter 2: Technical Arsenal & Interactive 3D Galaxy */}
-        <Skills />
+          {/* Chapter 2: Technical Arsenal & Interactive 3D Galaxy */}
+          <Skills />
 
-        {/* Chapter 4: Featured Product Showcases & Interactive Builds */}
-        <Projects />
+          {/* Chapter 4: Featured Product Showcases & Interactive Builds */}
+          <Projects />
 
-        {/* Chapter 5: Achievements & Verified Credentials */}
-        <Achievements />
+          {/* Chapter 5: Achievements & Verified Credentials */}
+          <Achievements />
 
-        {/* Chapter 6: Academic Chronology */}
-        <Education />
+          {/* Chapter 6: Academic Chronology */}
+          <Education />
 
-        {/* Chapter 7: Closing Invitation & Contact */}
-        <Contact onOpenResume={() => setIsResumeModalOpen(true)} />
+          {/* Chapter 7: Closing Invitation & Contact */}
+          <Contact onOpenResume={() => setIsResumeModalOpen(true)} />
+
+          {/* Minimalist Footer */}
+          <Footer />
+        </div>
       </main>
-
-      {/* Minimalist Footer */}
-      <Footer />
 
       {/* Interactive Resume Modal */}
       {isResumeModalOpen && (

@@ -1,18 +1,12 @@
-import React, { Suspense, lazy, useState } from 'react';
-import { motion } from 'motion/react';
+import React, { createRef, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { PORTFOLIO_DATA, Project } from '../data/portfolioData';
-import { ProjectBrowserHero } from './ProjectVisuals';
 import { ArrowUpRight, Play } from 'lucide-react';
-
-const LazyProjectDetailModal = lazy(() =>
-  import('./ProjectDetailModal').then((m) => ({
-    default: m.ProjectDetailModal,
-  }))
-);
+import { ProjectDetailModal } from './ProjectDetailModal';
+import { StackedProjectCard } from './projects/StackedProjectCard';
 import {
   APPLE_EASE,
   Reveal,
-  MagneticButton,
 } from './motion/MotionWrappers';
 import { SectionDomainMotion } from './SectionDomainMotion';
 import { TechLogoIcon } from './skills/TechLogoIcon';
@@ -77,145 +71,6 @@ const MINI_IMPACT_STATS: Record<
   },
 };
 
-interface FeaturedCaseStudyCardProps {
-  project: Project;
-  index: number;
-  onOpenDemo: (p: Project) => void;
-}
-
-const FeaturedCaseStudyCard: React.FC<FeaturedCaseStudyCardProps> = ({
-  project,
-  index,
-  onOpenDemo,
-}) => {
-  const caseStudy = project.caseStudy ?? {
-    problem: project.shortDescription,
-    built: project.features[0] ?? project.fullDescription,
-    result: project.highlights?.join(' · ') ?? project.statusText ?? '',
-    browserUrl: `${project.id}.app/dashboard`,
-    heroSlideIndex: 0,
-  };
-
-  return (
-    <motion.article
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.55, ease: APPLE_EASE }}
-      className="group/case rounded-3xl p-5 sm:p-8 lg:p-10 bg-white dark:bg-[#121215] text-[#0A0A0B] dark:text-[#F4F4F5] border border-black/[0.08] dark:border-white/[0.09] hover:border-[#3D5A00]/60 dark:hover:border-[#C6F432]/70 transition-colors duration-300"
-    >
-      {/* Top Case-Study Header + Always-Visible Action Buttons */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-7">
-        <div className="max-w-2xl">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono-code text-[12px] text-[#0A0A0B]/70 dark:text-[#F4F4F5]/70 mb-2.5">
-            <span className="tabular-nums font-semibold text-[#3D5A00] dark:text-[#C6F432]">
-              0{index + 1}
-            </span>
-            <span aria-hidden="true" className="opacity-30">
-              ·
-            </span>
-            <span>{project.category.split('|')[0].trim()}</span>
-            {project.timeline && (
-              <>
-                <span aria-hidden="true" className="opacity-30">
-                  ·
-                </span>
-                <span className="tabular-nums">{project.timeline}</span>
-              </>
-            )}
-          </div>
-
-          <h3
-            className="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-[-0.035em] leading-[1.06] text-[#0A0A0B] dark:text-[#F4F4F5]"
-            style={{ textWrap: 'balance' }}
-          >
-            {project.name}
-          </h3>
-        </div>
-
-        {/* Always Visible Buttons: Live demo (accent) + GitHub (ghost) */}
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <MagneticButton>
-            <button
-              type="button"
-              onClick={() => onOpenDemo(project)}
-              aria-label={`Live demo for ${project.name}`}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[13px] font-semibold text-[#0A0A0B] bg-[#C6F432] hover:bg-[#d5f85f] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
-            >
-              <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
-              <span>Live demo</span>
-            </button>
-          </MagneticButton>
-
-          <a
-            href={project.githubUrl || PORTFOLIO_DATA.personal.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-[13px] font-medium text-[#0A0A0B] dark:text-[#F4F4F5] bg-transparent border border-black/15 dark:border-white/15 hover:border-[#3D5A00] dark:hover:border-[#C6F432] transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
-          >
-            <span>GitHub</span>
-            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </a>
-        </div>
-      </div>
-
-      {/* Full-Width 16:9 Real Dashboard / Product Browser Mockup (>= 900px on desktop) */}
-      {project.slides && project.slides.length > 0 && (
-        <ProjectBrowserHero
-          projectName={project.name}
-          slides={project.slides}
-          heroSlideIndex={caseStudy.heroSlideIndex}
-          browserUrl={caseStudy.browserUrl}
-        />
-      )}
-
-      {/* Three Lines Only: Problem, What I built, Result */}
-      <dl className="mt-7 pt-6 border-t border-black/[0.08] dark:border-white/[0.08] space-y-2.5 text-[14px] sm:text-[15px] leading-relaxed">
-        <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
-          <dt className="font-mono-code text-[12px] font-semibold text-[#3D5A00] dark:text-[#C6F432] sm:w-28 shrink-0">
-            Problem
-          </dt>
-          <dd className="text-[#0A0A0B]/85 dark:text-[#F4F4F5]/85">
-            {caseStudy.problem}
-          </dd>
-        </div>
-
-        <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
-          <dt className="font-mono-code text-[12px] font-semibold text-[#3D5A00] dark:text-[#C6F432] sm:w-28 shrink-0">
-            What I built
-          </dt>
-          <dd className="text-[#0A0A0B]/85 dark:text-[#F4F4F5]/85">
-            {caseStudy.built}
-          </dd>
-        </div>
-
-        <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
-          <dt className="font-mono-code text-[12px] font-semibold text-[#3D5A00] dark:text-[#C6F432] sm:w-28 shrink-0">
-            Result
-          </dt>
-          <dd className="text-[#0A0A0B] dark:text-[#F4F4F5] font-medium">
-            {caseStudy.result}
-          </dd>
-        </div>
-      </dl>
-
-      {/* Small Tech Stack Icon Pills */}
-      <ul
-        aria-label={`${project.name} technology stack`}
-        className="mt-6 pt-5 border-t border-black/[0.07] dark:border-white/[0.07] flex flex-wrap gap-2"
-      >
-        {project.techStack.map((tech) => (
-          <li key={tech}>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F7F7F5] dark:bg-[#18181C] border border-black/[0.08] dark:border-white/[0.08] text-[#0A0A0B]/85 dark:text-[#F4F4F5]/85 whitespace-nowrap">
-              <TechLogoIcon name={tech} className="w-3.5 h-3.5 shrink-0" />
-              <span>{tech}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </motion.article>
-  );
-};
 
 interface NormalProjectCardProps {
   project: Project;
@@ -331,6 +186,13 @@ const NormalProjectCard: React.FC<NormalProjectCardProps> = ({
 export const Projects: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const { featuredProjects, miniProjects } = PORTFOLIO_DATA;
+  const frontendSheetRef = useRef<HTMLDivElement>(null);
+
+  // Stable RefObjects for each sticky slot so the preceding card cleanly observes its cover target
+  const slotRefs = useMemo(
+    () => featuredProjects.map(() => createRef<HTMLDivElement>()),
+    [featuredProjects]
+  );
 
   const orderedMiniProjects = [...miniProjects].sort((a, b) => {
     const idxA = MINI_IMPACT_ORDER.indexOf(a.id);
@@ -339,111 +201,129 @@ export const Projects: React.FC = () => {
   });
 
   return (
-    <section
-      id="projects"
-      className="py-20 md:py-[120px] bg-[#F7F7F5] dark:bg-[#0D0D10] relative overflow-hidden transition-colors duration-300"
-    >
-      <SectionDomainMotion variant="microservice-mesh" />
+    <LayoutGroup id="projects-case-studies">
+      <section
+        id="projects"
+        className="pt-20 md:pt-[120px] bg-[#F7F7F5] dark:bg-[#0D0D10] relative overflow-x-clip transition-colors duration-300"
+      >
+        <SectionDomainMotion variant="microservice-mesh" />
 
-      <div className="max-w-[1200px] mx-auto px-6 sm:px-8 relative z-10">
         {/* Editorial Chapter Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
-          <Reveal className="max-w-2xl">
-            <p className="font-mono-code text-[12px] font-medium tracking-[0.04em] text-[#3D5A00] dark:text-[#C6F432] mb-4">
-              03. Selected Work
-            </p>
-            <h2
-              className="font-display text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-[-0.035em] leading-[1.04] text-[#0A0A0B] dark:text-[#F4F4F5]"
-              style={{ textWrap: 'balance' }}
-            >
-              Featured systems &amp; case studies.
-            </h2>
-            <p className="mt-4 text-base text-[#0A0A0B]/75 dark:text-[#F4F4F5]/75 leading-relaxed">
-              Full-stack platforms ordered by engineering impact—featuring
-              real-time physics simulations, RBAC security, PostgreSQL
-              persistence, and AI-automated grading.
-            </p>
-          </Reveal>
-
-          <Reveal
-            delay={0.1}
-            className="font-mono-code text-[12px] text-[#0A0A0B]/70 dark:text-[#F4F4F5]/70 tabular-nums shrink-0"
-          >
-            <span className="font-semibold text-[#0A0A0B] dark:text-[#C6F432]">
-              {featuredProjects.length} Flagship Systems
-            </span>
-            <span aria-hidden="true" className="mx-2 opacity-30">
-              ·
-            </span>
-            <span>{orderedMiniProjects.length} Frontend Builds</span>
-          </Reveal>
-        </div>
-
-        {/* Flagship Case-Study Cards */}
-        <div className="space-y-12">
-          {featuredProjects.map((project, index) => (
-            <FeaturedCaseStudyCard
-              key={project.id}
-              project={project}
-              index={index}
-              onOpenDemo={(p) => setSelectedProject(p)}
-            />
-          ))}
-        </div>
-
-        {/* Normal Mini-Project Cards (replacing Unfold Wallet) */}
-        {orderedMiniProjects.length > 0 && (
-          <div
-            className="mt-24 pt-20 border-t border-black/10 dark:border-white/10 scroll-mt-24"
-            id="mini-projects"
-          >
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
-              <Reveal className="max-w-2xl">
-                <p className="font-mono-code text-[12px] font-medium tracking-[0.04em] text-[#3D5A00] dark:text-[#C6F432] mb-4">
-                  Frontend Builds
-                </p>
-                <h3
-                  className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.1] text-[#0A0A0B] dark:text-[#F4F4F5]"
-                  style={{ textWrap: 'balance' }}
-                >
-                  Interactive UI &amp; React engineering builds.
-                </h3>
-              </Reveal>
-
-              <Reveal
-                delay={0.1}
-                className="font-mono-code text-[12px] text-[#0A0A0B]/65 dark:text-[#F4F4F5]/65 tabular-nums shrink-0"
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 relative z-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 lg:mb-4">
+            <Reveal className="max-w-2xl">
+              <p className="font-mono-code text-[12px] font-medium tracking-[0.04em] text-[#3D5A00] dark:text-[#C6F432] mb-4">
+                03. Selected Work
+              </p>
+              <h2
+                className="font-display text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-[-0.035em] leading-[1.04] text-[#0A0A0B] dark:text-[#F4F4F5]"
+                style={{ textWrap: 'balance' }}
               >
-                <span>{orderedMiniProjects.length} Interactive Apps</span>
-                <span aria-hidden="true" className="mx-2 opacity-30">
-                  ·
-                </span>
-                <span>Ordered by scope</span>
-              </Reveal>
-            </div>
+                Featured systems &amp; case studies.
+              </h2>
+              <p className="mt-4 text-base text-[#0A0A0B]/75 dark:text-[#F4F4F5]/75 leading-relaxed">
+                Scroll through each full-screen flagship build—hover any browser
+                preview and click to expand the full case study.
+              </p>
+            </Reveal>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {orderedMiniProjects.map((project) => (
-                <NormalProjectCard
-                  key={project.id}
-                  project={project}
-                  onOpenDemo={(p) => setSelectedProject(p)}
-                />
-              ))}
-            </div>
+            <Reveal
+              delay={0.1}
+              className="font-mono-code text-[12px] text-[#0A0A0B]/70 dark:text-[#F4F4F5]/70 tabular-nums shrink-0"
+            >
+              <span className="font-semibold text-[#0A0A0B] dark:text-[#C6F432]">
+                {featuredProjects.length} Flagship Systems
+              </span>
+              <span aria-hidden="true" className="mx-2 opacity-30">
+                ·
+              </span>
+              <span>{orderedMiniProjects.length} Frontend Builds</span>
+            </Reveal>
           </div>
-        )}
+        </div>
 
-        {/* Interactive Demo & Case Study Modal */}
-        {selectedProject && (
-          <Suspense fallback={null}>
-            <LazyProjectDetailModal
+        {/* Sticky 100svh Stacked Flagship Case-Study Cards */}
+        <div data-testid="projects-stack-track" className="relative z-10">
+          {featuredProjects.map((project, index) => {
+            const nextCoverRef =
+              index < featuredProjects.length - 1
+                ? slotRefs[index + 1]
+                : frontendSheetRef;
+            return (
+              <StackedProjectCard
+                key={project.id}
+                project={project}
+                index={index}
+                total={featuredProjects.length}
+                coverTargetRef={nextCoverRef}
+                onOpenCaseStudy={(p) => setSelectedProject(p)}
+                setCardTrackRef={(el) => {
+                  slotRefs[index].current = el;
+                }}
+              />
+            );
+          })}
+        </div>
+
+        {/* Elevated Foreground Sheet sliding over the last sticky Flagship Card */}
+        <div
+          ref={frontendSheetRef}
+          className="relative z-30 bg-[#F7F7F5] dark:bg-[#0D0D10] border-t border-black/10 dark:border-white/10 shadow-[0_-24px_60px_-20px_rgba(0,0,0,0.28)] dark:shadow-[0_-28px_72px_-16px_rgba(0,0,0,0.88)] pt-20 pb-20 md:pt-24 md:pb-[120px] transition-colors duration-300"
+        >
+          {orderedMiniProjects.length > 0 && (
+            <div
+              className="max-w-[1200px] mx-auto px-6 sm:px-8 scroll-mt-24"
+              id="mini-projects"
+            >
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+                <Reveal className="max-w-2xl">
+                  <p className="font-mono-code text-[12px] font-medium tracking-[0.04em] text-[#3D5A00] dark:text-[#C6F432] mb-4">
+                    Frontend Builds
+                  </p>
+                  <h3
+                    className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.1] text-[#0A0A0B] dark:text-[#F4F4F5]"
+                    style={{ textWrap: 'balance' }}
+                  >
+                    Interactive UI &amp; React engineering builds.
+                  </h3>
+                </Reveal>
+
+                <Reveal
+                  delay={0.1}
+                  className="font-mono-code text-[12px] text-[#0A0A0B]/65 dark:text-[#F4F4F5]/65 tabular-nums shrink-0"
+                >
+                  <span>{orderedMiniProjects.length} Interactive Apps</span>
+                  <span aria-hidden="true" className="mx-2 opacity-30">
+                    ·
+                  </span>
+                  <span>Ordered by scope</span>
+                </Reveal>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {orderedMiniProjects.map((project) => (
+                  <NormalProjectCard
+                    key={project.id}
+                    project={project}
+                    onOpenDemo={(p) => setSelectedProject(p)}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Shared-Element Expanded Case Study Modal */}
+        <AnimatePresence>
+          {selectedProject && (
+            <ProjectDetailModal
+              key={selectedProject.id}
               project={selectedProject}
               onClose={() => setSelectedProject(null)}
             />
-          </Suspense>
-        )}
-      </div>
-    </section>
+          )}
+        </AnimatePresence>
+      </section>
+    </LayoutGroup>
   );
 };

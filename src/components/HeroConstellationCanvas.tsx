@@ -11,17 +11,39 @@ import {
   createConstellationParticles,
   stepConstellationParticles,
 } from '../utils/constellationLogic';
+import {
+  capDpr,
+  computeParallaxDepthOffset,
+  HERO_SCENE_LIMITS,
+} from '../utils/heroScene';
 
-const POINTER_LINK_RADIUS = 165;
+const POINTER_LINK_RADIUS = 175;
+
+interface MeshOrb {
+  baseX: number;
+  baseY: number;
+  radiusRatio: number;
+  driftX: number;
+  driftY: number;
+  speed: number;
+  phase: number;
+  depth: number;
+  isPrimaryLime: boolean;
+}
+
+const MESH_ORBS: readonly MeshOrb[] = [
+  { baseX: 0.74, baseY: 0.34, radiusRatio: 0.44, driftX: 0.055, driftY: 0.045, speed: 0.00028, phase: 0.4, depth: 1.0, isPrimaryLime: true },
+  { baseX: 0.22, baseY: 0.68, radiusRatio: 0.40, driftX: 0.048, driftY: 0.05, speed: 0.00022, phase: 2.1, depth: 0.7, isPrimaryLime: true },
+  { baseX: 0.48, baseY: 0.16, radiusRatio: 0.36, driftX: 0.04, driftY: 0.035, speed: 0.00034, phase: 4.3, depth: 0.5, isPrimaryLime: false },
+];
 
 /**
- * Subtle, interactive HTML5 canvas constellation background for the Hero section.
- * Tracks pointer movement non-blockingly across the hero, supports click ripple
- * impulses, adapts to dark/light themes, pauses off-screen, and respects
- * prefers-reduced-motion.
+ * Lightweight HTML5 canvas combining an animated lime & near-black mesh gradient
+ * with an interactive particle constellation that reacts to cursor depth
+ * (max 20px parallax movement) with DPR strictly capped at 1.5.
  */
 export const HeroConstellationCanvas: React.FC = () => {
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = Boolean(useReducedMotion());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const particlesRef = useRef<ConstellationParticle[]>([]);
   const pulsesRef = useRef<ConstellationPulse[]>([]);
@@ -31,6 +53,9 @@ export const HeroConstellationCanvas: React.FC = () => {
     y: -9999,
     active: false,
   });
+  // Normalized pointer (-1..1) and damped parallax offset (max 20px)
+  const targetNormRef = useRef({ nx: 0, ny: 0 });
+  const smoothNormRef = useRef({ nx: 0, ny: 0 });
   const isVisibleRef = useRef(true);
   const isDarkRef = useRef(
     typeof document !== 'undefined'
@@ -56,10 +81,11 @@ export const HeroConstellationCanvas: React.FC = () => {
       const rect = parent.getBoundingClientRect();
       const width = Math.max(1, Math.round(rect.width));
       const height = Math.max(1, Math.round(rect.height));
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = capDpr(window.devicePixelRatio || 1, HERO_SCENE_LIMITS.maxDpr);
 
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
+      canvas.dataset.dpr = String(dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const prevBounds = boundsRef.current;
@@ -76,7 +102,6 @@ export const HeroConstellationCanvas: React.FC = () => {
           targetCount
         );
       } else if (prevBounds.width > 0 && prevBounds.height > 0) {
-        // Proportionally remap existing particles on smooth viewport resize
         const sx = width / prevBounds.width;
         const sy = height / prevBounds.height;
         for (const p of particlesRef.current) {
@@ -88,33 +113,116 @@ export const HeroConstellationCanvas: React.FC = () => {
       setParticleCount(particlesRef.current.length);
     };
 
-    const drawFrame = () => {
+    const drawFrame = (now: number) => {
       const { width, height } = boundsRef.current;
       if (width <= 0 || height <= 0) return;
 
       ctx.clearRect(0, 0, width, height);
 
+      const dark = isDarkRef.current;
+      const maxDim = Math.max(width, height);
+
+      // Smoothly damp normalized cursor parallax so movement stays buttery
+      if (prefersReduced) {
+        smoothNormRef.current.nx = 0;
+        smoothNormRef.current.ny = 0;
+      } else {
+        smoothNormRef.current.nx +=
+          (targetNormRef.current.nx - smoothNormRef.current.nx) * 0.06;
+        smoothNormRef.current.ny +=
+          (targetNormRef.current.ny - smoothNormRef.current.ny) * 0.06;
+      }
+
+      const globalParallax = computeParallaxDepthOffset(
+        smoothNormRef.current.nx,
+        smoothNormRef.current.ny,
+        1,
+        HERO_SCENE_LIMITS.maxParallaxPx
+      );
+      canvas.dataset.parallaxX = String(globalParallax.x);
+      canvas.dataset.parallaxY = String(globalParallax.y);
+
+      // 0. Animated lime & near-black radial mesh gradient layer with parallax depth
+      for (let i = 0; i < MESH_ORBS.length; i++) {
+        const orb = MESH_ORBS[i];
+        const driftX = prefersReduced
+          ? 0
+          : Math.sin(now * orb.speed + orb.phase) * orb.driftX * width;
+        const driftY = prefersReduced
+          ? 0
+          : Math.cos(now * orb.speed * 0.85 + orb.phase) * orb.driftY * height;
+        const orbOffset = computeParallaxDepthOffset(
+          smoothNormRef.current.nx,
+          smoothNormRef.current.ny,
+          orb.depth,
+          HERO_SCENE_LIMITS.maxParallaxPx
+        );
+        const cx = orb.baseX * width + driftX + orbOffset.x;
+        const cy = orb.baseY * height + driftY + orbOffset.y;
+        const r = orb.radiusRatio * maxDim;
+
+        const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        if (orb.isPrimaryLime) {
+          if (dark) {
+            grad.addColorStop(0, 'rgba(198, 244, 50, 0.14)');
+            grad.addColorStop(0.45, 'rgba(198, 244, 50, 0.045)');
+            grad.addColorStop(1, 'rgba(10, 10, 11, 0)');
+          } else {
+            grad.addColorStop(0, 'rgba(198, 244, 50, 0.22)');
+            grad.addColorStop(0.48, 'rgba(110, 148, 0, 0.06)');
+            grad.addColorStop(1, 'rgba(247, 247, 245, 0)');
+          }
+        } else if (dark) {
+          grad.addColorStop(0, 'rgba(34, 42, 16, 0.34)');
+          grad.addColorStop(0.55, 'rgba(18, 20, 16, 0.14)');
+          grad.addColorStop(1, 'rgba(10, 10, 11, 0)');
+        } else {
+          grad.addColorStop(0, 'rgba(90, 120, 0, 0.08)');
+          grad.addColorStop(1, 'rgba(247, 247, 245, 0)');
+        }
+
+        ctx.fillStyle = grad;
+        const x0 = Math.max(0, cx - r);
+        const y0 = Math.max(0, cy - r);
+        const x1 = Math.min(width, cx + r);
+        const y1 = Math.min(height, cy + r);
+        if (x1 > x0 && y1 > y0) {
+          ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+        }
+      }
+
       const particles = particlesRef.current;
       const pointer = pointerRef.current;
-      const dark = isDarkRef.current;
       const maxLinkDist = computeLinkDistance(width);
       const edges = computeConstellationEdges(particles, maxLinkDist, pointer);
 
-      // Base and accent palettes calibrated for contrast without visual clutter
       const baseRgb = dark ? '244, 244, 245' : '10, 10, 11';
       const accentRgb = dark ? '198, 244, 50' : '61, 90, 0';
+
+      // Helper for each particle's depth-layered parallax offset (<= 20px)
+      const getParticlePos = (p: ConstellationParticle) => {
+        if (prefersReduced) return { x: p.x, y: p.y };
+        const depth = Math.min(1, Math.max(0.25, p.radius / 2.2));
+        const off = computeParallaxDepthOffset(
+          smoothNormRef.current.nx,
+          smoothNormRef.current.ny,
+          depth,
+          HERO_SCENE_LIMITS.maxParallaxPx
+        );
+        return { x: p.x + off.x, y: p.y + off.y };
+      };
 
       // 1. Draw constellation edges between neighboring nodes
       ctx.lineWidth = 0.85;
       for (let i = 0; i < edges.length; i++) {
         const edge = edges[i];
-        const a = particles[edge.aIndex];
-        const b = particles[edge.bIndex];
+        const a = getParticlePos(particles[edge.aIndex]);
+        const b = getParticlePos(particles[edge.bIndex]);
 
         if (edge.accentStrength > 0.04) {
           const strokeAlpha =
-            edge.alpha * (dark ? 0.12 : 0.11) +
-            edge.accentStrength * (dark ? 0.28 : 0.24);
+            edge.alpha * (dark ? 0.14 : 0.12) +
+            edge.accentStrength * (dark ? 0.30 : 0.25);
           ctx.strokeStyle = `rgba(${accentRgb}, ${strokeAlpha.toFixed(3)})`;
         } else {
           const strokeAlpha = edge.alpha * (dark ? 0.11 : 0.085);
@@ -127,33 +235,33 @@ export const HeroConstellationCanvas: React.FC = () => {
         ctx.stroke();
       }
 
-      // 2. Draw subtle interactive filaments from active pointer to nearest particles
+      // 2. Draw interactive filaments from active pointer to nearest particles
       if (pointer.active && !prefersReduced) {
         const pointerRadiusSq = POINTER_LINK_RADIUS * POINTER_LINK_RADIUS;
         ctx.lineWidth = 0.9;
         for (let i = 0; i < particles.length; i++) {
-          const p = particles[i];
-          const dx = p.x - pointer.x;
-          const dy = p.y - pointer.y;
+          const pos = getParticlePos(particles[i]);
+          const dx = pos.x - pointer.x;
+          const dy = pos.y - pointer.y;
           const distSq = dx * dx + dy * dy;
           if (distSq < pointerRadiusSq) {
             const dist = Math.sqrt(distSq);
             const strength = 1 - dist / POINTER_LINK_RADIUS;
-            const alpha = strength * (dark ? 0.28 : 0.22);
+            const alpha = strength * (dark ? 0.32 : 0.24);
             ctx.strokeStyle = `rgba(${accentRgb}, ${alpha.toFixed(3)})`;
             ctx.beginPath();
             ctx.moveTo(pointer.x, pointer.y);
-            ctx.lineTo(p.x, p.y);
+            ctx.lineTo(pos.x, pos.y);
             ctx.stroke();
           }
         }
       }
 
-      // 3. Draw expanding ripple rings from subtle click pulses
+      // 3. Draw expanding ripple rings from click pulses
       const pulses = pulsesRef.current;
       for (let i = 0; i < pulses.length; i++) {
         const pulse = pulses[i];
-        ctx.strokeStyle = `rgba(${accentRgb}, ${(pulse.alpha * (dark ? 0.22 : 0.18)).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(${accentRgb}, ${(pulse.alpha * (dark ? 0.24 : 0.18)).toFixed(3)})`;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.arc(pulse.x, pulse.y, pulse.radius, 0, Math.PI * 2);
@@ -163,22 +271,23 @@ export const HeroConstellationCanvas: React.FC = () => {
       // 4. Draw constellation star nodes
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
+        const pos = getParticlePos(p);
         let pointerBoost = 0;
         if (pointer.active) {
-          const dist = Math.hypot(p.x - pointer.x, p.y - pointer.y);
+          const dist = Math.hypot(pos.x - pointer.x, pos.y - pointer.y);
           if (dist < POINTER_LINK_RADIUS) {
             pointerBoost = 1 - dist / POINTER_LINK_RADIUS;
           }
         }
 
-        const useAccent = p.isAccentSeed || pointerBoost > 0.22;
+        const useAccent = p.isAccentSeed || pointerBoost > 0.2;
         const nodeAlpha = useAccent
-          ? Math.min(dark ? 0.65 : 0.55, p.alpha * 0.6 + pointerBoost * 0.4)
-          : p.alpha * (dark ? 0.42 : 0.34);
+          ? Math.min(dark ? 0.78 : 0.62, p.alpha * 0.65 + pointerBoost * 0.42)
+          : p.alpha * (dark ? 0.44 : 0.36);
 
         ctx.fillStyle = `rgba(${useAccent ? accentRgb : baseRgb}, ${nodeAlpha.toFixed(3)})`;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius + pointerBoost * 0.75, 0, Math.PI * 2);
+        ctx.arc(pos.x, pos.y, p.radius + pointerBoost * 0.85, 0, Math.PI * 2);
         ctx.fill();
       }
     };
@@ -200,14 +309,14 @@ export const HeroConstellationCanvas: React.FC = () => {
         dtScale,
         pulsesRef.current
       );
-      drawFrame();
+      drawFrame(now);
 
       rafId = window.requestAnimationFrame(tick);
     };
 
     const startLoop = () => {
       if (prefersReduced) {
-        drawFrame();
+        drawFrame(performance.now());
         return;
       }
       if (rafId === null && isVisibleRef.current && !document.hidden) {
@@ -224,10 +333,9 @@ export const HeroConstellationCanvas: React.FC = () => {
     };
 
     syncCanvasSize();
-    drawFrame();
+    drawFrame(performance.now());
     startLoop();
 
-    // Pointer tracking mapped cleanly into hero canvas coordinates
     const handlePointerMove = (e: PointerEvent) => {
       if (prefersReduced || e.pointerType === 'touch') return;
       const rect = canvas.getBoundingClientRect();
@@ -240,6 +348,11 @@ export const HeroConstellationCanvas: React.FC = () => {
       pointerRef.current.y = y;
       pointerRef.current.active = inside;
       canvas.dataset.pointerActive = inside ? 'true' : 'false';
+
+      if (inside && rect.width > 0 && rect.height > 0) {
+        targetNormRef.current.nx = (x / rect.width) * 2 - 1;
+        targetNormRef.current.ny = (y / rect.height) * 2 - 1;
+      }
     };
 
     const handlePointerDown = (e: PointerEvent) => {
@@ -263,6 +376,8 @@ export const HeroConstellationCanvas: React.FC = () => {
 
     const handleMouseLeave = () => {
       pointerRef.current.active = false;
+      targetNormRef.current.nx = 0;
+      targetNormRef.current.ny = 0;
       canvas.dataset.pointerActive = 'false';
     };
 
@@ -274,7 +389,6 @@ export const HeroConstellationCanvas: React.FC = () => {
       }
     };
 
-    // Pause animation loop automatically when hero scrolls offscreen
     const io =
       typeof IntersectionObserver !== 'undefined'
         ? new IntersectionObserver(
@@ -293,13 +407,12 @@ export const HeroConstellationCanvas: React.FC = () => {
         : null;
     if (io) io.observe(canvas);
 
-    // Sync canvas colors immediately when user toggles dark/light mode
     const themeObserver = new MutationObserver(() => {
       const nextDark = document.documentElement.classList.contains('dark');
       if (nextDark !== isDarkRef.current) {
         isDarkRef.current = nextDark;
         setIsDark(nextDark);
-        drawFrame();
+        drawFrame(performance.now());
       }
     });
     themeObserver.observe(document.documentElement, {
@@ -311,7 +424,7 @@ export const HeroConstellationCanvas: React.FC = () => {
       typeof ResizeObserver !== 'undefined'
         ? new ResizeObserver(() => {
             syncCanvasSize();
-            drawFrame();
+            drawFrame(performance.now());
           })
         : null;
     if (ro && canvas.parentElement) ro.observe(canvas.parentElement);
@@ -344,12 +457,13 @@ export const HeroConstellationCanvas: React.FC = () => {
       data-particle-count={particleCount}
       data-theme-mode={isDark ? 'dark' : 'light'}
       data-pointer-active="false"
-      className="pointer-events-none absolute inset-0 w-full h-full opacity-95"
+      data-dpr="1"
+      className="pointer-events-none absolute inset-0 w-full h-full opacity-100"
       style={{
         maskImage:
-          'radial-gradient(ellipse 92% 88% at 50% 48%, black 45%, transparent 100%)',
+          'radial-gradient(ellipse 96% 92% at 50% 48%, black 52%, transparent 100%)',
         WebkitMaskImage:
-          'radial-gradient(ellipse 92% 88% at 50% 48%, black 45%, transparent 100%)',
+          'radial-gradient(ellipse 96% 92% at 50% 48%, black 52%, transparent 100%)',
       }}
     />
   );
