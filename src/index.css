@@ -45,6 +45,23 @@
     color-scheme: dark;
   }
 
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: clip;
+  }
+
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
@@ -123,12 +140,27 @@
   }
 }
 
-.animate-hero-marquee {
-  animation: hero-stack-marquee 48s linear infinite;
-  will-change: transform;
+@keyframes marquee-reverse {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
 }
 
-.marquee-pause-on-hover:hover .animate-hero-marquee {
+.animate-hero-marquee,
+.animate-marquee-left {
+  animation: hero-stack-marquee 48s linear infinite;
+}
+
+.animate-marquee-right {
+  animation: marquee-reverse 48s linear infinite;
+}
+
+.marquee-pause-on-hover:hover .animate-hero-marquee,
+.marquee-pause-on-hover:hover .animate-marquee-left,
+.marquee-pause-on-hover:hover .animate-marquee-right {
   animation-play-state: paused;
 }
 
@@ -155,7 +187,9 @@ html.dark .marquee-outline-text:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-hero-marquee {
+  .animate-hero-marquee,
+  .animate-marquee-left,
+  .animate-marquee-right {
     animation: none !important;
   }
   *, ::before, ::after {

@@ -17,9 +17,16 @@ import { Education } from './components/Education';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 import { ArrowUp } from 'lucide-react';
-import { APPLE_EASE, CursorSpotlight } from './components/motion/MotionWrappers';
+import {
+  APPLE_EASE,
+  CursorSpotlight,
+  MOTION_DURATION,
+  SmoothScrollProvider,
+  useSmoothScroll,
+} from './components/motion';
 import { CustomCursor } from './components/motion/CustomCursor';
 import { PageLoadReveal } from './components/motion/PageLoadReveal';
+import { hasSeenPreloader } from './utils/preloader';
 
 const LazyResumeModal = lazy(() =>
   import('./components/ResumeModal').then((m) => ({
@@ -29,9 +36,126 @@ const LazyResumeModal = lazy(() =>
 
 export type ThemeMode = 'dark' | 'light';
 
-export default function App() {
+interface PortfolioShellProps {
+  theme: ThemeMode;
+  onToggleTheme: () => void;
+}
+
+const PortfolioShell: React.FC<PortfolioShellProps> = ({
+  theme,
+  onToggleTheme,
+}) => {
   const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [heroRevealed, setHeroRevealed] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    return Boolean(reduced) || hasSeenPreloader(window.sessionStorage);
+  });
+  const { scrollTo } = useSmoothScroll();
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setShowScrollTop(window.scrollY > 520);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const scrollToTop = () => {
+    scrollTo(0);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F7F7F5] dark:bg-[#0A0A0B] text-[#0A0A0B] dark:text-[#F4F4F5] relative transition-colors duration-300">
+      {/* Once-per-session Split-Curtain Preloader (< 2.2s, click to skip) */}
+      <PageLoadReveal onRevealStart={() => setHeroRevealed(true)} />
+
+      {/* Subtle Global Cursor-Follow Spotlight & Accent Ring */}
+      <CursorSpotlight />
+      <CustomCursor />
+
+      {/* Accessible Skip Link */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-[120] px-4 py-2.5 bg-[#C6F432] text-[#0A0A0B] rounded-full shadow-lg font-semibold text-xs focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#C6F432] transition-all"
+      >
+        Skip to main content
+      </a>
+
+      {/* Minimal 2px Electric Lime Scroll Hairline */}
+      <ScrollProgressBar />
+
+      {/* Top Navigation with Dark/Light Mode Toggle */}
+      <Navbar
+        theme={theme}
+        onToggleTheme={onToggleTheme}
+        onOpenResume={() => setIsResumeModalOpen(true)}
+      />
+
+      {/* Continuous Scroll-Storytelling Main Content */}
+      <main id="main-content">
+        {/* Chapter 0: Hero Introduction */}
+        <Hero revealActive={heroRevealed} />
+
+        {/* Outlined Engineering Stack Marquee */}
+        <StackMarquee />
+
+        {/* Chapter 1: About & Engineering Philosophy */}
+        <About />
+
+        {/* Chapter 2: Technical Arsenal & Interactive 3D Galaxy */}
+        <Skills />
+
+        {/* Chapter 4: Featured Product Showcases & Interactive Builds */}
+        <Projects />
+
+        {/* Chapter 5: Achievements & Verified Credentials */}
+        <Achievements />
+
+        {/* Chapter 6: Academic Chronology */}
+        <Education />
+
+        {/* Chapter 7: Closing Invitation & Contact */}
+        <Contact onOpenResume={() => setIsResumeModalOpen(true)} />
+      </main>
+
+      {/* Minimalist Footer */}
+      <Footer />
+
+      {/* Interactive Resume Modal */}
+      {isResumeModalOpen && (
+        <Suspense fallback={null}>
+          <LazyResumeModal
+            isOpen={isResumeModalOpen}
+            onClose={() => setIsResumeModalOpen(false)}
+          />
+        </Suspense>
+      )}
+
+      {/* Subtle Floating Back-to-Top Button */}
+      <AnimatePresence>
+        {showScrollTop && (
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, scale: 0.9, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.9, y: 8 }}
+            transition={{ duration: MOTION_DURATION.micro, ease: APPLE_EASE }}
+            onClick={scrollToTop}
+            className="fixed bottom-6 right-6 z-40 w-11 h-11 flex items-center justify-center bg-[#0A0A0B] dark:bg-[#18181C] hover:bg-[#C6F432] text-[#F4F4F5] hover:text-[#0A0A0B] border border-black/15 dark:border-white/15 shadow-lg rounded-full backdrop-blur-md transition-colors hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432] cursor-pointer"
+            aria-label="Scroll back to top"
+            title="Back to top"
+          >
+            <ArrowUp className="w-4 h-4" />
+          </motion.button>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(() => {
     if (typeof window === 'undefined') return 'dark';
     try {
@@ -56,109 +180,15 @@ export default function App() {
     }
   }, [theme]);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setShowScrollTop(window.scrollY > 520);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#F7F7F5] dark:bg-[#0A0A0B] text-[#0A0A0B] dark:text-[#F4F4F5] relative transition-colors duration-300">
-        {/* Fast Page-Load Name Reveal (< 1.2s) */}
-        <PageLoadReveal />
-
-        {/* Subtle Global Cursor-Follow Spotlight & Accent Ring */}
-        <CursorSpotlight />
-        <CustomCursor />
-
-        {/* Accessible Skip Link */}
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-[120] px-4 py-2.5 bg-[#C6F432] text-[#0A0A0B] rounded-full shadow-lg font-semibold text-xs focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#C6F432] transition-all"
-        >
-          Skip to main content
-        </a>
-
-        {/* Minimal 2px Electric Lime Scroll Hairline */}
-        <ScrollProgressBar />
-
-        {/* Top Navigation with Dark/Light Mode Toggle */}
-        <Navbar
-          theme={theme}
-          onToggleTheme={toggleTheme}
-          onOpenResume={() => setIsResumeModalOpen(true)}
-        />
-
-        {/* Continuous Scroll-Storytelling Main Content */}
-        <main id="main-content">
-          {/* Chapter 0: Hero Introduction */}
-          <Hero />
-
-          {/* Outlined Engineering Stack Marquee */}
-          <StackMarquee />
-
-          {/* Chapter 1: About & Engineering Philosophy */}
-          <About />
-
-          {/* Chapter 2: Technical Arsenal & Interactive 3D Galaxy */}
-          <Skills />
-
-          {/* Chapter 4: Featured Product Showcases & Interactive Builds */}
-          <Projects />
-
-          {/* Chapter 5: Achievements & Verified Credentials */}
-          <Achievements />
-
-          {/* Chapter 6: Academic Chronology */}
-          <Education />
-
-          {/* Chapter 7: Closing Invitation & Contact */}
-          <Contact onOpenResume={() => setIsResumeModalOpen(true)} />
-        </main>
-
-        {/* Minimalist Footer */}
-        <Footer />
-
-        {/* Interactive Resume Modal */}
-        {isResumeModalOpen && (
-          <Suspense fallback={null}>
-            <LazyResumeModal
-              isOpen={isResumeModalOpen}
-              onClose={() => setIsResumeModalOpen(false)}
-            />
-          </Suspense>
-        )}
-
-        {/* Subtle Floating Back-to-Top Button */}
-        <AnimatePresence>
-          {showScrollTop && (
-            <motion.button
-              type="button"
-              initial={{ opacity: 0, scale: 0.9, y: 8 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 8 }}
-              transition={{ duration: 0.2, ease: APPLE_EASE }}
-              onClick={scrollToTop}
-              className="fixed bottom-6 right-6 z-40 w-11 h-11 flex items-center justify-center bg-[#0A0A0B] dark:bg-[#18181C] hover:bg-[#C6F432] text-[#F4F4F5] hover:text-[#0A0A0B] border border-black/15 dark:border-white/15 shadow-lg rounded-full backdrop-blur-md transition-colors hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432] cursor-pointer"
-              aria-label="Scroll back to top"
-              title="Back to top"
-            >
-              <ArrowUp className="w-4 h-4" />
-            </motion.button>
-          )}
-        </AnimatePresence>
-      </div>
+      <SmoothScrollProvider>
+        <PortfolioShell theme={theme} onToggleTheme={toggleTheme} />
+      </SmoothScrollProvider>
     </MotionConfig>
   );
 }

@@ -1,42 +1,33 @@
 import React, { useRef, useState, useEffect } from 'react';
 import {
   motion,
-  useScroll,
-  useTransform,
   useSpring,
   useMotionValue,
   useMotionTemplate,
   useReducedMotion,
 } from 'motion/react';
+import {
+  MOTION_DISTANCE,
+  MOTION_DURATION,
+  MOTION_EASE,
+  MOTION_SPRINGS,
+  MOTION_STAGGER,
+  clampRevealDistance,
+} from '../../utils/motionTokens';
+import { Magnetic } from './Magnetic';
+import { Parallax } from './Parallax';
 
-// Signature fluid deceleration curve
-export const APPLE_EASE = [0.22, 1, 0.36, 1] as const;
+// Unified easing & spring tokens (derived from motionTokens.ts)
+export const APPLE_EASE = MOTION_EASE.primary;
+export const APPLE_SPRING = MOTION_SPRINGS.standard;
+export const APPLE_SLIDE_SPRING = MOTION_SPRINGS.slide;
+export const APPLE_CONTROL_SPRING = MOTION_SPRINGS.control;
 
-export const APPLE_SPRING = {
-  type: 'spring' as const,
-  stiffness: 260,
-  damping: 32,
-  mass: 0.9,
-};
-
-export const APPLE_SLIDE_SPRING = {
-  type: 'spring' as const,
-  stiffness: 310,
-  damping: 34,
-  mass: 0.85,
-};
-
-export const APPLE_CONTROL_SPRING = {
-  type: 'spring' as const,
-  stiffness: 420,
-  damping: 34,
-  mass: 0.75,
-};
-
-interface RevealProps {
+export interface RevealProps {
   children: React.ReactNode;
   delay?: number;
   duration?: number;
+  variant?: 'micro' | 'standard' | 'hero';
   yOffset?: number;
   scale?: number;
   className?: string;
@@ -44,33 +35,50 @@ interface RevealProps {
 }
 
 /**
- * Compositor-only scroll reveal (transform + opacity only).
+ * Compositor-only scroll reveal (fade + clamped 40px rise, transform + opacity only).
+ * Uses will-change sparingly while animating and falls back to opacity-only fade under prefers-reduced-motion.
  */
 export const Reveal: React.FC<RevealProps> = ({
   children,
   delay = 0,
-  duration = 0.7,
-  yOffset = 22,
+  duration,
+  variant = 'standard',
+  yOffset = MOTION_DISTANCE.reveal,
   scale = 1,
   className = '',
   viewportMargin = '-12px',
 }) => {
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = Boolean(useReducedMotion());
+  const [isAnimating, setIsAnimating] = useState(false);
+
+  const clampedY = clampRevealDistance(yOffset);
+  const resolvedDuration =
+    duration ??
+    (variant === 'hero'
+      ? MOTION_DURATION.hero
+      : variant === 'micro'
+        ? MOTION_DURATION.micro
+        : MOTION_DURATION.standard);
 
   return (
     <motion.div
       initial={
         prefersReduced
-          ? { opacity: 1 }
-          : { opacity: 0, y: yOffset, scale }
+          ? { opacity: 0 }
+          : { opacity: 0, y: clampedY, scale }
       }
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, margin: viewportMargin as '-60px' }}
       transition={{
-        duration: prefersReduced ? 0.01 : duration,
+        duration: prefersReduced ? MOTION_DURATION.standard : resolvedDuration,
         delay: prefersReduced ? 0 : delay,
-        ease: APPLE_EASE,
+        ease: MOTION_EASE.primary,
       }}
+      onAnimationStart={() => {
+        if (!prefersReduced) setIsAnimating(true);
+      }}
+      onAnimationComplete={() => setIsAnimating(false)}
+      style={isAnimating ? { willChange: 'transform, opacity' } : undefined}
       className={className}
     >
       {children}
@@ -89,11 +97,21 @@ export const TextReveal: React.FC<TextRevealProps> = ({
   className = '',
   delay = 0,
 }) => {
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = Boolean(useReducedMotion());
   const words = text.split(' ');
 
   if (prefersReduced) {
-    return <span className={className}>{text}</span>;
+    return (
+      <motion.span
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true, margin: '-40px' }}
+        transition={{ duration: MOTION_DURATION.standard, ease: MOTION_EASE.primary }}
+        className={className}
+      >
+        {text}
+      </motion.span>
+    );
   }
 
   return (
@@ -106,7 +124,7 @@ export const TextReveal: React.FC<TextRevealProps> = ({
         visible: {
           opacity: 1,
           transition: {
-            staggerChildren: 0.045,
+            staggerChildren: MOTION_STAGGER.tight,
             delayChildren: delay,
           },
         },
@@ -125,8 +143,8 @@ export const TextReveal: React.FC<TextRevealProps> = ({
                 opacity: 1,
                 y: '0%',
                 transition: {
-                  duration: 0.65,
-                  ease: APPLE_EASE,
+                  duration: MOTION_DURATION.standard,
+                  ease: MOTION_EASE.primary,
                 },
               },
             }}
@@ -140,30 +158,24 @@ export const TextReveal: React.FC<TextRevealProps> = ({
   );
 };
 
-interface ParallaxProps {
+interface ParallaxLayerProps {
   children: React.ReactNode;
   offset?: number;
   className?: string;
 }
 
-export const ParallaxLayer: React.FC<ParallaxProps> = ({
+/**
+ * Legacy adapter delegating to the GSAP ScrollTrigger <Parallax> component.
+ */
+export const ParallaxLayer: React.FC<ParallaxLayerProps> = ({
   children,
   offset = 28,
   className = '',
 }) => {
-  const ref = useRef<HTMLDivElement>(null);
-  const prefersReduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start end', 'end start'],
-  });
-
-  const y = useTransform(scrollYProgress, [0, 1], [offset, -offset]);
-
   return (
-    <div ref={ref} className={className}>
-      <motion.div style={prefersReduced ? undefined : { y }}>{children}</motion.div>
-    </div>
+    <Parallax speed={-offset / 40} baseTravel={40} className={className}>
+      {children}
+    </Parallax>
   );
 };
 
@@ -175,23 +187,23 @@ interface StaggerProps {
 
 export const StaggerContainer: React.FC<StaggerProps> = ({
   children,
-  staggerDelay = 0.07,
+  staggerDelay = MOTION_STAGGER.default,
   className = '',
 }) => {
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = Boolean(useReducedMotion());
 
   return (
     <motion.div
-      initial={prefersReduced ? 'visible' : 'hidden'}
+      initial="hidden"
       whileInView="visible"
       viewport={{ once: true, margin: '-50px' }}
       variants={{
-        hidden: { opacity: 1 },
+        hidden: { opacity: prefersReduced ? 0 : 1 },
         visible: {
           opacity: 1,
-          transition: {
-            staggerChildren: prefersReduced ? 0 : staggerDelay,
-          },
+          transition: prefersReduced
+            ? { duration: MOTION_DURATION.standard, ease: MOTION_EASE.primary }
+            : { staggerChildren: staggerDelay },
         },
       }}
       className={className}
@@ -205,19 +217,20 @@ export const StaggerItem: React.FC<{
   children: React.ReactNode;
   className?: string;
   yOffset?: number;
-}> = ({ children, className = '', yOffset = 20 }) => {
-  const prefersReduced = useReducedMotion();
+}> = ({ children, className = '', yOffset = MOTION_DISTANCE.subtle }) => {
+  const prefersReduced = Boolean(useReducedMotion());
+  const clampedY = clampRevealDistance(yOffset);
 
   return (
     <motion.div
       variants={{
-        hidden: prefersReduced ? { opacity: 1, y: 0 } : { opacity: 0, y: yOffset },
+        hidden: prefersReduced ? { opacity: 0 } : { opacity: 0, y: clampedY },
         visible: {
           opacity: 1,
           y: 0,
           transition: {
-            duration: prefersReduced ? 0.01 : 0.65,
-            ease: APPLE_EASE,
+            duration: MOTION_DURATION.standard,
+            ease: MOTION_EASE.primary,
           },
         },
       }}
@@ -229,52 +242,25 @@ export const StaggerItem: React.FC<{
 };
 
 /**
- * Magnetic wrapper that subtly pulls interactive CTAs toward the pointer.
- * Respects prefers-reduced-motion and touch devices.
+ * Legacy adapter delegating to radius-aware <Magnetic>.
  */
 interface MagneticButtonProps {
   children: React.ReactNode;
   strength?: number;
+  radius?: number;
   className?: string;
 }
 
 export const MagneticButton: React.FC<MagneticButtonProps> = ({
   children,
   strength = 0.22,
+  radius = 110,
   className = '',
 }) => {
-  const ref = useRef<HTMLDivElement>(null);
-  const prefersReduced = useReducedMotion();
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-
-  const springX = useSpring(x, { stiffness: 340, damping: 24, mass: 0.5 });
-  const springY = useSpring(y, { stiffness: 340, damping: 24, mass: 0.5 });
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (prefersReduced || e.pointerType === 'touch' || !ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    const dx = e.clientX - (rect.left + rect.width / 2);
-    const dy = e.clientY - (rect.top + rect.height / 2);
-    x.set(dx * strength);
-    y.set(dy * strength);
-  };
-
-  const handlePointerLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
-
   return (
-    <motion.div
-      ref={ref}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      style={prefersReduced ? undefined : { x: springX, y: springY }}
-      className={`inline-flex ${className}`}
-    >
+    <Magnetic radius={radius} strength={strength} className={className}>
       {children}
-    </motion.div>
+    </Magnetic>
   );
 };
 
@@ -298,6 +284,8 @@ interface FloatingSpringBadgeProps {
   ambientFloat?: boolean;
   /** Phase offset in seconds for staggered idle float. */
   floatDelay?: number;
+  /** Gates the entrance pop animation (defaults to true). */
+  active?: boolean;
 }
 
 export const FloatingSpringBadge: React.FC<FloatingSpringBadgeProps> = ({
@@ -309,6 +297,7 @@ export const FloatingSpringBadge: React.FC<FloatingSpringBadgeProps> = ({
   entranceDelay = 0,
   ambientFloat = false,
   floatDelay = 0,
+  active = true,
 }) => {
   const ref = useRef<HTMLDivElement>(null);
   const prefersReduced = useReducedMotion();
@@ -345,22 +334,24 @@ export const FloatingSpringBadge: React.FC<FloatingSpringBadgeProps> = ({
     rotY.set(0);
   };
 
+  const hiddenState = prefersReduced
+    ? { opacity: 0, y: 0, scale: 1 }
+    : { opacity: 0, y: 14, scale: 0.78 };
+
   return (
     <motion.div
       ref={ref}
-      initial={
-        prefersReduced ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 12, scale: 0.92 }
-      }
-      animate={{ opacity: 1, y: 0, scale: 1 }}
+      initial={hiddenState}
+      animate={active ? { opacity: 1, y: 0, scale: 1 } : hiddenState}
       transition={
         prefersReduced
-          ? { duration: 0.01 }
+          ? { duration: 0.35 }
           : {
               type: 'spring',
-              stiffness: 340,
-              damping: 26,
-              mass: 0.7,
-              delay: entranceDelay,
+              stiffness: 380,
+              damping: 20,
+              mass: 0.65,
+              delay: active ? entranceDelay : 0,
             }
       }
       onPointerMove={handlePointerMove}

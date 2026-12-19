@@ -1,4 +1,5 @@
 import React from 'react';
+import { Marquee } from './motion/Marquee';
 
 const STACK_MARQUEE_ITEMS = [
   'React.js',
@@ -24,54 +25,24 @@ export const StackMarquee: React.FC = () => {
     <section
       aria-label="Core technology stack marquee"
       data-testid="stack-marquee"
-      className="marquee-pause-on-hover relative w-full overflow-hidden border-y border-black/10 dark:border-white/10 bg-[#EFEFED]/75 dark:bg-[#0D0D0F] py-5 sm:py-7 select-none transition-colors duration-300"
-      style={{
-        maskImage:
-          'linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)',
-        WebkitMaskImage:
-          'linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)',
-      }}
+      className="relative w-full border-y border-black/10 dark:border-white/10 bg-[#EFEFED]/75 dark:bg-[#0D0D0F] py-5 sm:py-7 select-none transition-colors duration-300"
     >
-      <div className="animate-hero-marquee flex w-max items-center">
-        {/* Primary track */}
-        <ul className="flex shrink-0 items-center gap-7 sm:gap-11 pr-7 sm:pr-11">
-          {STACK_MARQUEE_ITEMS.map((item) => (
-            <li
-              key={`primary-${item}`}
-              className="flex items-center gap-7 sm:gap-11 shrink-0"
-            >
-              <span className="marquee-outline-text font-display text-[30px] sm:text-[44px] lg:text-[54px] font-bold uppercase tracking-[-0.03em] leading-none whitespace-nowrap">
-                {item}
-              </span>
-              <span
-                aria-hidden="true"
-                className="w-2 h-2 rounded-full bg-[#3D5A00]/45 dark:bg-[#C6F432]/55 shrink-0"
-              />
-            </li>
-          ))}
-        </ul>
-
-        {/* Seamless duplicate track for zero-seam infinite scroll */}
-        <ul
-          aria-hidden="true"
-          className="flex shrink-0 items-center gap-7 sm:gap-11 pr-7 sm:pr-11"
-        >
-          {STACK_MARQUEE_ITEMS.map((item) => (
-            <li
-              key={`clone-${item}`}
-              className="flex items-center gap-7 sm:gap-11 shrink-0"
-            >
-              <span className="marquee-outline-text font-display text-[30px] sm:text-[44px] lg:text-[54px] font-bold uppercase tracking-[-0.03em] leading-none whitespace-nowrap">
-                {item}
-              </span>
-              <span
-                aria-hidden="true"
-                className="w-2 h-2 rounded-full bg-[#3D5A00]/45 dark:bg-[#C6F432]/55 shrink-0"
-              />
-            </li>
-          ))}
-        </ul>
-      </div>
+      <Marquee speedSeconds={48} pauseOnHover edgeFade>
+        {STACK_MARQUEE_ITEMS.map((item) => (
+          <div
+            key={item}
+            className="flex items-center gap-7 sm:gap-11 shrink-0"
+          >
+            <span className="marquee-outline-text font-display text-[30px] sm:text-[44px] lg:text-[54px] font-bold uppercase tracking-[-0.03em] leading-none whitespace-nowrap">
+              {item}
+            </span>
+            <span
+              aria-hidden="true"
+              className="w-2 h-2 rounded-full bg-[#3D5A00]/45 dark:bg-[#C6F432]/55 shrink-0"
+            />
+          </div>
+        ))}
+      </Marquee>
     </section>
   );
 };

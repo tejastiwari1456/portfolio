@@ -1,10 +1,5 @@
 import React, { useState } from 'react';
-import {
-  motion,
-  useScroll,
-  useTransform,
-  useReducedMotion,
-} from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { PORTFOLIO_DATA } from '../data/portfolioData';
 import {
   ArrowRight,
@@ -17,18 +12,26 @@ import {
 } from 'lucide-react';
 import {
   APPLE_EASE,
-  MagneticButton,
+  MOTION_DURATION,
+  Magnetic,
   FloatingSpringBadge,
-} from './motion/MotionWrappers';
+  SplitText,
+  Parallax,
+} from './motion';
 import { EngineeringBackdropMotion } from './EngineeringBackdropMotion';
+import { computeRingCircumference } from '../utils/preloader';
 
-export const Hero: React.FC = () => {
-  const prefersReduced = useReducedMotion();
+const RING_RADIUS = 49.2;
+const RING_CIRCUMFERENCE = computeRingCircumference(RING_RADIUS);
+
+export interface HeroProps {
+  /** Gates the entrance choreography so headline, portrait ring, and chips animate during the preloader split reveal. */
+  revealActive?: boolean;
+}
+
+export const Hero: React.FC<HeroProps> = ({ revealActive = true }) => {
+  const prefersReduced = Boolean(useReducedMotion());
   const [portraitFailed, setPortraitFailed] = useState(false);
-
-  const { scrollY } = useScroll();
-
-  const contentY = useTransform(scrollY, [0, 680], ['0px', '-24px']);
 
   const { personal } = PORTFOLIO_DATA;
 
@@ -64,17 +67,15 @@ export const Hero: React.FC = () => {
       <EngineeringBackdropMotion />
 
       {/* Vertically Centered Two-Column Hero Content */}
-      <motion.div
-        style={prefersReduced ? undefined : { y: contentY }}
-        className="flex-1 flex items-center max-w-[1200px] mx-auto w-full px-6 sm:px-8 relative z-10 py-4 sm:py-6 lg:py-8"
-      >
+      <div className="flex-1 flex items-center max-w-[1200px] mx-auto w-full px-6 sm:px-8 relative z-10 py-4 sm:py-6 lg:py-8">
         <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8 lg:gap-12 items-center">
           {/* Left Column: Eyebrow, Display Headline, Supporting Sentence, 2 CTAs, Slim Social Row */}
           <div className="md:col-span-7 text-left">
             {/* Status Badges Row: Live Availability + Discipline Eyebrow */}
             <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 mb-4 sm:mb-5">
               <FloatingSpringBadge
-                entranceDelay={0.02}
+                active={revealActive}
+                entranceDelay={0.14}
                 ambientFloat
                 floatDelay={0}
                 pullStrength={0.14}
@@ -96,7 +97,8 @@ export const Hero: React.FC = () => {
               </FloatingSpringBadge>
 
               <FloatingSpringBadge
-                entranceDelay={0.09}
+                active={revealActive}
+                entranceDelay={0.22}
                 ambientFloat
                 floatDelay={1.1}
                 pullStrength={0.12}
@@ -109,23 +111,28 @@ export const Hero: React.FC = () => {
               </FloatingSpringBadge>
             </div>
 
-            {/* Massive Space Grotesk Display Headline */}
-            <motion.h1
-              initial={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: APPLE_EASE }}
-              className="font-display text-[40px] sm:text-[60px] lg:text-[70px] xl:text-[78px] font-bold tracking-[-0.04em] leading-[0.98] text-[#0A0A0B] dark:text-[#F4F4F5]"
-              style={{ textWrap: 'balance' }}
-            >
-              I build intelligent software, end to end
-              <span className="text-[#3D5A00] dark:text-[#C6F432]">.</span>
-            </motion.h1>
+            {/* Massive Space Grotesk Display Headline with masked SplitText */}
+            <SplitText
+              as="h1"
+              mode="lines"
+              variant="hero"
+              immediate
+              trigger={revealActive}
+              delay={0.08}
+              text={'I build intelligent\nsoftware, end to end'}
+              trailing={<span className="text-[#3D5A00] dark:text-[#C6F432]">.</span>}
+              className="font-display text-[38px] sm:text-[54px] lg:text-[60px] xl:text-[66px] font-bold tracking-[-0.04em] leading-[1.03] text-[#0A0A0B] dark:text-[#F4F4F5]"
+            />
 
             {/* Single Sentence of Supporting Copy */}
             <motion.p
-              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.14, ease: APPLE_EASE }}
+              initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 18 }}
+              animate={revealActive ? { opacity: 1, y: 0 } : { opacity: 0, y: prefersReduced ? 0 : 18 }}
+              transition={{
+                duration: MOTION_DURATION.standard,
+                delay: revealActive && !prefersReduced ? 0.24 : 0,
+                ease: APPLE_EASE,
+              }}
               className="mt-4 sm:mt-6 text-[15px] sm:text-[18px] text-[#0A0A0B]/75 dark:text-[#F4F4F5]/75 leading-[1.6] sm:leading-[1.65] max-w-xl"
             >
               Computer Science (AI &amp; ML) undergraduate crafting production
@@ -135,12 +142,16 @@ export const Hero: React.FC = () => {
 
             {/* Exactly Two CTAs: Primary Accent + Secondary Ghost */}
             <motion.div
-              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.22, ease: APPLE_EASE }}
+              initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 18 }}
+              animate={revealActive ? { opacity: 1, y: 0 } : { opacity: 0, y: prefersReduced ? 0 : 18 }}
+              transition={{
+                duration: MOTION_DURATION.standard,
+                delay: revealActive && !prefersReduced ? 0.32 : 0,
+                ease: APPLE_EASE,
+              }}
               className="mt-6 sm:mt-9 flex flex-wrap items-center gap-3 sm:gap-4"
             >
-              <MagneticButton>
+              <Magnetic radius={110} strength={0.22}>
                 <a
                   href="#projects"
                   className="inline-flex items-center gap-2 px-5 py-3 sm:px-7 sm:py-3.5 text-[13px] sm:text-[14px] font-semibold text-[#0A0A0B] bg-[#C6F432] hover:bg-[#d5f85f] rounded-full transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#C6F432]"
@@ -148,9 +159,9 @@ export const Hero: React.FC = () => {
                   <span>View my work</span>
                   <ArrowRight className="w-4 h-4" />
                 </a>
-              </MagneticButton>
+              </Magnetic>
 
-              <MagneticButton>
+              <Magnetic radius={110} strength={0.22}>
                 <a
                   href={personal.resumeUrl}
                   download={personal.resumeFileName}
@@ -159,7 +170,7 @@ export const Hero: React.FC = () => {
                   <Download className="w-4 h-4" />
                   <span>Download resume</span>
                 </a>
-              </MagneticButton>
+              </Magnetic>
             </motion.div>
 
             {/* Labeled Social Pill Badges with Floating Hover Physics */}
@@ -172,7 +183,8 @@ export const Hero: React.FC = () => {
                 return (
                   <FloatingSpringBadge
                     key={item.label}
-                    entranceDelay={0.28 + idx * 0.055}
+                    active={revealActive}
+                    entranceDelay={0.34 + idx * 0.06}
                     pullStrength={0.18}
                     tiltDegrees={8}
                     hoverLift={-3.5}
@@ -198,61 +210,122 @@ export const Hero: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Column: Editorial Portrait Composition */}
+          {/* Right Column: Editorial Portrait Composition with subtle GSAP Parallax & SVG lime ring reveal */}
           <div className="md:col-span-5 md:self-start flex items-center md:items-start justify-center md:justify-end">
-            <motion.div
-              initial={
-                prefersReduced
-                  ? { opacity: 1 }
-                  : { opacity: 0, y: 14, scale: 0.985 }
-              }
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.75, delay: 0.14, ease: APPLE_EASE }}
-              className="relative w-full max-w-[320px] sm:max-w-[360px] md:max-w-[300px] lg:max-w-[388px] xl:max-w-[416px]"
-            >
-              {/* Soft ambient lime halo behind the circular portrait */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none -inset-6 sm:-inset-10 absolute rounded-full bg-[radial-gradient(circle_at_50%_50%,rgba(198,244,50,0.09)_0%,rgba(198,244,50,0.025)_48%,transparent_72%)] dark:bg-[radial-gradient(circle_at_50%_50%,rgba(198,244,50,0.11)_0%,rgba(198,244,50,0.03)_46%,transparent_72%)]"
-              />
-
-              {/* Circular Portrait Frame — crops out the outer black margin of the attached image seamlessly */}
-              <figure
-                data-testid="hero-portrait-frame"
-                className="group relative aspect-square w-full rounded-full overflow-hidden border border-black/10 dark:border-white/[0.12] bg-[#3E4144] shadow-[0_28px_64px_-24px_rgba(0,0,0,0.38)] dark:shadow-[0_32px_72px_-26px_rgba(0,0,0,0.88)]"
+            <Parallax speed={-0.35} className="w-full max-w-[320px] sm:max-w-[360px] md:max-w-[300px] lg:max-w-[388px] xl:max-w-[416px]">
+              <motion.div
+                initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 18 }}
+                animate={revealActive ? { opacity: 1, y: 0 } : { opacity: 0, y: prefersReduced ? 0 : 18 }}
+                transition={{
+                  duration: prefersReduced ? MOTION_DURATION.standard : MOTION_DURATION.hero,
+                  delay: revealActive && !prefersReduced ? 0.08 : 0,
+                  ease: APPLE_EASE,
+                }}
+                className="relative w-full"
               >
-                {/* Original Attached Portrait (unmodified, exact local asset) */}
-                {portraitFailed ? (
-                  <div className="relative z-10 w-full h-full flex flex-col items-center justify-center bg-[#111215] text-white p-6 text-center">
-                    <span className="font-display text-5xl font-bold tracking-tight text-[#C6F432]">
-                      TT
-                    </span>
-                    <span className="mt-3 text-xs text-[#F4F4F5]/70">
-                      {personal.name}
-                    </span>
-                  </div>
-                ) : (
-                  <img
-                    src={
-                      personal.profilePicture ||
-                      '/assets/aistudio/Tejas_b16d8a21.jpeg'
-                    }
-                    alt="Portrait of Tejas Tiwari in a dark suit and tie"
-                    width={1013}
-                    height={1280}
-                    loading="eager"
-                    decoding="sync"
-                    fetchPriority="high"
-                    referrerPolicy="no-referrer"
-                    onError={() => setPortraitFailed(true)}
-                    className="absolute left-[-3.65%] top-[-24.14%] w-[108.69%] h-[137.34%] max-w-none select-none transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                {/* Soft ambient lime halo behind the circular portrait */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none -inset-6 sm:-inset-10 absolute rounded-full bg-[radial-gradient(circle_at_50%_50%,rgba(198,244,50,0.09)_0%,rgba(198,244,50,0.025)_48%,transparent_72%)] dark:bg-[radial-gradient(circle_at_50%_50%,rgba(198,244,50,0.11)_0%,rgba(198,244,50,0.03)_46%,transparent_72%)]"
+                />
+
+                {/* Precision Lime Ring drawing itself around the portrait via stroke-dashoffset */}
+                <svg
+                  viewBox="0 0 100 100"
+                  aria-hidden="true"
+                  data-testid="hero-lime-ring"
+                  className="pointer-events-none absolute -inset-[5px] sm:-inset-[7px] w-[calc(100%+10px)] sm:w-[calc(100%+14px)] h-[calc(100%+10px)] sm:h-[calc(100%+14px)] -rotate-90 overflow-visible"
+                >
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r={RING_RADIUS}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="0.45"
+                    className="text-black/[0.08] dark:text-white/[0.09]"
                   />
-                )}
-              </figure>
-            </motion.div>
+                  <motion.circle
+                    cx="50"
+                    cy="50"
+                    r={RING_RADIUS}
+                    fill="none"
+                    strokeWidth="0.9"
+                    strokeLinecap="round"
+                    strokeDasharray={RING_CIRCUMFERENCE}
+                    initial={{
+                      strokeDashoffset: prefersReduced ? 0 : RING_CIRCUMFERENCE,
+                      opacity: prefersReduced ? 0 : 0.4,
+                    }}
+                    animate={{
+                      strokeDashoffset: revealActive ? 0 : RING_CIRCUMFERENCE,
+                      opacity: revealActive ? 1 : 0.25,
+                    }}
+                    transition={{
+                      strokeDashoffset: {
+                        duration: prefersReduced ? 0.01 : 1.05,
+                        delay: revealActive && !prefersReduced ? 0.12 : 0,
+                        ease: APPLE_EASE,
+                      },
+                      opacity: {
+                        duration: 0.45,
+                        ease: APPLE_EASE,
+                      },
+                    }}
+                    className="stroke-[#5B7F00] dark:stroke-[#C6F432]"
+                  />
+                </svg>
+
+                {/* Circular Portrait Frame — crops out the outer black margin of the attached image seamlessly */}
+                <figure
+                  data-testid="hero-portrait-frame"
+                  className="group relative aspect-square w-full rounded-full overflow-hidden border border-black/10 dark:border-white/[0.12] bg-[#3E4144] shadow-[0_28px_64px_-24px_rgba(0,0,0,0.38)] dark:shadow-[0_32px_72px_-26px_rgba(0,0,0,0.88)]"
+                >
+                  {/* Original Attached Portrait scales from 1.15 -> 1 during the reveal */}
+                  <motion.div
+                    data-testid="hero-portrait-scale"
+                    initial={prefersReduced ? { scale: 1 } : { scale: 1.15 }}
+                    animate={revealActive || prefersReduced ? { scale: 1 } : { scale: 1.15 }}
+                    transition={{
+                      duration: prefersReduced ? 0.01 : 1.05,
+                      delay: revealActive && !prefersReduced ? 0.06 : 0,
+                      ease: APPLE_EASE,
+                    }}
+                    className="relative w-full h-full will-change-transform"
+                  >
+                    {portraitFailed ? (
+                      <div className="relative z-10 w-full h-full flex flex-col items-center justify-center bg-[#111215] text-white p-6 text-center">
+                        <span className="font-display text-5xl font-bold tracking-tight text-[#C6F432]">
+                          TT
+                        </span>
+                        <span className="mt-3 text-xs text-[#F4F4F5]/70">
+                          {personal.name}
+                        </span>
+                      </div>
+                    ) : (
+                      <img
+                        src={
+                          personal.profilePicture ||
+                          '/assets/aistudio/Tejas_b16d8a21.jpeg'
+                        }
+                        alt="Portrait of Tejas Tiwari in a dark suit and tie"
+                        width={1013}
+                        height={1280}
+                        loading="eager"
+                        decoding="sync"
+                        fetchPriority="high"
+                        referrerPolicy="no-referrer"
+                        onError={() => setPortraitFailed(true)}
+                        className="absolute left-[-3.65%] top-[-24.14%] w-[108.69%] h-[137.34%] max-w-none select-none transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                      />
+                    )}
+                  </motion.div>
+                </figure>
+              </motion.div>
+            </Parallax>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {/* Bottom Scroll-Down Indicator */}
       <motion.div
