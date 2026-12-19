@@ -8,6 +8,11 @@ import {
   APPLE_EASE,
   Reveal,
 } from './motion/MotionWrappers';
+import {
+  GhostSectionNumber,
+  ScrambleEyebrow,
+  SectionTopRule,
+} from './motion/SectionDecorations';
 import { SectionDomainMotion } from './SectionDomainMotion';
 import { TechLogoIcon } from './skills/TechLogoIcon';
 import { WalletLiveDemoRenderer } from './wallet/WalletCardVisualEmblem';
@@ -97,6 +102,7 @@ const NormalProjectCard: React.FC<NormalProjectCardProps> = ({
           <button
             type="button"
             onClick={() => onOpenDemo(project)}
+            data-cursor="view"
             aria-label={`Open live demo for ${project.name}`}
             className="absolute inset-0 z-10 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C6F432]"
           />
@@ -204,28 +210,33 @@ export const Projects: React.FC = () => {
     <LayoutGroup id="projects-case-studies">
       <section
         id="projects"
-        className="pt-20 md:pt-[120px] bg-[#F7F7F5] dark:bg-[#0D0D10] relative overflow-x-clip transition-colors duration-300"
+        className="pt-20 md:pt-[120px] bg-transparent border-t border-black/[0.08] dark:border-white/[0.08] relative overflow-x-clip"
       >
+        <SectionTopRule />
         <SectionDomainMotion variant="microservice-mesh" />
 
         {/* Editorial Chapter Header */}
         <div className="max-w-[1280px] mx-auto px-5 sm:px-8 relative z-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 lg:mb-4">
-            <Reveal className="max-w-2xl">
-              <p className="font-mono-code text-[12px] font-medium tracking-[0.04em] text-[#3D5A00] dark:text-[#C6F432] mb-4">
-                03. Selected Work
-              </p>
-              <h2
-                className="font-display text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-[-0.035em] leading-[1.04] text-[#0A0A0B] dark:text-[#F4F4F5]"
-                style={{ textWrap: 'balance' }}
-              >
-                Featured systems &amp; case studies.
-              </h2>
-              <p className="mt-4 text-base text-[#0A0A0B]/75 dark:text-[#F4F4F5]/75 leading-relaxed">
-                Scroll through each full-screen flagship build—hover any browser
-                preview and click to expand the full case study.
-              </p>
-            </Reveal>
+            <div className="relative max-w-2xl">
+              <GhostSectionNumber number="03" />
+              <Reveal className="relative z-10">
+                <ScrambleEyebrow
+                  text="03. Selected Work"
+                  className="font-mono-code text-[12px] font-medium tracking-[0.04em] text-[#3D5A00] dark:text-[#C6F432] mb-4"
+                />
+                <h2
+                  className="font-display text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-[-0.035em] leading-[1.04] text-[#0A0A0B] dark:text-[#F4F4F5]"
+                  style={{ textWrap: 'balance' }}
+                >
+                  Featured systems &amp; case studies.
+                </h2>
+                <p className="mt-4 text-base text-[#0A0A0B]/75 dark:text-[#F4F4F5]/75 leading-relaxed">
+                  Scroll through each full-screen flagship build—hover any browser
+                  preview and click to expand the full case study.
+                </p>
+              </Reveal>
+            </div>
 
             <Reveal
               delay={0.1}
@@ -268,7 +279,7 @@ export const Projects: React.FC = () => {
         {/* Elevated Foreground Sheet sliding over the last sticky Flagship Card */}
         <div
           ref={frontendSheetRef}
-          className="relative z-30 bg-[#F7F7F5] dark:bg-[#0D0D10] border-t border-black/10 dark:border-white/10 shadow-[0_-24px_60px_-20px_rgba(0,0,0,0.28)] dark:shadow-[0_-28px_72px_-16px_rgba(0,0,0,0.88)] pt-20 pb-20 md:pt-24 md:pb-[120px] transition-colors duration-300"
+          className="relative z-30 bg-[var(--scroll-bg)] border-t border-black/10 dark:border-white/10 shadow-[0_-24px_60px_-20px_rgba(0,0,0,0.28)] dark:shadow-[0_-28px_72px_-16px_rgba(0,0,0,0.88)] pt-20 pb-20 md:pt-24 md:pb-[120px]"
         >
           {orderedMiniProjects.length > 0 && (
             <div
@@ -277,9 +288,10 @@ export const Projects: React.FC = () => {
             >
               <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
                 <Reveal className="max-w-2xl">
-                  <p className="font-mono-code text-[12px] font-medium tracking-[0.04em] text-[#3D5A00] dark:text-[#C6F432] mb-4">
-                    Frontend Builds
-                  </p>
+                  <ScrambleEyebrow
+                    text="Frontend Builds"
+                    className="font-mono-code text-[12px] font-medium tracking-[0.04em] text-[#3D5A00] dark:text-[#C6F432] mb-4"
+                  />
                   <h3
                     className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.1] text-[#0A0A0B] dark:text-[#F4F4F5]"
                     style={{ textWrap: 'balance' }}

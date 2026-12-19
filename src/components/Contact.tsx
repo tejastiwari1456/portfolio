@@ -1,5 +1,11 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
+import {
+  motion,
+  AnimatePresence,
+  useMotionValue,
+  useSpring,
+  useReducedMotion,
+} from 'motion/react';
 import { PORTFOLIO_DATA } from '../data/portfolioData';
 import {
   validateContactForm,
@@ -26,7 +32,19 @@ import {
   Phone,
 } from 'lucide-react';
 import { APPLE_EASE, Reveal, MagneticButton } from './motion/MotionWrappers';
+import { MOTION_DURATION } from '../utils/motionTokens';
+import {
+  GhostSectionNumber,
+  ScrambleEyebrow,
+  SectionTopRule,
+} from './motion/SectionDecorations';
 import { SectionDomainMotion } from './SectionDomainMotion';
+import {
+  computeOrbTargetOffset,
+  splitHeadingWords,
+} from '../utils/contactFinale';
+
+const CONTACT_HEADLINE = "Let's build something together.";
 
 interface ContactProps {
   onOpenResume: () => void;
@@ -61,6 +79,29 @@ function fallbackExecCopy(text: string) {
 
 export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
   const { personal } = PORTFOLIO_DATA;
+  const prefersReduced = Boolean(useReducedMotion());
+  const sectionRef = useRef<HTMLElement>(null);
+
+  const headlineWords = useMemo(() => splitHeadingWords(CONTACT_HEADLINE), []);
+
+  // Cursor-following blurred lime orb (GPU-composited spring, zero React re-renders)
+  const orbTargetX = useMotionValue(0);
+  const orbTargetY = useMotionValue(0);
+  const smoothOrbX = useSpring(orbTargetX, { stiffness: 90, damping: 24, mass: 0.9 });
+  const smoothOrbY = useSpring(orbTargetY, { stiffness: 90, damping: 24, mass: 0.9 });
+
+  const handleSectionPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (prefersReduced || e.pointerType === 'touch' || !sectionRef.current) return;
+    const rect = sectionRef.current.getBoundingClientRect();
+    const offset = computeOrbTargetOffset(e.clientX, e.clientY, rect, 0.44);
+    orbTargetX.set(offset.x);
+    orbTargetY.set(offset.y);
+  };
+
+  const handleSectionPointerLeave = () => {
+    orbTargetX.set(0);
+    orbTargetY.set(0);
+  };
 
   const [formData, setFormData] = useState<ContactFormData>({
     name: '',
@@ -203,24 +244,114 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
 
   return (
     <section
+      ref={sectionRef}
       id="contact"
-      className="py-20 md:py-[112px] bg-[#F7F7F5] dark:bg-[#0D0D10] border-t border-black/[0.08] dark:border-white/[0.08] relative overflow-hidden transition-colors duration-300"
+      onPointerMove={handleSectionPointerMove}
+      onPointerLeave={handleSectionPointerLeave}
+      className="py-24 md:py-32 bg-[var(--scroll-bg)] border-t border-b border-black/[0.08] dark:border-white/[0.08] relative overflow-hidden"
     >
+      <SectionTopRule />
       <SectionDomainMotion variant="socket-handshake" />
 
+      {/* Cursor-following blurred lime orb behind the finale heading */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden"
+      >
+        <motion.div
+          data-testid="contact-cursor-orb"
+          style={
+            prefersReduced
+              ? undefined
+              : {
+                  x: smoothOrbX,
+                  y: smoothOrbY,
+                }
+          }
+          className="w-[420px] h-[420px] sm:w-[600px] sm:h-[600px] rounded-full bg-[radial-gradient(circle,rgba(198,244,50,0.28)_0%,rgba(198,244,50,0.16)_26%,rgba(198,244,50,0.07)_50%,rgba(198,244,50,0)_72%)] dark:bg-[radial-gradient(circle,rgba(198,244,50,0.34)_0%,rgba(198,244,50,0.18)_26%,rgba(198,244,50,0.08)_50%,rgba(198,244,50,0)_72%)] blur-2xl -translate-y-24 will-change-transform"
+        />
+      </div>
+
       <div className="max-w-[1200px] mx-auto px-6 sm:px-8 relative z-10">
-        {/* Big CTA Heading */}
-        <Reveal className="max-w-4xl mb-10 md:mb-12">
-          <p className="font-mono-code text-[12px] font-medium tracking-[0.04em] text-[#3D5A00] dark:text-[#C6F432] mb-4">
-            06. Contact
-          </p>
-          <h2
-            className="font-display text-4xl sm:text-6xl lg:text-[72px] font-bold tracking-[-0.04em] leading-[1.02] text-[#0A0A0B] dark:text-[#F4F4F5]"
-            style={{ textWrap: 'balance' }}
-          >
-            Let&apos;s build something together.
-          </h2>
-        </Reveal>
+        {/* Grand Finale Giant Heading — Masked Word-by-Word Reveal */}
+        <div className="relative max-w-6xl mb-14 md:mb-16">
+          <GhostSectionNumber number="06" />
+          <div className="relative z-10">
+            <ScrambleEyebrow
+              text="06. Contact"
+              className="font-mono-code text-[12px] font-medium tracking-[0.04em] text-[#3D5A00] dark:text-[#C6F432] mb-5"
+            />
+            <h2
+              aria-label={CONTACT_HEADLINE}
+              data-testid="contact-finale-heading"
+              className="font-display font-bold tracking-[-0.045em] leading-[0.94] text-[#0A0A0B] dark:text-[#F4F4F5] text-[clamp(48px,8.2vw,124px)]"
+            >
+              <motion.span
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.2 }}
+                variants={{
+                  hidden: { opacity: prefersReduced ? 0 : 1 },
+                  visible: {
+                    opacity: 1,
+                    transition: prefersReduced
+                      ? { duration: MOTION_DURATION.standard, ease: APPLE_EASE }
+                      : { staggerChildren: 0.09, delayChildren: 0.06 },
+                  },
+                }}
+                aria-hidden="true"
+                className="flex flex-wrap gap-x-[0.22em] gap-y-[0.04em]"
+              >
+                {headlineWords.map((word, idx) => {
+                  const isLast = idx === headlineWords.length - 1;
+                  const coreWord = isLast && word.endsWith('.') ? word.slice(0, -1) : word;
+                  const hasAccentPeriod = isLast && word.endsWith('.');
+
+                  return (
+                    <span
+                      key={`${word}-${idx}`}
+                      className="inline-block overflow-hidden pb-[0.08em] -mb-[0.08em]"
+                    >
+                      <motion.span
+                        data-testid="contact-finale-word"
+                        variants={
+                          prefersReduced
+                            ? {
+                                hidden: { opacity: 0 },
+                                visible: {
+                                  opacity: 1,
+                                  transition: {
+                                    duration: MOTION_DURATION.standard,
+                                    ease: APPLE_EASE,
+                                  },
+                                },
+                              }
+                            : {
+                                hidden: { opacity: 0, y: 40 },
+                                visible: {
+                                  opacity: 1,
+                                  y: 0,
+                                  transition: {
+                                    duration: MOTION_DURATION.hero,
+                                    ease: APPLE_EASE,
+                                  },
+                                },
+                              }
+                        }
+                        className="inline-block will-change-transform"
+                      >
+                        {coreWord}
+                        {hasAccentPeriod && (
+                          <span className="text-[#3D5A00] dark:text-[#C6F432]">.</span>
+                        )}
+                      </motion.span>
+                    </span>
+                  );
+                })}
+              </motion.span>
+            </h2>
+          </div>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left Column: Availability Status, Click-to-Copy Email CTA, Social Icons */}

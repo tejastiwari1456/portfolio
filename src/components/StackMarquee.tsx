@@ -26,7 +26,7 @@ export const StackMarquee: React.FC = () => {
     <section
       aria-label="Core technology stack marquee"
       data-testid="stack-marquee"
-      className="relative w-full border-y border-black/10 dark:border-white/10 bg-[#EFEFED] dark:bg-[#0D0D10] py-7 sm:py-10 select-none transition-colors duration-300"
+      className="relative w-full border-y border-black/10 dark:border-white/10 bg-transparent py-7 sm:py-10 select-none"
     >
       <Marquee
         speedSeconds={42}

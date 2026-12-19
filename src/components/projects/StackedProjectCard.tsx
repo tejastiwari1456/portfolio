@@ -2,10 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   motion,
   useInView,
-  useMotionValue,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from 'motion/react';
 import { ArrowUpRight, Lock, Play } from 'lucide-react';
@@ -15,7 +13,6 @@ import {
   PROJECT_STACK_CONFIG,
   computeCountUpValue,
   computeImageParallaxOffset,
-  computeViewCursorTarget,
   type ProjectMetricChip,
 } from '../../utils/projectsScroll';
 import { MOTION_EASE, MOTION_SPRINGS } from '../../utils/motionTokens';
@@ -108,24 +105,10 @@ export const StackedProjectCard: React.FC<StackedProjectCardProps> = ({
   const prefersReduced = Boolean(useReducedMotion());
   const previewFrameRef = useRef<HTMLDivElement>(null);
   const articleRef = useRef<HTMLElement>(null);
-  const [cursorHovered, setCursorHovered] = useState(false);
 
   // Trigger both clip-path reveal & metric count-up from an UNCLIPPED outer container
   // (Chromium IntersectionObserver returns 0 visible ratio for clip-path: inset(100%) elements)
   const cardInView = useInView(articleRef, { once: true, amount: 0.05 });
-
-  const cursorX = useMotionValue(0);
-  const cursorY = useMotionValue(0);
-  const smoothCursorX = useSpring(cursorX, {
-    stiffness: 340,
-    damping: 26,
-    mass: 0.35,
-  });
-  const smoothCursorY = useSpring(cursorY, {
-    stiffness: 340,
-    damping: 26,
-    mass: 0.35,
-  });
 
   // Track the next card sliding up over this card -> scale to 0.94, dim, and drive 8%-slower image parallax
   const { scrollYProgress: coverProgress } = useScroll({
@@ -183,24 +166,6 @@ export const StackedProjectCard: React.FC<StackedProjectCardProps> = ({
   const slides = project.slides ?? [];
   const heroSlide = slides[caseStudy.heroSlideIndex] ?? slides[0];
   const metrics = PROJECT_METRICS[project.id] ?? [];
-
-  const handleImagePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (prefersReduced || e.pointerType === 'touch') return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const target = computeViewCursorTarget(e.clientX, e.clientY, rect);
-    cursorX.set(target.x);
-    cursorY.set(target.y);
-    if (!cursorHovered) setCursorHovered(true);
-  };
-
-  const handleImagePointerEnter = (e: React.PointerEvent<HTMLElement>) => {
-    if (prefersReduced || e.pointerType === 'touch') return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const target = computeViewCursorTarget(e.clientX, e.clientY, rect);
-    cursorX.set(target.x);
-    cursorY.set(target.y);
-    setCursorHovered(true);
-  };
 
   return (
     <div
@@ -350,18 +315,6 @@ export const StackedProjectCard: React.FC<StackedProjectCardProps> = ({
               {heroSlide && (
                 <motion.div
                   data-testid="project-clip-reveal"
-                  onPointerEnter={handleImagePointerEnter}
-                  onPointerMove={handleImagePointerMove}
-                  onPointerLeave={() => setCursorHovered(false)}
-                  onMouseEnter={(e) => {
-                    if (prefersReduced) return;
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    const target = computeViewCursorTarget(e.clientX, e.clientY, rect);
-                    cursorX.set(target.x);
-                    cursorY.set(target.y);
-                    setCursorHovered(true);
-                  }}
-                  onMouseLeave={() => setCursorHovered(false)}
                   initial={
                     prefersReduced
                       ? { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 }
@@ -426,28 +379,6 @@ export const StackedProjectCard: React.FC<StackedProjectCardProps> = ({
                       </motion.div>
                     </div>
                   </motion.button>
-
-                  {/* Magnetic 80px Lime "View" Cursor Circle (sibling outside layoutId button) */}
-                  {!prefersReduced && (
-                    <motion.div
-                      aria-hidden="true"
-                      data-testid="project-view-cursor"
-                      data-hovered={cursorHovered ? 'true' : 'false'}
-                      style={{
-                        x: smoothCursorX,
-                        y: smoothCursorY,
-                      }}
-                      className="hidden lg:flex pointer-events-none absolute top-0 left-0 z-20 -ml-[40px] -mt-[40px] w-[80px] h-[80px] rounded-full items-center justify-center select-none"
-                    >
-                      <span
-                        className={`w-full h-full rounded-full bg-[#C6F432] text-[#0A0A0B] font-display text-[13px] font-bold tracking-[-0.01em] flex items-center justify-center shadow-[0_12px_32px_rgba(198,244,50,0.45)] transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                          cursorHovered ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
-                        }`}
-                      >
-                        View
-                      </span>
-                    </motion.div>
-                  )}
                 </motion.div>
               )}
             </div>

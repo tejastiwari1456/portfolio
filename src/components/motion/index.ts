@@ -17,6 +17,13 @@ export { SplitText } from './SplitText';
 export { Magnetic } from './Magnetic';
 export { Parallax } from './Parallax';
 export { Marquee } from './Marquee';
+export { FilmGrainOverlay } from './FilmGrainOverlay';
+export { ScrollBackgroundShift } from './ScrollBackgroundShift';
+export {
+  SectionTopRule,
+  GhostSectionNumber,
+  ScrambleEyebrow,
+} from './SectionDecorations';
 export {
   APPLE_EASE,
   APPLE_SPRING,

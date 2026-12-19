@@ -3,7 +3,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import { PORTFOLIO_DATA } from '../data/portfolioData';
 import { resolveActiveSection } from '../utils/portfolioUtils';
 import { Menu, X, Sun, Moon } from 'lucide-react';
-import { APPLE_EASE, MagneticButton } from './motion/MotionWrappers';
+import { APPLE_EASE } from './motion/MotionWrappers';
+import { Magnetic } from './motion/Magnetic';
 import type { ThemeMode } from '../App';
 
 interface NavbarProps {
@@ -117,18 +118,37 @@ export const Navbar: React.FC<NavbarProps> = ({
               <a
                 key={link.id}
                 href={link.href}
-                className={`relative py-1 transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432] rounded ${
+                className={`group relative py-1 transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432] rounded ${
                   isActive
                     ? 'text-[#3D5A00] dark:text-[#C6F432] font-semibold'
                     : 'hover:text-[#0A0A0B] dark:hover:text-[#F4F4F5]'
                 }`}
               >
-                {link.label}
+                <span className="relative block overflow-hidden leading-[1.3]">
+                  <span
+                    data-testid="nav-link-label-primary"
+                    className="block transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-full"
+                  >
+                    {link.label}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    data-testid="nav-link-label-swap"
+                    className="pointer-events-none absolute inset-x-0 top-0 block translate-y-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 text-[#3D5A00] dark:text-[#C6F432]"
+                  >
+                    {link.label}
+                  </span>
+                </span>
+                <span
+                  aria-hidden="true"
+                  data-testid="nav-link-underline"
+                  className="pointer-events-none absolute left-0 right-0 -bottom-[2px] h-[2px] origin-left scale-x-0 bg-[#3D5A00] dark:bg-[#C6F432] rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 group-focus-visible:scale-x-100"
+                />
                 {isActive && (
                   <motion.span
                     layoutId="brand-nav-indicator"
                     transition={{ duration: 0.28, ease: APPLE_EASE }}
-                    className="absolute left-0 right-0 -bottom-[2px] h-[2px] bg-[#0A0A0B] dark:bg-[#C6F432] rounded-full"
+                    className="absolute left-0 right-0 -bottom-[2px] h-[2px] bg-[#0A0A0B] dark:bg-[#C6F432] rounded-full transition-opacity duration-200 group-hover:opacity-0"
                   />
                 )}
               </a>
@@ -159,10 +179,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </button>
 
-          <MagneticButton strength={0.2}>
+          <Magnetic radius={80} strength={0.35}>
             <button
               type="button"
               onClick={onOpenResume}
+              data-testid="nav-resume-btn"
               className={`font-semibold text-[#0A0A0B] bg-[#C6F432] hover:bg-[#d5f85f] rounded-full transition-all duration-300 whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#C6F432] ${
                 isScrolled
                   ? 'px-4 py-1.5 text-[12px]'
@@ -172,7 +193,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               Resume
             </button>
-          </MagneticButton>
+          </Magnetic>
         </div>
 
         {/* Mobile Controls */}

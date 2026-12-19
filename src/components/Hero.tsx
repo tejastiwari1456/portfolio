@@ -222,9 +222,10 @@ export const Hero: React.FC<HeroProps> = ({ revealActive = true }) => {
               }}
               className="mt-6 sm:mt-8 flex flex-wrap items-center gap-3 sm:gap-4"
             >
-              <Magnetic radius={110} strength={0.22}>
+              <Magnetic radius={80} strength={0.35}>
                 <a
                   href="#projects"
+                  data-testid="hero-cta-primary"
                   className="inline-flex items-center gap-2 px-5 py-3 sm:px-7 sm:py-3.5 text-[13px] sm:text-[14px] font-semibold text-[#0A0A0B] bg-[#C6F432] hover:bg-[#d5f85f] rounded-full transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#C6F432]"
                 >
                   <span>View my work</span>
@@ -232,10 +233,11 @@ export const Hero: React.FC<HeroProps> = ({ revealActive = true }) => {
                 </a>
               </Magnetic>
 
-              <Magnetic radius={110} strength={0.22}>
+              <Magnetic radius={80} strength={0.35}>
                 <a
                   href={personal.resumeUrl}
                   download={personal.resumeFileName}
+                  data-testid="hero-cta-secondary"
                   className="inline-flex items-center gap-2 px-5 py-3 sm:px-6 sm:py-3.5 text-[13px] sm:text-[14px] font-medium text-[#0A0A0B] dark:text-[#F4F4F5] bg-transparent hover:bg-black/[0.04] dark:hover:bg-white/[0.06] border border-black/20 dark:border-white/20 hover:border-[#3D5A00] dark:hover:border-[#C6F432] rounded-full transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
                 >
                   <Download className="w-4 h-4" />
@@ -256,25 +258,28 @@ export const Hero: React.FC<HeroProps> = ({ revealActive = true }) => {
                     key={item.label}
                     active={revealActive}
                     entranceDelay={0.34 + idx * 0.06}
-                    pullStrength={0.18}
+                    pullStrength={0}
                     tiltDegrees={8}
                     hoverLift={-3.5}
                     ambientFloat
                     floatDelay={idx * 0.45}
                   >
-                    <a
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${item.label} (opens in new tab)`}
-                      className="group inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-[12px] sm:text-[13px] font-medium text-[#0A0A0B]/85 dark:text-[#F4F4F5]/85 bg-black/[0.025] dark:bg-white/[0.03] hover:bg-[#C6F432] dark:hover:bg-[#C6F432] hover:text-[#0A0A0B] dark:hover:text-[#0A0A0B] border border-black/15 dark:border-white/15 hover:border-[#C6F432] dark:hover:border-[#C6F432] hover:shadow-[0_10px_24px_-10px_rgba(74,106,0,0.35)] dark:hover:shadow-[0_10px_28px_-10px_rgba(198,244,50,0.4)] transition-[background-color,color,border-color,box-shadow] duration-200 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
-                    >
-                      <Icon
-                        className="w-3.5 h-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-115 group-hover:-rotate-6"
-                        aria-hidden="true"
-                      />
-                      <span>{item.label}</span>
-                    </a>
+                    <Magnetic radius={80} strength={0.35}>
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${item.label} (opens in new tab)`}
+                        data-testid={`hero-social-${item.label.toLowerCase()}`}
+                        className="group inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-[12px] sm:text-[13px] font-medium text-[#0A0A0B]/85 dark:text-[#F4F4F5]/85 bg-black/[0.025] dark:bg-white/[0.03] hover:bg-[#C6F432] dark:hover:bg-[#C6F432] hover:text-[#0A0A0B] dark:hover:text-[#0A0A0B] border border-black/15 dark:border-white/15 hover:border-[#C6F432] dark:hover:border-[#C6F432] hover:shadow-[0_10px_24px_-10px_rgba(74,106,0,0.35)] dark:hover:shadow-[0_10px_28px_-10px_rgba(198,244,50,0.4)] transition-[background-color,color,border-color,box-shadow] duration-200 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
+                      >
+                        <Icon
+                          className="w-3.5 h-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-115 group-hover:-rotate-6"
+                          aria-hidden="true"
+                        />
+                        <span>{item.label}</span>
+                      </a>
+                    </Magnetic>
                   </FloatingSpringBadge>
                 );
               })}

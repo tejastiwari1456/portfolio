@@ -1,6 +1,11 @@
 import React from 'react';
 import { PORTFOLIO_DATA } from '../data/portfolioData';
 import { Reveal, StaggerContainer, StaggerItem } from './motion/MotionWrappers';
+import {
+  GhostSectionNumber,
+  ScrambleEyebrow,
+  SectionTopRule,
+} from './motion/SectionDecorations';
 import { SectionDomainMotion } from './SectionDomainMotion';
 
 export const Education: React.FC = () => {
@@ -9,26 +14,31 @@ export const Education: React.FC = () => {
   return (
     <section
       id="education"
-      className="py-20 md:py-[120px] bg-[#EFEFED] dark:bg-[#0D0D10] text-[#0A0A0B] dark:text-[#F4F4F5] border-t border-black/[0.08] dark:border-white/[0.08] relative overflow-hidden transition-colors duration-300"
+      className="py-20 md:py-[120px] bg-transparent text-[#0A0A0B] dark:text-[#F4F4F5] border-t border-black/[0.08] dark:border-white/[0.08] relative overflow-hidden"
     >
+      <SectionTopRule />
       <SectionDomainMotion variant="transformer-tokens" />
 
       <div className="max-w-[1200px] mx-auto px-6 sm:px-8 relative z-10">
-        <Reveal className="max-w-2xl mb-16">
-          <p className="font-mono-code text-[12px] font-medium tracking-[0.04em] text-[#3D5A00] dark:text-[#C6F432] mb-4">
-            05. Academic Background
-          </p>
-          <h2
-            className="font-display text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-[-0.035em] leading-[1.04] text-[#0A0A0B] dark:text-[#F4F4F5]"
-            style={{ textWrap: 'balance' }}
-          >
-            Education &amp; academic record.
-          </h2>
-          <p className="mt-4 text-base text-[#0A0A0B]/75 dark:text-[#F4F4F5]/75 leading-relaxed">
-            Foundations in Computer Science, Artificial Intelligence,
-            Mathematics, and analytical problem solving.
-          </p>
-        </Reveal>
+        <div className="relative max-w-2xl mb-16">
+          <GhostSectionNumber number="05" />
+          <Reveal className="relative z-10">
+            <ScrambleEyebrow
+              text="05. Academic Background"
+              className="font-mono-code text-[12px] font-medium tracking-[0.04em] text-[#3D5A00] dark:text-[#C6F432] mb-4"
+            />
+            <h2
+              className="font-display text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-[-0.035em] leading-[1.04] text-[#0A0A0B] dark:text-[#F4F4F5]"
+              style={{ textWrap: 'balance' }}
+            >
+              Education &amp; academic record.
+            </h2>
+            <p className="mt-4 text-base text-[#0A0A0B]/75 dark:text-[#F4F4F5]/75 leading-relaxed">
+              Foundations in Computer Science, Artificial Intelligence,
+              Mathematics, and analytical problem solving.
+            </p>
+          </Reveal>
+        </div>
 
         {/* Clean Editorial Timeline with Subtle Connecting Accent Line */}
         <StaggerContainer
@@ -60,7 +70,7 @@ export const Education: React.FC = () => {
                   className={`pointer-events-none absolute left-2.5 sm:left-3.5 top-[45px] sm:top-[53px] w-2.5 h-2.5 -translate-x-1/2 rotate-45 border transition-colors ${
                     isFirst
                       ? 'bg-[#3D5A00] dark:bg-[#C6F432] border-[#3D5A00] dark:border-[#C6F432]'
-                      : 'bg-[#EFEFED] dark:bg-[#0D0D10] border-[#3D5A00]/65 dark:border-[#C6F432]/65'
+                      : 'bg-[var(--scroll-bg)] border-[#3D5A00]/65 dark:border-[#C6F432]/65'
                   }`}
                 />
 

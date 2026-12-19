@@ -5,6 +5,11 @@ import { filterSkillCategories } from '../utils/portfolioUtils';
 import type { GlobeCategoryId } from '../utils/techGlobeLogic';
 import { Search, X, ChevronUp, ChevronDown, Sparkles } from 'lucide-react';
 import { APPLE_EASE, Reveal } from './motion/MotionWrappers';
+import {
+  GhostSectionNumber,
+  ScrambleEyebrow,
+  SectionTopRule,
+} from './motion/SectionDecorations';
 import { SectionDomainMotion } from './SectionDomainMotion';
 import { TechLogoIcon } from './skills/TechLogoIcon';
 import { TechUniverseSection } from './TechUniverseSection';
@@ -52,24 +57,29 @@ export const Skills: React.FC = () => {
       id="skills"
       className={`pt-20 md:pt-[120px] ${
         showInteractiveGalaxy ? 'pb-0' : 'pb-20 md:pb-[120px]'
-      } bg-[#F7F7F5] dark:bg-[#0A0A0B] border-t border-black/[0.08] dark:border-white/[0.08] relative overflow-hidden transition-colors duration-300`}
+      } bg-transparent border-t border-black/[0.08] dark:border-white/[0.08] relative overflow-hidden`}
     >
+      <SectionTopRule />
       <SectionDomainMotion variant="ast-complexity" />
 
       <div className="max-w-[1200px] mx-auto px-6 sm:px-8 relative z-10">
         {/* Section Header + Search */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-10">
-          <Reveal className="max-w-2xl">
-            <p className="font-mono-code text-[12px] font-medium tracking-[0.04em] text-[#3D5A00] dark:text-[#C6F432] mb-4">
-              02. Technical Arsenal
-            </p>
-            <h2
-              className="font-display text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-[-0.035em] leading-[1.04] text-[#0A0A0B] dark:text-[#F4F4F5]"
-              style={{ textWrap: 'balance' }}
-            >
-              Skills &amp; engineering toolchain.
-            </h2>
-          </Reveal>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-10 relative">
+          <div className="relative max-w-2xl">
+            <GhostSectionNumber number="02" />
+            <Reveal className="relative z-10">
+              <ScrambleEyebrow
+                text="02. Technical Arsenal"
+                className="font-mono-code text-[12px] font-medium tracking-[0.04em] text-[#3D5A00] dark:text-[#C6F432] mb-4"
+              />
+              <h2
+                className="font-display text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-[-0.035em] leading-[1.04] text-[#0A0A0B] dark:text-[#F4F4F5]"
+                style={{ textWrap: 'balance' }}
+              >
+                Skills &amp; engineering toolchain.
+              </h2>
+            </Reveal>
+          </div>
 
           <Reveal delay={0.1} className="relative w-full md:w-72 shrink-0">
             <Search

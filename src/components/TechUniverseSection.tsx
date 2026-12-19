@@ -195,19 +195,22 @@ export const TechUniverseSection: React.FC<TechUniverseSectionProps> = ({
       data-selected-skill={selectedSkill ? selectedSkill.id : ''}
       data-active-category={activeCategory}
       data-theme={theme}
-      className="relative w-full py-[80px] transition-colors duration-300 bg-transparent dark:bg-[#0A0A0B] dark:bg-[radial-gradient(ellipse_66%_52%_at_50%_50%,rgba(198,244,50,0.06)_0%,rgba(198,244,50,0.015)_48%,transparent_76%)]"
+      className="relative w-full py-[80px] bg-transparent dark:bg-[radial-gradient(ellipse_66%_52%_at_50%_50%,rgba(198,244,50,0.06)_0%,rgba(198,244,50,0.015)_48%,transparent_76%)]"
     >
-      <div className="relative w-full h-[580px] sm:h-[660px] lg:h-[720px] overflow-hidden text-[#111111] dark:text-[#F4F4F5]">
-        {/* Theme-aware Top Linear-Gradient Fade using page CSS variable --bg */}
+      <div
+        data-cursor="drag"
+        className="relative w-full h-[580px] sm:h-[660px] lg:h-[720px] overflow-hidden text-[#111111] dark:text-[#F4F4F5]"
+      >
+        {/* Theme-aware Top Linear-Gradient Fade using interpolated --scroll-bg */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-28 sm:h-36 z-10 bg-[linear-gradient(to_bottom,var(--bg),transparent)]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-28 sm:h-36 z-10 bg-[linear-gradient(to_bottom,var(--scroll-bg),transparent)]"
         />
 
-        {/* Theme-aware Bottom Linear-Gradient Fade using page CSS variable --bg (matching #projects in dark mode) */}
+        {/* Theme-aware Bottom Linear-Gradient Fade using interpolated --scroll-bg */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 sm:h-36 z-10 bg-[linear-gradient(to_top,var(--bg),transparent)] dark:bg-[linear-gradient(to_top,#0D0D10,transparent)]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 sm:h-36 z-10 bg-[linear-gradient(to_top,var(--scroll-bg),transparent)]"
         />
 
         {/* 3D WebGL Sphere OR Accessible 2D Fallback */}

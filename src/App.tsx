@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { Suspense, lazy, useState, useEffect } from 'react';
+import React, { Suspense, lazy, useCallback, useState, useEffect } from 'react';
 import {
   MotionConfig,
   motion,
@@ -27,7 +27,9 @@ import { ArrowUp } from 'lucide-react';
 import {
   APPLE_EASE,
   CursorSpotlight,
+  FilmGrainOverlay,
   MOTION_DURATION,
+  ScrollBackgroundShift,
   SmoothScrollProvider,
   useSmoothScroll,
 } from './components/motion';
@@ -56,6 +58,17 @@ const PortfolioShell: React.FC<PortfolioShellProps> = ({
   const prefersReduced = Boolean(useReducedMotion());
   const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [footerLayout, setFooterLayout] = useState({ height: 0, isFixed: false });
+  const handleFooterLayoutChange = useCallback(
+    (layout: { height: number; isFixed: boolean }) => {
+      setFooterLayout((prev) =>
+        prev.height === layout.height && prev.isFixed === layout.isFixed
+          ? prev
+          : layout
+      );
+    },
+    []
+  );
   const [heroRevealed, setHeroRevealed] = useState(() => {
     if (typeof window === 'undefined') return true;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -73,20 +86,40 @@ const PortfolioShell: React.FC<PortfolioShellProps> = ({
 
   useEffect(() => {
     const handleScroll = () => {
-      setShowScrollTop(window.scrollY > 520);
+      const y = window.scrollY;
+      const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const nearFooter =
+        footerLayout.isFixed &&
+        footerLayout.height > 0 &&
+        y >= maxScroll - footerLayout.height * 0.75;
+      setShowScrollTop(y > 520 && !nearFooter);
     };
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    window.addEventListener('resize', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
+  }, [footerLayout.height, footerLayout.isFixed]);
 
   const scrollToTop = () => {
     scrollTo(0);
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F7F5] dark:bg-[#0A0A0B] text-[#0A0A0B] dark:text-[#F4F4F5] relative transition-colors duration-300">
+    <div className="min-h-screen bg-[var(--scroll-bg)] text-[#0A0A0B] dark:text-[#F4F4F5] relative transition-colors duration-300">
+      {/* Scroll-linked smooth background interpolation across sections */}
+      <ScrollBackgroundShift theme={theme} />
+
       {/* Once-per-session Split-Curtain Preloader (< 2.2s, click to skip) */}
       <PageLoadReveal onRevealStart={() => setHeroRevealed(true)} />
+
+      {/* Subtle Global 4% SVG Film-Grain Noise Overlay */}
+      <FilmGrainOverlay />
 
       {/* Subtle Global Cursor-Follow Spotlight & Accent Ring */}
       <CursorSpotlight />
@@ -110,8 +143,16 @@ const PortfolioShell: React.FC<PortfolioShellProps> = ({
         onOpenResume={() => setIsResumeModalOpen(true)}
       />
 
-      {/* Continuous Scroll-Storytelling Main Content */}
-      <main id="main-content" className="relative">
+      {/* Continuous Scroll-Storytelling Main Content (slides up to reveal Footer underneath) */}
+      <main
+        id="main-content"
+        className="relative z-10 bg-[var(--scroll-bg)] shadow-[0_28px_72px_-18px_rgba(0,0,0,0.32)] dark:shadow-[0_32px_88px_-16px_rgba(0,0,0,0.92)]"
+        style={
+          footerLayout.isFixed && footerLayout.height > 0
+            ? { marginBottom: `${footerLayout.height}px` }
+            : undefined
+        }
+      >
         {/* Chapter 0: Sticky Pinned Hero (scales down & blurs as About slides over) */}
         <div
           data-testid="hero-sticky-container"
@@ -136,7 +177,10 @@ const PortfolioShell: React.FC<PortfolioShellProps> = ({
         </div>
 
         {/* Elevated Foreground Sheet sliding smoothly over the Hero */}
-        <div className="relative z-10 bg-[#F7F7F5] dark:bg-[#0A0A0B] shadow-[0_-24px_60px_-20px_rgba(0,0,0,0.28)] dark:shadow-[0_-28px_72px_-16px_rgba(0,0,0,0.88)]">
+        <div
+          data-testid="scroll-bg-sheet"
+          className="relative z-10 bg-[var(--scroll-bg)] shadow-[0_-24px_60px_-20px_rgba(0,0,0,0.28)] dark:shadow-[0_-28px_72px_-16px_rgba(0,0,0,0.88)]"
+        >
           {/* Huge Outlined Engineering Stack Marquee (reverses on scroll direction change) */}
           <StackMarquee />
 
@@ -155,13 +199,13 @@ const PortfolioShell: React.FC<PortfolioShellProps> = ({
           {/* Chapter 6: Academic Chronology */}
           <Education />
 
-          {/* Chapter 7: Closing Invitation & Contact */}
+          {/* Chapter 7: Closing Invitation & Contact (Grand Finale) */}
           <Contact onOpenResume={() => setIsResumeModalOpen(true)} />
-
-          {/* Minimalist Footer */}
-          <Footer />
         </div>
       </main>
+
+      {/* Reveal-Footer fixed beneath <main> so Contact slides away to unveil it */}
+      <Footer onRevealLayoutChange={handleFooterLayoutChange} />
 
       {/* Interactive Resume Modal */}
       {isResumeModalOpen && (

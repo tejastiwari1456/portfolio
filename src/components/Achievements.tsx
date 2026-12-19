@@ -7,6 +7,11 @@ import {
   StaggerItem,
   SpotlightTiltCard,
 } from './motion/MotionWrappers';
+import {
+  GhostSectionNumber,
+  ScrambleEyebrow,
+  SectionTopRule,
+} from './motion/SectionDecorations';
 import { SectionDomainMotion } from './SectionDomainMotion';
 import {
   AwsAcademyLogo,
@@ -66,27 +71,32 @@ export const Achievements: React.FC = () => {
   return (
     <section
       id="achievements"
-      className="py-20 md:py-[120px] bg-white dark:bg-[#0A0A0B] border-t border-black/[0.08] dark:border-white/[0.08] relative overflow-hidden transition-colors duration-300"
+      className="py-20 md:py-[120px] bg-transparent border-t border-black/[0.08] dark:border-white/[0.08] relative overflow-hidden"
     >
+      <SectionTopRule />
       <SectionDomainMotion variant="gradient-descent" />
       <div className="max-w-[1200px] mx-auto px-6 sm:px-8 relative z-10">
         {/* Section Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14">
-          <Reveal className="max-w-2xl">
-            <p className="font-mono-code text-[12px] font-medium tracking-[0.04em] text-[#3D5A00] dark:text-[#C6F432] mb-4">
-              04. Recognition &amp; Credentials
-            </p>
-            <h2
-              className="font-display text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-[-0.035em] leading-[1.04] text-[#0A0A0B] dark:text-[#F4F4F5]"
-              style={{ textWrap: 'balance' }}
-            >
-              Achievements &amp; certifications.
-            </h2>
-            <p className="mt-4 text-base text-[#0A0A0B]/75 dark:text-[#F4F4F5]/75 leading-relaxed">
-              Verified cloud, AI, and engineering credentials alongside
-              competitive programming ratings and academic milestones.
-            </p>
-          </Reveal>
+          <div className="relative max-w-2xl">
+            <GhostSectionNumber number="04" />
+            <Reveal className="relative z-10">
+              <ScrambleEyebrow
+                text="04. Recognition & Credentials"
+                className="font-mono-code text-[12px] font-medium tracking-[0.04em] text-[#3D5A00] dark:text-[#C6F432] mb-4"
+              />
+              <h2
+                className="font-display text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-[-0.035em] leading-[1.04] text-[#0A0A0B] dark:text-[#F4F4F5]"
+                style={{ textWrap: 'balance' }}
+              >
+                Achievements &amp; certifications.
+              </h2>
+              <p className="mt-4 text-base text-[#0A0A0B]/75 dark:text-[#F4F4F5]/75 leading-relaxed">
+                Verified cloud, AI, and engineering credentials alongside
+                competitive programming ratings and academic milestones.
+              </p>
+            </Reveal>
+          </div>
 
           <Reveal
             delay={0.1}

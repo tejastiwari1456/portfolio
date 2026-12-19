@@ -101,7 +101,18 @@ export const SmoothScrollProvider: React.FC<{ children: React.ReactNode }> = ({
     ScrollTrigger.refresh();
     root.dataset.lenisReady = 'true';
 
+    // Recompute trigger bounds after child pin spacers and webfonts finish laying out
+    const refreshTimer = window.setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 550);
+    let cancelled = false;
+    document.fonts?.ready?.then(() => {
+      if (!cancelled) ScrollTrigger.refresh();
+    });
+
     return () => {
+      cancelled = true;
+      window.clearTimeout(refreshTimer);
       document.removeEventListener('click', onAnchorClick);
       gsap.ticker.remove(onTick);
       lenis.off('scroll', ScrollTrigger.update);
@@ -116,7 +127,7 @@ export const SmoothScrollProvider: React.FC<{ children: React.ReactNode }> = ({
     (target: string | number | HTMLElement, offset = 0) => {
       const lenis = lenisRef.current;
       if (lenis && !prefersReduced) {
-        lenis.scrollTo(target, { offset });
+        lenis.scrollTo(target, { offset, force: true });
         return;
       }
       if (typeof target === 'number') {

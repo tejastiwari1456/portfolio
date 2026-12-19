@@ -15,6 +15,11 @@ import {
   SpotlightTiltCard,
   MagneticButton,
 } from './motion/MotionWrappers';
+import {
+  GhostSectionNumber,
+  ScrambleEyebrow,
+  SectionTopRule,
+} from './motion/SectionDecorations';
 import { SectionDomainMotion } from './SectionDomainMotion';
 import {
   ABOUT_HEADING_TEXT,
@@ -296,8 +301,9 @@ export const About: React.FC = () => {
     <section
       ref={sectionRef}
       id="about"
-      className="bg-[#EFEFED] dark:bg-[#0D0D10] border-t border-black/[0.08] dark:border-white/[0.08] relative overflow-x-clip transition-colors duration-300"
+      className="bg-transparent border-t border-black/[0.08] dark:border-white/[0.08] relative overflow-x-clip"
     >
+      <SectionTopRule />
       <SectionDomainMotion variant="neural-attention" />
 
       {/* Pinned Scroll Sequence Stage */}
@@ -311,17 +317,21 @@ export const About: React.FC = () => {
         <div className="max-w-[1200px] w-full mx-auto px-6 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             {/* Left Column: Pinned Word-by-Word Heading + Horizontal Lime Progress Line */}
-            <div className="lg:col-span-5">
-              <p className="font-mono-code text-[12px] font-medium tracking-[0.04em] text-[#3D5A00] dark:text-[#C6F432] mb-4">
-                01. About me
-              </p>
+            <div className="lg:col-span-5 relative">
+              <GhostSectionNumber number="01" />
 
-              <h2
-                aria-label={ABOUT_HEADING_TEXT}
-                data-testid="about-heading"
-                className="font-display text-4xl sm:text-5xl lg:text-[52px] xl:text-[56px] font-bold tracking-[-0.035em] leading-[1.06] text-[#0A0A0B] dark:text-[#F4F4F5]"
-                style={{ textWrap: 'balance' }}
-              >
+              <div className="relative z-10">
+                <ScrambleEyebrow
+                  text="01. About me"
+                  className="font-mono-code text-[12px] font-medium tracking-[0.04em] text-[#3D5A00] dark:text-[#C6F432] mb-4"
+                />
+
+                <h2
+                  aria-label={ABOUT_HEADING_TEXT}
+                  data-testid="about-heading"
+                  className="font-display text-4xl sm:text-5xl lg:text-[52px] xl:text-[56px] font-bold tracking-[-0.035em] leading-[1.06] text-[#0A0A0B] dark:text-[#F4F4F5]"
+                  style={{ textWrap: 'balance' }}
+                >
                 <span aria-hidden="true">
                   {headingWords.map((word, idx) => (
                     <span
@@ -359,10 +369,11 @@ export const About: React.FC = () => {
                 />
               </div>
 
-              <div className="mt-8 space-y-3 text-[15px] sm:text-[16px] leading-[1.58] text-[#0A0A0B]/75 dark:text-[#F4F4F5]/75 max-w-[44ch]">
-                {personal.bioParagraphs.map((sentence, idx) => (
-                  <p key={idx}>{sentence}</p>
-                ))}
+                <div className="mt-8 space-y-3 text-[15px] sm:text-[16px] leading-[1.58] text-[#0A0A0B]/75 dark:text-[#F4F4F5]/75 max-w-[44ch]">
+                  {personal.bioParagraphs.map((sentence, idx) => (
+                    <p key={idx}>{sentence}</p>
+                  ))}
+                </div>
               </div>
             </div>
 
